@@ -12,3 +12,8 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+
+# live tracker runtime files (the ledger itself is kept)
+live/status.json
+live/*.log
+live/*.pid
