@@ -1,0 +1,796 @@
+{
+ "symbols": [
+  "BTCUSDT",
+  "ETHUSDT",
+  "SOLUSDT"
+ ],
+ "split": "2025-01-01",
+ "cost_round_trip": 0.0014,
+ "configs": {
+  "PRIMARY score>=55": {
+   "IS": {
+    "all": {
+     "n": 151,
+     "per_year": 17.4,
+     "win_rate": 39.7,
+     "avg_R": 0.054,
+     "gross_avg_R": 0.21,
+     "profit_factor": 1.08,
+     "total_R": 8.2,
+     "ret_pct": 6.6,
+     "max_dd_pct": 18.1,
+     "t_stat": 0.43
+    },
+    "by_trigger": {
+     "A": {
+      "n": 136,
+      "per_year": 15.7,
+      "win_rate": 38.2,
+      "avg_R": 0.028,
+      "gross_avg_R": 0.184,
+      "profit_factor": 1.04,
+      "total_R": 3.8,
+      "ret_pct": 2.2,
+      "max_dd_pct": 13.3,
+      "t_stat": 0.21
+     },
+     "B": {
+      "n": 0
+     },
+     "C": {
+      "n": 2,
+      "per_year": 0.2,
+      "win_rate": 50.0,
+      "avg_R": -0.551,
+      "gross_avg_R": -0.28,
+      "profit_factor": 0.15,
+      "total_R": -1.1,
+      "ret_pct": -1.1,
+      "max_dd_pct": 1.3,
+      "t_stat": 0.0
+     },
+     "D": {
+      "n": 13,
+      "per_year": 1.5,
+      "win_rate": 53.8,
+      "avg_R": 0.423,
+      "gross_avg_R": 0.552,
+      "profit_factor": 1.83,
+      "total_R": 5.5,
+      "ret_pct": 5.5,
+      "max_dd_pct": 4.3,
+      "t_stat": 0.91
+     }
+    },
+    "by_symbol": {
+     "BTCUSDT": {
+      "n": 39,
+      "per_year": 13.5,
+      "win_rate": 46.2,
+      "avg_R": 0.213,
+      "gross_avg_R": 0.407,
+      "profit_factor": 1.37,
+      "total_R": 8.3,
+      "ret_pct": 8.2,
+      "max_dd_pct": 8.5,
+      "t_stat": 0.86
+     },
+     "ETHUSDT": {
+      "n": 41,
+      "per_year": 14.2,
+      "win_rate": 48.8,
+      "avg_R": 0.261,
+      "gross_avg_R": 0.438,
+      "profit_factor": 1.43,
+      "total_R": 10.7,
+      "ret_pct": 10.7,
+      "max_dd_pct": 6.7,
+      "t_stat": 1.01
+     },
+     "SOLUSDT": {
+      "n": 71,
+      "per_year": 24.6,
+      "win_rate": 31.0,
+      "avg_R": -0.152,
+      "gross_avg_R": -0.03,
+      "profit_factor": 0.79,
+      "total_R": -10.8,
+      "ret_pct": -10.9,
+      "max_dd_pct": 18.1,
+      "t_stat": -0.86
+     }
+    }
+   },
+   "OOS": {
+    "all": {
+     "n": 78,
+     "per_year": 13.9,
+     "win_rate": 41.0,
+     "avg_R": -0.074,
+     "gross_avg_R": 0.11,
+     "profit_factor": 0.89,
+     "total_R": -5.8,
+     "ret_pct": -6.4,
+     "max_dd_pct": 16.5,
+     "t_stat": -0.44
+    },
+    "by_trigger": {
+     "A": {
+      "n": 74,
+      "per_year": 13.1,
+      "win_rate": 40.5,
+      "avg_R": -0.107,
+      "gross_avg_R": 0.076,
+      "profit_factor": 0.85,
+      "total_R": -7.9,
+      "ret_pct": -8.3,
+      "max_dd_pct": 16.3,
+      "t_stat": -0.63
+     },
+     "B": {
+      "n": 0
+     },
+     "C": {
+      "n": 0
+     },
+     "D": {
+      "n": 4,
+      "per_year": 0.7,
+      "win_rate": 50.0,
+      "avg_R": 0.53,
+      "gross_avg_R": 0.753,
+      "profit_factor": 1.84,
+      "total_R": 2.1,
+      "ret_pct": 2.1,
+      "max_dd_pct": 1.2,
+      "t_stat": 0.51
+     }
+    },
+    "by_symbol": {
+     "BTCUSDT": {
+      "n": 25,
+      "per_year": 13.3,
+      "win_rate": 48.0,
+      "avg_R": -0.146,
+      "gross_avg_R": 0.078,
+      "profit_factor": 0.77,
+      "total_R": -3.7,
+      "ret_pct": -3.8,
+      "max_dd_pct": 8.6,
+      "t_stat": -0.55
+     },
+     "ETHUSDT": {
+      "n": 23,
+      "per_year": 12.3,
+      "win_rate": 34.8,
+      "avg_R": -0.274,
+      "gross_avg_R": -0.101,
+      "profit_factor": 0.64,
+      "total_R": -6.3,
+      "ret_pct": -6.3,
+      "max_dd_pct": 6.3,
+      "t_stat": -0.93
+     },
+     "SOLUSDT": {
+      "n": 30,
+      "per_year": 16.0,
+      "win_rate": 40.0,
+      "avg_R": 0.139,
+      "gross_avg_R": 0.299,
+      "profit_factor": 1.2,
+      "total_R": 4.2,
+      "ret_pct": 3.8,
+      "max_dd_pct": 9.0,
+      "t_stat": 0.45
+     }
+    }
+   }
+  },
+  "ACTIVE  score>=35": {
+   "IS": {
+    "all": {
+     "n": 1255,
+     "per_year": 144.9,
+     "win_rate": 38.2,
+     "avg_R": -0.033,
+     "gross_avg_R": 0.132,
+     "profit_factor": 0.95,
+     "total_R": -41.1,
+     "ret_pct": -42.7,
+     "max_dd_pct": 56.2,
+     "t_stat": -0.76
+    },
+    "by_trigger": {
+     "A": {
+      "n": 560,
+      "per_year": 64.7,
+      "win_rate": 38.2,
+      "avg_R": 0.005,
+      "gross_avg_R": 0.173,
+      "profit_factor": 1.01,
+      "total_R": 3.0,
+      "ret_pct": -3.8,
+      "max_dd_pct": 37.4,
+      "t_stat": 0.08
+     },
+     "B": {
+      "n": 41,
+      "per_year": 4.7,
+      "win_rate": 43.9,
+      "avg_R": 0.182,
+      "gross_avg_R": 0.314,
+      "profit_factor": 1.31,
+      "total_R": 7.4,
+      "ret_pct": 7.2,
+      "max_dd_pct": 6.7,
+      "t_stat": 0.76
+     },
+     "C": {
+      "n": 131,
+      "per_year": 15.1,
+      "win_rate": 40.5,
+      "avg_R": 0.01,
+      "gross_avg_R": 0.228,
+      "profit_factor": 1.01,
+      "total_R": 1.3,
+      "ret_pct": -0.3,
+      "max_dd_pct": 15.7,
+      "t_stat": 0.07
+     },
+     "D": {
+      "n": 523,
+      "per_year": 60.4,
+      "win_rate": 37.1,
+      "avg_R": -0.101,
+      "gross_avg_R": 0.049,
+      "profit_factor": 0.86,
+      "total_R": -52.9,
+      "ret_pct": -44.3,
+      "max_dd_pct": 56.2,
+      "t_stat": -1.59
+     }
+    },
+    "by_symbol": {
+     "BTCUSDT": {
+      "n": 368,
+      "per_year": 127.5,
+      "win_rate": 39.4,
+      "avg_R": -0.032,
+      "gross_avg_R": 0.165,
+      "profit_factor": 0.95,
+      "total_R": -11.6,
+      "ret_pct": -14.6,
+      "max_dd_pct": 46.9,
+      "t_stat": -0.4
+     },
+     "ETHUSDT": {
+      "n": 408,
+      "per_year": 141.3,
+      "win_rate": 39.7,
+      "avg_R": -0.034,
+      "gross_avg_R": 0.143,
+      "profit_factor": 0.95,
+      "total_R": -13.8,
+      "ret_pct": -16.9,
+      "max_dd_pct": 38.6,
+      "t_stat": -0.45
+     },
+     "SOLUSDT": {
+      "n": 479,
+      "per_year": 165.9,
+      "win_rate": 35.9,
+      "avg_R": -0.033,
+      "gross_avg_R": 0.096,
+      "profit_factor": 0.95,
+      "total_R": -15.7,
+      "ret_pct": -19.2,
+      "max_dd_pct": 32.4,
+      "t_stat": -0.46
+     }
+    }
+   },
+   "OOS": {
+    "all": {
+     "n": 796,
+     "per_year": 141.4,
+     "win_rate": 35.8,
+     "avg_R": -0.093,
+     "gross_avg_R": 0.084,
+     "profit_factor": 0.88,
+     "total_R": -74.1,
+     "ret_pct": -56.6,
+     "max_dd_pct": 61.2,
+     "t_stat": -1.71
+    },
+    "by_trigger": {
+     "A": {
+      "n": 389,
+      "per_year": 69.1,
+      "win_rate": 36.2,
+      "avg_R": -0.109,
+      "gross_avg_R": 0.072,
+      "profit_factor": 0.85,
+      "total_R": -42.6,
+      "ret_pct": -37.5,
+      "max_dd_pct": 42.3,
+      "t_stat": -1.42
+     },
+     "B": {
+      "n": 15,
+      "per_year": 2.7,
+      "win_rate": 13.3,
+      "avg_R": -0.648,
+      "gross_avg_R": -0.532,
+      "profit_factor": 0.33,
+      "total_R": -9.7,
+      "ret_pct": -9.4,
+      "max_dd_pct": 8.4,
+      "t_stat": -2.04
+     },
+     "C": {
+      "n": 103,
+      "per_year": 18.3,
+      "win_rate": 31.1,
+      "avg_R": -0.236,
+      "gross_avg_R": -0.025,
+      "profit_factor": 0.72,
+      "total_R": -24.3,
+      "ret_pct": -22.6,
+      "max_dd_pct": 29.5,
+      "t_stat": -1.52
+     },
+     "D": {
+      "n": 289,
+      "per_year": 51.3,
+      "win_rate": 38.1,
+      "avg_R": 0.009,
+      "gross_avg_R": 0.172,
+      "profit_factor": 1.01,
+      "total_R": 2.5,
+      "ret_pct": -1.0,
+      "max_dd_pct": 22.2,
+      "t_stat": 0.09
+     }
+    },
+    "by_symbol": {
+     "BTCUSDT": {
+      "n": 210,
+      "per_year": 111.9,
+      "win_rate": 37.1,
+      "avg_R": -0.143,
+      "gross_avg_R": 0.069,
+      "profit_factor": 0.81,
+      "total_R": -30.0,
+      "ret_pct": -27.6,
+      "max_dd_pct": 35.5,
+      "t_stat": -1.41
+     },
+     "ETHUSDT": {
+      "n": 285,
+      "per_year": 151.9,
+      "win_rate": 35.4,
+      "avg_R": -0.077,
+      "gross_avg_R": 0.099,
+      "profit_factor": 0.9,
+      "total_R": -21.8,
+      "ret_pct": -22.4,
+      "max_dd_pct": 28.3,
+      "t_stat": -0.83
+     },
+     "SOLUSDT": {
+      "n": 301,
+      "per_year": 160.4,
+      "win_rate": 35.2,
+      "avg_R": -0.074,
+      "gross_avg_R": 0.082,
+      "profit_factor": 0.9,
+      "total_R": -22.3,
+      "ret_pct": -22.8,
+      "max_dd_pct": 32.5,
+      "t_stat": -0.83
+     }
+    }
+   }
+  }
+ },
+ "cost_sensitivity": {
+  "PRIMARY@0.0": {
+   "IS": {
+    "n": 179,
+    "per_year": 20.7,
+    "win_rate": 42.5,
+    "avg_R": 0.287,
+    "gross_avg_R": 0.287,
+    "profit_factor": 1.52,
+    "total_R": 51.3,
+    "ret_pct": 62.0,
+    "max_dd_pct": 13.1,
+    "t_stat": 2.41
+   },
+   "OOS": {
+    "n": 100,
+    "per_year": 17.8,
+    "win_rate": 40.0,
+    "avg_R": 0.153,
+    "gross_avg_R": 0.153,
+    "profit_factor": 1.25,
+    "total_R": 15.3,
+    "ret_pct": 14.2,
+    "max_dd_pct": 9.6,
+    "t_stat": 0.99
+   }
+  },
+  "PRIMARY@0.0007": {
+   "IS": {
+    "n": 175,
+    "per_year": 20.2,
+    "win_rate": 42.3,
+    "avg_R": 0.19,
+    "gross_avg_R": 0.29,
+    "profit_factor": 1.31,
+    "total_R": 33.2,
+    "ret_pct": 36.4,
+    "max_dd_pct": 16.2,
+    "t_stat": 1.59
+   },
+   "OOS": {
+    "n": 96,
+    "per_year": 17.1,
+    "win_rate": 40.6,
+    "avg_R": 0.048,
+    "gross_avg_R": 0.164,
+    "profit_factor": 1.07,
+    "total_R": 4.6,
+    "ret_pct": 3.5,
+    "max_dd_pct": 13.7,
+    "t_stat": 0.3
+   }
+  },
+  "PRIMARY@0.0014": {
+   "IS": {
+    "n": 151,
+    "per_year": 17.4,
+    "win_rate": 39.7,
+    "avg_R": 0.054,
+    "gross_avg_R": 0.21,
+    "profit_factor": 1.08,
+    "total_R": 8.2,
+    "ret_pct": 6.6,
+    "max_dd_pct": 18.1,
+    "t_stat": 0.43
+   },
+   "OOS": {
+    "n": 78,
+    "per_year": 13.9,
+    "win_rate": 41.0,
+    "avg_R": -0.074,
+    "gross_avg_R": 0.11,
+    "profit_factor": 0.89,
+    "total_R": -5.8,
+    "ret_pct": -6.4,
+    "max_dd_pct": 16.5,
+    "t_stat": -0.44
+   }
+  },
+  "PRIMARY@0.002": {
+   "IS": {
+    "n": 130,
+    "per_year": 15.0,
+    "win_rate": 39.2,
+    "avg_R": 0.065,
+    "gross_avg_R": 0.255,
+    "profit_factor": 1.1,
+    "total_R": 8.4,
+    "ret_pct": 7.1,
+    "max_dd_pct": 18.2,
+    "t_stat": 0.48
+   },
+   "OOS": {
+    "n": 60,
+    "per_year": 10.7,
+    "win_rate": 41.7,
+    "avg_R": 0.036,
+    "gross_avg_R": 0.253,
+    "profit_factor": 1.05,
+    "total_R": 2.1,
+    "ret_pct": 1.4,
+    "max_dd_pct": 11.6,
+    "t_stat": 0.18
+   }
+  },
+  "ACTIVE@0.0": {
+   "IS": {
+    "n": 1498,
+    "per_year": 173.0,
+    "win_rate": 37.3,
+    "avg_R": 0.098,
+    "gross_avg_R": 0.098,
+    "profit_factor": 1.16,
+    "total_R": 147.5,
+    "ret_pct": 288.0,
+    "max_dd_pct": 35.4,
+    "t_stat": 2.5
+   },
+   "OOS": {
+    "n": 982,
+    "per_year": 174.5,
+    "win_rate": 36.0,
+    "avg_R": 0.092,
+    "gross_avg_R": 0.092,
+    "profit_factor": 1.15,
+    "total_R": 90.7,
+    "ret_pct": 125.5,
+    "max_dd_pct": 22.3,
+    "t_stat": 1.87
+   }
+  },
+  "ACTIVE@0.0007": {
+   "IS": {
+    "n": 1454,
+    "per_year": 167.9,
+    "win_rate": 37.3,
+    "avg_R": -0.002,
+    "gross_avg_R": 0.102,
+    "profit_factor": 1.0,
+    "total_R": -2.3,
+    "ret_pct": -17.4,
+    "max_dd_pct": 54.3,
+    "t_stat": -0.04
+   },
+   "OOS": {
+    "n": 952,
+    "per_year": 169.1,
+    "win_rate": 36.2,
+    "avg_R": -0.008,
+    "gross_avg_R": 0.105,
+    "profit_factor": 0.99,
+    "total_R": -8.1,
+    "ret_pct": -17.7,
+    "max_dd_pct": 29.6,
+    "t_stat": -0.17
+   }
+  },
+  "ACTIVE@0.0014": {
+   "IS": {
+    "n": 1255,
+    "per_year": 144.9,
+    "win_rate": 38.2,
+    "avg_R": -0.033,
+    "gross_avg_R": 0.132,
+    "profit_factor": 0.95,
+    "total_R": -41.1,
+    "ret_pct": -42.7,
+    "max_dd_pct": 56.2,
+    "t_stat": -0.76
+   },
+   "OOS": {
+    "n": 796,
+    "per_year": 141.4,
+    "win_rate": 35.8,
+    "avg_R": -0.093,
+    "gross_avg_R": 0.084,
+    "profit_factor": 0.88,
+    "total_R": -74.1,
+    "ret_pct": -56.6,
+    "max_dd_pct": 61.2,
+    "t_stat": -1.71
+   }
+  },
+  "ACTIVE@0.002": {
+   "IS": {
+    "n": 1051,
+    "per_year": 121.4,
+    "win_rate": 38.1,
+    "avg_R": -0.072,
+    "gross_avg_R": 0.126,
+    "profit_factor": 0.9,
+    "total_R": -76.0,
+    "ret_pct": -58.5,
+    "max_dd_pct": 62.8,
+    "t_stat": -1.55
+   },
+   "OOS": {
+    "n": 627,
+    "per_year": 111.4,
+    "win_rate": 36.7,
+    "avg_R": -0.076,
+    "gross_avg_R": 0.134,
+    "profit_factor": 0.9,
+    "total_R": -47.5,
+    "ret_pct": -42.3,
+    "max_dd_pct": 47.0,
+    "t_stat": -1.23
+   }
+  }
+ },
+ "raw_triggers": {
+  "A_IS": {
+   "n": 2012,
+   "per_year": 232.3,
+   "win_rate": 36.7,
+   "avg_R": -0.085,
+   "gross_avg_R": 0.086,
+   "profit_factor": 0.88,
+   "total_R": -170.4,
+   "ret_pct": -85.6,
+   "max_dd_pct": 90.8,
+   "t_stat": -2.48
+  },
+  "B_IS": {
+   "n": 1148,
+   "per_year": 132.6,
+   "win_rate": 33.3,
+   "avg_R": -0.195,
+   "gross_avg_R": -0.039,
+   "profit_factor": 0.74,
+   "total_R": -223.3,
+   "ret_pct": -90.5,
+   "max_dd_pct": 91.9,
+   "t_stat": -4.6
+  },
+  "C_IS": {
+   "n": 946,
+   "per_year": 109.2,
+   "win_rate": 36.4,
+   "avg_R": -0.138,
+   "gross_avg_R": 0.074,
+   "profit_factor": 0.82,
+   "total_R": -130.3,
+   "ret_pct": -75.8,
+   "max_dd_pct": 75.6,
+   "t_stat": -2.72
+  },
+  "D_IS": {
+   "n": 8062,
+   "per_year": 931.0,
+   "win_rate": 35.0,
+   "avg_R": -0.149,
+   "gross_avg_R": 0.011,
+   "profit_factor": 0.8,
+   "total_R": -1202.3,
+   "ret_pct": -100.0,
+   "max_dd_pct": 100.0,
+   "t_stat": -9.08
+  },
+  "A_OOS": {
+   "n": 1356,
+   "per_year": 240.9,
+   "win_rate": 35.6,
+   "avg_R": -0.163,
+   "gross_avg_R": 0.029,
+   "profit_factor": 0.79,
+   "total_R": -220.4,
+   "ret_pct": -90.5,
+   "max_dd_pct": 91.0,
+   "t_stat": -3.97
+  },
+  "B_OOS": {
+   "n": 655,
+   "per_year": 116.4,
+   "win_rate": 33.9,
+   "avg_R": -0.151,
+   "gross_avg_R": 0.025,
+   "profit_factor": 0.8,
+   "total_R": -99.1,
+   "ret_pct": -65.5,
+   "max_dd_pct": 67.2,
+   "t_stat": -2.59
+  },
+  "C_OOS": {
+   "n": 624,
+   "per_year": 110.9,
+   "win_rate": 36.5,
+   "avg_R": -0.141,
+   "gross_avg_R": 0.073,
+   "profit_factor": 0.82,
+   "total_R": -88.1,
+   "ret_pct": -61.6,
+   "max_dd_pct": 67.3,
+   "t_stat": -2.27
+  },
+  "D_OOS": {
+   "n": 5154,
+   "per_year": 915.7,
+   "win_rate": 34.5,
+   "avg_R": -0.164,
+   "gross_avg_R": 0.015,
+   "profit_factor": 0.78,
+   "total_R": -847.2,
+   "ret_pct": -100.0,
+   "max_dd_pct": 100.0,
+   "t_stat": -7.94
+  }
+ },
+ "score_buckets": {
+  "IS": {
+   "(-100, 10]": {
+    "n": 4733,
+    "win": 34.0,
+    "gross": -0.041,
+    "net": -0.201
+   },
+   "(10, 25]": {
+    "n": 3577,
+    "win": 34.8,
+    "gross": 0.022,
+    "net": -0.146
+   },
+   "(25, 40]": {
+    "n": 2642,
+    "win": 38.2,
+    "gross": 0.104,
+    "net": -0.066
+   },
+   "(40, 55]": {
+    "n": 1045,
+    "win": 37.0,
+    "gross": 0.089,
+    "net": -0.082
+   },
+   "(55, 100]": {
+    "n": 171,
+    "win": 40.9,
+    "gross": 0.224,
+    "net": 0.066
+   }
+  },
+  "OOS": {
+   "(-100, 10]": {
+    "n": 3085,
+    "win": 33.8,
+    "gross": -0.025,
+    "net": -0.206
+   },
+   "(10, 25]": {
+    "n": 2299,
+    "win": 36.0,
+    "gross": 0.042,
+    "net": -0.144
+   },
+   "(25, 40]": {
+    "n": 1659,
+    "win": 35.6,
+    "gross": 0.049,
+    "net": -0.137
+   },
+   "(40, 55]": {
+    "n": 663,
+    "win": 36.2,
+    "gross": 0.094,
+    "net": -0.089
+   },
+   "(55, 100]": {
+    "n": 83,
+    "win": 42.2,
+    "gross": 0.157,
+    "net": -0.031
+   }
+  }
+ },
+ "random_baseline": {
+  "IS": {
+   "n": 10268,
+   "per_year": 1185.8,
+   "win_rate": 34.5,
+   "avg_R": -0.162,
+   "gross_avg_R": -0.001,
+   "profit_factor": 0.78,
+   "total_R": -1660.8,
+   "ret_pct": -100.0,
+   "max_dd_pct": 100.0,
+   "t_stat": -11.33
+  },
+  "OOS": {
+   "n": 9804,
+   "per_year": 1741.8,
+   "win_rate": 34.3,
+   "avg_R": -0.179,
+   "gross_avg_R": -0.001,
+   "profit_factor": 0.76,
+   "total_R": -1752.3,
+   "ret_pct": -100.0,
+   "max_dd_pct": 100.0,
+   "t_stat": -12.24
+  }
+ }
+}
