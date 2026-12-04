@@ -1,0 +1,14 @@
+# downloaded market data (re-create with python/fetch_data.py)
+data/*
+!data/.gitkeep
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# os / editor
+.DS_Store
+.idea/
+.vscode/
