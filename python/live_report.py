@@ -3,8 +3,9 @@
     python live_report.py            summary tables + one line per signal
     python live_report.py --brief    one status line (for a quick check while the tracker runs)
 
-Direction checks compare the 15-minute close 15 min, 1 h and 4 h after the signal candle with the signal
-candle's close, using the candle files the tracker keeps up to date. Open positions are marked at the
+Signals are grouped by chart timeframe (5m, 15m, 1h). Direction checks compare the close 15 min, 1 h and
+4 h after the signal candle with the signal candle's close, using the candle files the tracker keeps up to
+date (a 1h chart has no 15-minute check). Open positions are marked at the
 latest close and shown separately; they are not counted in the closed results.
 """
 from __future__ import annotations
@@ -15,8 +16,7 @@ import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEDGER = os.path.join(HERE, "..", "live", "ledger.jsonl")
 DATA = os.path.join(HERE, "..", "data")
-M15 = 900_000
-FEE = 0.0014
+STEP = {"5m": 300_000, "15m": 900_000, "1h": 3_600_000}
 
 
 def load():
@@ -26,6 +26,7 @@ def load():
         if e["ev"] == "start":
             starts.append(e["at"])
         elif e["ev"] == "signal":
+            e.setdefault("tf", "15m")
             sig[e["key"]] = dict(e, state="pending" if e["pre_ok"] else "not placed")
         elif e["key"] in sig:
             g = sig[e["key"]]
@@ -49,14 +50,15 @@ def add_marks(sig):
     """Direction after 15m / 1h / 4h, and the mark-to-market of open positions."""
     closes = {}
     for g in sig.values():
-        sym = g["sym"]
+        sym = (g["sym"], g["tf"])
         if sym not in closes:
-            df = pd.read_csv(os.path.join(DATA, f"{sym}_15m.csv"), usecols=["time", "close"])
+            df = pd.read_csv(os.path.join(DATA, f"{g['sym']}_{g['tf']}.csv"), usecols=["time", "close"])
             closes[sym] = df.set_index("time")["close"]
         c = closes[sym]
-        for name, bars in (("d15", 1), ("d1h", 4), ("d4h", 16)):
-            t = g["t"] + bars * M15
-            g[name] = bool((c[t] - g["close"]) * g["dir"] > 0) if t in c.index else None
+        step = STEP[g["tf"]]
+        for name, mins in (("d15", 15), ("d1h", 60), ("d4h", 240)):
+            t = g["t"] + mins * 60_000                      # open time of the candle that closes `mins` later
+            g[name] = bool((c[t] - g["close"]) * g["dir"] > 0) if (mins * 60_000 % step == 0 and t in c.index) else None
         if g["state"] == "open":
             px, e, risk, s = float(c.iloc[-1]), g["entry"], g["risk"], g["dir"]
             if g.get("tp1hit"):
@@ -87,14 +89,17 @@ def main():
         print(f"signals={len(gs)} (>=35: {sum(g['score'] >= 35 for g in gs)}, >=55: {sum(g['score'] >= 55 for g in gs)}) "
               f"pending={sum(g['state'] == 'pending' for g in gs)} open={len(opn)} closed={len(closed)} "
               f"wins={sum(g['R'] > 0 for g in closed)} netR={sum(g['R'] for g in closed):+.2f} "
-              f"openR={sum(g['open_R'] for g in opn):+.2f} repaints={sum(1 for g in gs if g.get('repaint'))}")
+              f"openR={sum(g['open_R'] for g in opn):+.2f} repaints={sum(1 for g in gs if g.get('repaint'))} "
+              + " ".join(f"{tf}:{sum(g['tf'] == tf for g in gs)}/{sum(g['tf'] == tf and g['state'] == 'closed' for g in gs)}closed"
+                         for tf in STEP))
         return
 
     last = max(g["t"] for g in gs) if gs else 0
     print(f"Tracker started {starts[0]} UTC ({len(starts)} start(s)); {len(gs)} setups logged; "
           f"report at {pd.Timestamp.now(tz='UTC'):%Y-%m-%d %H:%M} UTC.\n")
-    for title, sel in (("BTC, ETH, SOL (tested pairs)", [g for g in gs if g["tested"]]),
-                       ("16 other pairs", [g for g in gs if not g["tested"]]), ("All pairs", gs)):
+    for title, sel in [(f"{tf} chart - {nm}", [g for g in gs if g["tf"] == tf and ok(g)])
+                       for tf in STEP if any(g["tf"] == tf for g in gs)
+                       for nm, ok in (("BTC, ETH, SOL", lambda g: g["tested"]), ("all 19 pairs", lambda g: True))]:
         print(f"**{title}**\n")
         print("| Signals | Logged | Right after 15m | Right after 1h | Right after 4h | Orders placed | Filled | Closed "
               "| Won | Reached TP1 | Reached TP2 | Stopped before TP1 | Avg after costs | Total closed | Still open (marked) |")
@@ -116,7 +121,7 @@ def main():
     both = [g for g in closed if g.get("eng", {}).get("filled")]
     if both:
         same = sum(g["why"] == g["eng"]["why"] for g in both)
-        print(f"1-minute follower vs 15-minute engine on {len(both)} closed trades: same exit reason in {same}; "
+        print(f"1-minute follower vs chart-timeframe engine on {len(both)} closed trades: same exit reason in {same}; "
               f"mean difference {np.mean([g['R'] - g['eng']['R'] for g in both]):+.3f} R.")
     print(f"Repaints (a logged setup that changed or vanished on re-reading history): "
           f"{sum(1 for g in gs if g.get('repaint'))}.")
@@ -124,14 +129,14 @@ def main():
     if lags:
         print(f"Delay between candle close and the ledger entry: median {np.median(lags):.0f} s, max {max(lags):.0f} s.\n")
 
-    print("| Candle close (UTC) | Pair | Setup | Side | Score | Entry | Stop | TP1 | TP2 | Status | TP1 hit | Result |")
-    print("| --- " * 12 + "|")
+    print("| Candle close (UTC) | Chart | Pair | Setup | Side | Score | Entry | Stop | TP1 | TP2 | Status | TP1 hit | Result |")
+    print("| --- " * 13 + "|")
     f = lambda x: "-" if x is None else f"{x:.6g}"
     for g in gs:
         res = (f"{g['R']:+.2f} R ({g['why']}, {g['mins']} min)" if g["state"] == "closed"
                else f"{g['open_R']:+.2f} R so far" if g["state"] == "open" else "")
         entry = g.get("entry", g["entry_plan"] if g["entry_plan"] is not None else g["close"])
-        print(f"| {g['bar_close']} | {g['sym']} | {g['trig']} {g['kind']} | {g['side']} | {g['score']:.0f} | {f(entry)} "
+        print(f"| {g['bar_close']} | {g['tf']} | {g['sym']} | {g['trig']} {g['kind']} | {g['side']} | {g['score']:.0f} | {f(entry)} "
               f"| {f(g['sl'])} | {f(g['tp1'])} | {f(g['tp2'])} | {g['state']} | {'yes' if g.get('tp1hit') else ''} | {res} |")
 
 

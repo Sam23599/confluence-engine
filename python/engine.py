@@ -222,7 +222,9 @@ def to_15m(idx, s: pd.Series, shift: int = 1) -> np.ndarray:
 
 
 def build_features(raw: pd.DataFrame) -> dict:
-    """raw: DataFrame with columns time (ms, UTC), open, high, low, close, volume - 15-minute candles."""
+    """raw: DataFrame with columns time (ms, UTC), open, high, low, close, volume.
+    Designed for 15-minute candles; 5-minute and 1-hour candles also work (4H / 1H / daily context is
+    resampled from whatever is given, and every bar-count parameter then counts bars of that timeframe)."""
     df = raw.copy()
     df.index = pd.to_datetime(df["time"], unit="ms", utc=True)
     df = df[["open", "high", "low", "close", "volume"]]
@@ -281,10 +283,17 @@ def build_features(raw: pd.DataFrame) -> dict:
     mod = (et.hour * 60 + et.minute).values
     date_id = (et.year * 10000 + et.month * 100 + et.day).values
     grp = pd.Series(date_id, index=idx)
-    is_or = mod == 570
-    orh = pd.Series(np.where(is_or, h.values, np.nan), index=idx).groupby(grp).ffill().values
-    orl = pd.Series(np.where(is_or, l.values, np.nan), index=idx).groupby(grp).ffill().values
-    live = (mod >= 570) & (mod < 960)
+    step_min = (idx[1] - idx[0]).total_seconds() / 60 if len(idx) > 1 else 15
+    if step_min < 15:      # below 15m the opening range is still the first 15 minutes, usable from 09:45
+        is_or = (mod >= 570) & (mod < 585)
+        orh = pd.Series(np.where(is_or, h.values, np.nan), index=idx).groupby(grp).cummax().groupby(grp).ffill().values
+        orl = pd.Series(np.where(is_or, l.values, np.nan), index=idx).groupby(grp).cummin().groupby(grp).ffill().values
+        live = (mod >= 585) & (mod < 960)
+    else:                  # 15m: the 09:30 candle. Above 15m no candle opens at 09:30, so setup C never fires
+        is_or = mod == 570
+        orh = pd.Series(np.where(is_or, h.values, np.nan), index=idx).groupby(grp).ffill().values
+        orl = pd.Series(np.where(is_or, l.values, np.nan), index=idx).groupby(grp).ffill().values
+        live = (mod >= 570) & (mod < 960)
     F["orh"], F["orl"] = np.where(live, orh, np.nan), np.where(live, orl, np.nan)
     F["mod"], F["date"] = mod, date_id
     F["kz"] = ((mod >= 570) & (mod < 660)).astype(float)               # 09:30-11:00 ET
@@ -391,8 +400,9 @@ def score_of(comp: dict, W: dict) -> float:
 WARMUP = 4000   # bars (~42 days of 15m) so that the 4H EMA188 etc. have settled
 
 
-def detect(F: dict, p: Params = Params()) -> list[dict]:
-    """Walk the bars once and emit EVERY setup of every trigger (no filters, no position logic)."""
+def detect(F: dict, p: Params = Params(), warmup: int | None = None) -> list[dict]:
+    """Walk the bars once and emit EVERY setup of every trigger (no filters, no position logic).
+    warmup: first bar examined (default WARMUP, sized for 15m; pass ~42 days of bars on other timeframes)."""
     n = len(F["c"])
     if (p.swingL, p.swingR) != (3, 3):
         ph, pl = pivots(F["h"], F["l"], p.swingL, p.swingR)
@@ -416,7 +426,7 @@ def detect(F: dict, p: Params = Params()) -> list[dict]:
                         vol_ok=bool(F["bbrank"][i] >= p.minVolRank), atr=atr_[i], comp=comp,
                         sw=S.sw_name if S.sw_bar >= 0 else ""))
 
-    for i in range(WARMUP, n):
+    for i in range(WARMUP if warmup is None else warmup, n):
         if F["date"][i] != orb_date:                                   # new New-York calendar day
             orb_date, orb_state = F["date"][i], 0
             orb_break = {1: -1, -1: -1}; orb_done = {1: False, -1: False}
