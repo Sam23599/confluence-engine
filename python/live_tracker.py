@@ -168,6 +168,7 @@ class Tracker:
             print(sym, len(self.df[sym]), pd.to_datetime(self.df[sym]["time"].iloc[-1], unit="ms"), flush=True)
 
     def on_15m(self):
+        t_start = time.time()
         for sym in SYMS:
             try:
                 df = self.df[sym]
@@ -184,6 +185,7 @@ class Tracker:
                 self.scan(sym, first_new=last + M15)
             except Exception:
                 print("15m error", sym, traceback.format_exc(), flush=True)
+        print(f"{pd.Timestamp.now(tz='UTC'):%H:%M:%S} 15m scan took {time.time() - t_start:.1f}s", flush=True)
 
     def scan(self, sym: str, first_new: int):
         df = self.df[sym]
@@ -236,7 +238,7 @@ class Tracker:
                     self.log("engine_result", key=k, filled=True, why=r["why"], tp1hit=bool(r["tp1hit"]),
                              entry=float(r["entry"]), gross_R=round(float(r["gross_R"]), 4), R=round(float(r["R"]), 4),
                              fill_t=int(tms[r["fill_i"]]), exit_t=int(tms[r["res_i"]]))
-            elif st["exp"] <= n - 1 or st["kind"] == "market":
+            elif st["exp"] <= n - 1:                 # the last candle the order could fill in has closed
                 self.engine_done.add(k)
                 self.log("engine_result", key=k, filled=False)
 
