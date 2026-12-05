@@ -147,7 +147,7 @@ Read these numbers as a check that the tracker and the engine agree, not as a me
 - **The ledger matches the engine.** Re-running detection on the stored candles after the first nine hours gave the same setups, and none changed on re-reading (no repaints).
 - **Stock and commodity markets were closed** for the weekend. The two gold tokens (PAXG, XAUT) are the only non-crypto exposure.
 
-Tracker started 2026-12-04T22:21:16Z UTC (2 start(s)); 9 setups logged; report at 2026-12-05 07:54 UTC.
+Tracker started 2026-12-04T22:21:16Z UTC (2 start(s)); 26 setups logged; report at 2026-12-05 10:34 UTC.
 
 **15m chart - BTC, ETH, SOL**
 
@@ -162,22 +162,40 @@ Tracker started 2026-12-04T22:21:16Z UTC (2 start(s)); 9 setups logged; report a
 | Signals | Logged | Right after 15m | Right after 1h | Right after 4h | Orders placed | Filled | Closed | Won | Reached TP1 | Reached TP2 | Stopped before TP1 | Avg after costs | Total closed | Still open (marked) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | score >= 55 | 0 | - | - | - | 0 | 0 | 0 | - | - | - | - | +0.00 R | +0.0 R | 0 at +0.0 R |
-| score >= 35 | 3 | 0% of 3 | 0% of 3 | - | 3 | 3 | 0 | - | - | - | - | +0.00 R | +0.0 R | 3 at -1.4 R |
-| every setup | 9 | 33% of 9 | 33% of 9 | 50% of 6 | 7 | 7 | 0 | - | - | - | - | +0.00 R | +0.0 R | 7 at +2.5 R |
+| score >= 35 | 6 | 20% of 5 | 40% of 5 | 0% of 1 | 5 | 3 | 1 | 0% of 1 | 0% of 1 | 0% of 1 | 100% of 1 | -1.06 R | -1.1 R | 2 at +0.3 R |
+| every setup | 26 | 30% of 23 | 62% of 16 | 43% of 7 | 19 | 17 | 5 | 0% of 5 | 0% of 5 | 0% of 5 | 100% of 5 | -1.05 R | -5.3 R | 12 at +10.9 R |
 
+1-minute follower vs chart-timeframe engine on 3 closed trades: same exit reason in 3; mean difference +0.000 R.
 Repaints (a logged setup that changed or vanished on re-reading history): 0.
-Delay between candle close and the ledger entry: median 450 s, max 1632 s.
+Delay between candle close and the ledger entry: median 11 s, max 1632 s.
 
 | Candle close (UTC) | Chart | Pair | Setup | Side | Score | Entry | Stop | TP1 | TP2 | Status | TP1 hit | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-04 22:45 | 15m | PAXGUSDT | D market | SHORT | -14 | 3762.88 | 3782.63 | 3723.38 | 3664.13 | open | yes | +1.22 R so far |
-| 2026-12-04 23:00 | 15m | ZECUSDT | D market | SHORT | -2 | 914.09 | 988.011 | 767.359 | 683.12 | open |  | +0.82 R so far |
-| 2026-12-04 23:00 | 15m | ZECUSDT | A limit | SHORT | 7 | 940.195 | 988.011 | 844.564 | 701.117 | open | yes | +1.91 R so far |
-| 2026-12-04 23:00 | 15m | XAUTUSDT | D market | SHORT | -1 | 3747.03 | 3778.72 | 3684.81 | 3630.92 | open |  | -0.11 R so far |
+| 2026-12-04 22:45 | 15m | PAXGUSDT | D market | SHORT | -14 | 3762.88 | 3782.63 | 3723.38 | 3664.13 | open | yes | +1.12 R so far |
+| 2026-12-04 23:00 | 15m | ZECUSDT | D market | SHORT | -2 | 914.09 | 988.011 | 767.359 | 683.12 | open |  | +1.66 R so far |
+| 2026-12-04 23:00 | 15m | ZECUSDT | A limit | SHORT | 7 | 940.195 | 988.011 | 844.564 | 701.117 | open | yes | +2.55 R so far |
+| 2026-12-04 23:00 | 15m | XAUTUSDT | D market | SHORT | -1 | 3747.03 | 3778.72 | 3684.81 | 3630.92 | open |  | -0.30 R so far |
 | 2026-12-04 23:00 | 15m | XAUTUSDT | A limit | SHORT | 12 | 3767.79 | 3778.72 | 3745.92 | 3713.12 | not placed |  |  |
 | 2026-12-04 23:15 | 15m | PAXGUSDT | A limit | SHORT | 10 | 3768.6 | 3783.12 | 3739.56 | 3696 | not placed |  |  |
-| 2026-12-05 06:00 | 15m | XRPUSDT | D market | SHORT | 39 | 0.7344 | 0.753357 | 0.696786 | 0.6461 | open |  | -0.60 R so far |
-| 2026-12-05 06:45 | 15m | AVAXUSDT | D market | SHORT | 45 | 5.443 | 5.54271 | 5.24358 | 5 | open |  | -0.46 R so far |
-| 2026-12-05 06:45 | 15m | DOTUSDT | D market | SHORT | 44 | 0.504 | 0.519175 | 0.470651 | 0.454476 | open |  | -0.31 R so far |
+| 2026-12-05 06:00 | 15m | XRPUSDT | D market | SHORT | 39 | 0.7344 | 0.753357 | 0.696786 | 0.6461 | closed |  | -1.06 R (SL, 156 min) |
+| 2026-12-05 06:45 | 15m | AVAXUSDT | D market | SHORT | 45 | 5.443 | 5.54271 | 5.24358 | 5 | open |  | +0.26 R so far |
+| 2026-12-05 06:45 | 15m | DOTUSDT | D market | SHORT | 44 | 0.504 | 0.519175 | 0.470651 | 0.454476 | open |  | +0.06 R so far |
+| 2026-12-05 09:00 | 15m | NEARUSDT | D market | SHORT | 24 | 2.836 | 2.91205 | 2.6839 | 2.60784 | open | yes | +1.64 R so far |
+| 2026-12-05 09:00 | 15m | ZECUSDT | D market | SHORT | 15 | 828.29 | 861.786 | 761.028 | 727.443 | open |  | +1.09 R so far |
+| 2026-12-05 09:00 | 15m | XAUTUSDT | D market | LONG | 14 | 3755.21 | 3745.37 | 3774.89 | 3784.73 | not placed |  |  |
+| 2026-12-05 09:15 | 15m | LINKUSDT | D market | SHORT | 27 | 7.557 | 7.66611 | 7.34177 | 7.186 | open | yes | +1.55 R so far |
+| 2026-12-05 09:15 | 15m | BCHUSDT | D market | SHORT | 44 | 166.6 | 173.478 | 152.845 | 145.967 | not placed |  |  |
+| 2026-12-05 09:30 | 15m | ADAUSDT | D market | SHORT | 35 | 0.1217 | 0.123918 | 0.117565 | 0.115 | open | yes | +1.24 R so far |
+| 2026-12-05 09:30 | 15m | LINKUSDT | A limit | SHORT | 51 | 7.577 | 7.66649 | 7.39802 | 7.186 | pending |  |  |
+| 2026-12-05 10:15 | 15m | LTCUSDT | D market | LONG | -24 | 34.16 | 33.6798 | 35.1203 | 36.5608 | closed |  | -1.10 R (SL, 15 min) |
+| 2026-12-05 10:15 | 15m | TRXUSDT | D market | LONG | -12 | 0.26 | 0.254058 | 0.271884 | 0.2847 | not placed |  |  |
+| 2026-12-05 10:15 | 15m | SUIUSDT | D market | LONG | -19 | 0.5665 | 0.558036 | 0.583427 | 0.608818 | closed |  | -1.09 R (SL, 15 min) |
+| 2026-12-05 10:15 | 15m | UNIUSDT | D market | LONG | -16 | 3.831 | 3.74239 | 4.01722 | 4.29204 | closed |  | -1.03 R (SL, 16 min) |
+| 2026-12-05 10:15 | 15m | DOTUSDT | D market | LONG | -20 | 0.509 | 0.497068 | 0.535864 | 0.574661 | closed |  | -0.98 R (SL, 16 min) |
+| 2026-12-05 10:15 | 15m | PAXGUSDT | D market | LONG | 24 | 3761.36 | 3749.24 | 3785.59 | 3797.71 | not placed |  |  |
+| 2026-12-05 10:15 | 15m | XAUTUSDT | A limit | LONG | 13 | 3754.16 | 3745.51 | 3771.45 | 3782.72 | not placed |  |  |
+| 2026-12-05 10:30 | 15m | BNBUSDT | D market | SHORT | 38 | 435.81 | 446.537 | 414.386 | 398.65 | open |  | -0.00 R so far |
+| 2026-12-05 10:30 | 15m | LTCUSDT | A limit | SHORT | 51 | 34.095 | 34.5443 | 33.1964 | 31.8485 | pending |  |  |
+| 2026-12-05 10:30 | 15m | SUIUSDT | D market | SHORT | 41 | 0.5565 | 0.572914 | 0.523973 | 0.498 | open |  | -0.01 R so far |
 
 Run `python live_report.py` for the current state; the tracker can be left running or restarted, and rebuilds its state from the ledger.
