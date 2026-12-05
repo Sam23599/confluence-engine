@@ -12,6 +12,8 @@ A trading strategy that combines popular smart-money setups and momentum indicat
 
 **[docs/GUIDE.md](docs/GUIDE.md)** is the full guide: every strategy and indicator, what each one means and how much it counts, how the Pine script decides and manages a trade, what it shows on a TradingView chart, and the backtest in detail.
 
+**[docs/FORWARD_TEST.md](docs/FORWARD_TEST.md)** has a backtest of the last 90 and 180 days with direction and TP/SL hit rates, and a live paper run.
+
 ## What's in the repo
 
 | Path | What it is |
@@ -23,6 +25,9 @@ A trading strategy that combines popular smart-money setups and momentum indicat
 | [`python/export_trades.py`](python/export_trades.py) | Writes a recent trade list for comparing with TradingView's Strategy Tester. |
 | [`python/backtest_results.json`](python/backtest_results.json) | Raw numbers from the last backtest run. |
 | [`python/trades_BTCUSDT_recent.csv`](python/trades_BTCUSDT_recent.csv) | BTC trades from the last 150 days at score ≥ 35. |
+| [`python/live_tracker.py`](python/live_tracker.py) | Live paper tracker: logs every setup on 19 Binance pairs to `live/ledger.jsonl` and follows it to its exit. |
+| [`python/live_report.py`](python/live_report.py) | Summarises the live ledger. |
+| [`python/recent_backtest.py`](python/recent_backtest.py) | Backtest of the last 90 and 180 days with direction and TP/SL hit rates. |
 | [`docs/`](docs/) | The guide and its images. |
 | `data/` | Empty; candle CSVs are downloaded here by `fetch_data.py` and are git-ignored. |
 
