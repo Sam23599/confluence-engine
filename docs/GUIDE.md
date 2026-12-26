@@ -51,7 +51,7 @@ If a check fails, don't trade. Take a screenshot and find out why first.
 
 ## Start on paper
 
-1. On TradingView press *Trade* (top right), choose *Paper Trading* and connect. It is free. It starts with $100,000; reset it to your own amount.
+1. On TradingView press *Trade* (top right), choose [*Paper Trading*](https://www.tradingview.com/support/solutions/43000516466/) and *Connect*. It is there on every plan. It starts with a large sum of play money; reset it to your own amount, or simply use the *size* in % of whatever is in it.
 2. Take every trade as described below, with its stop, as if it were real.
 3. Stay on paper for at least ten closed trades. With three markets that takes about five weeks.
 
