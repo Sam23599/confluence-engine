@@ -503,7 +503,16 @@ A rule that buys crashes profits most from knowing which coins survived. So [the
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Twenty largest coins (trades) | +0.06 R (227) | +0.33 R (371) | +0.49 R (446) | +0.27 R (66) | +0.35 R (208) | +0.47 R (234) | +0.18 R (128) | **−0.26 R** (100) |
 
-2019 to 2025 together: +0.34 R (+0.25 to +0.44, 1,680 trades). So the old results were not a trick of the coins chosen: buying crashes worked in seven years in a row and stopped working in 2026 (−0.42 to −0.10). Nobody can say yet whether that is a pause or the end. The condition for its return stays as it is.
+2019 to 2025 together: +0.34 R (+0.25 to +0.44, 1,680 trades). So the old results were not a trick of the coins chosen: buying crashes worked in seven years in a row and stopped working in 2026 (−0.42 to −0.10). 
+
+**What was missing in 2026 was the bounce itself.** [Average move of the price](research/experiments/scalp_path.py) after the signal, in units of the stop distance, every week counted once:
+
+| After | 5 minutes | 15 minutes | 1 hour | 4 hours | 1 day | 2 days |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2019 to 2025, weakest and strongest year | +0.14 to +0.29 | +0.30 to +0.46 | +0.30 to +0.74 | +0.27 to +0.86 | +0.33 to +1.31 | +0.52 to +1.20 |
+| 2026 | −0.04 | −0.02 | +0.02 | −0.09 | −0.11 | −0.17 |
+
+So no faster entry and no other exit would have saved the scalp. Something that had held for seven years was gone, from the first five minutes on. That looks more like the end than like a pause, but 100 trades in one falling year cannot prove it. The condition for its return stays as it is.
 
 ### Round 4: looking for a better scalp
 
