@@ -541,6 +541,7 @@ About 3,600 variants were run on discovery data and 500 on the two checks, plus 
 | Machine learning (boosted trees, ridge) on up to 57 readings | Picks crashes no better than the plain size of the fall |
 | Leaving a trade when a trend score turns, instead of a trailing stop | Best of all on discovery, worse on both checks |
 | Tight trailing stops, break-even stops, fixed targets for trend trades | All earn less; the few big winners pay for everything |
+| Wider trailing stops (12, 16 or 20 ATR instead of 8) and longer ranges (30 to 60 days) for the main edition | [More per trade](research/experiments/wider_trail.py), for example +0.33 instead of +0.18 R for breakouts in 2026, but the falls grow faster: on the default account the yearly profit for each unit of deepest fall drops from 2.1 to 1.4 |
 | Following breakouts or strong candles on 5m and 15m | Loses at every level of volatility |
 | Short scalps: selling rebounds, failed rallies, spikes, range breaks (71 versions) | Average −0.07 R; six were slightly positive, none convincingly |
 | Scalps in a full daily downtrend | Good on some coins, nothing in 2025, carried by a few weeks. Off by default |
