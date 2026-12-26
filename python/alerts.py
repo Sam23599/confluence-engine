@@ -62,13 +62,19 @@ def phone():
         OUT.task_done()
 
 
+def lateness(e):
+    """Seconds since the signal; for gold and silver only the hours in which their market was open."""
+    late = e["lag_s"]
+    return late if e["coin"] not in T.metals.COINS else min(late, 3600 * int(T.metals.is_open(np.arange(e["t"], e["t"] + 1000 * late, V.HOUR)).sum()))
+
+
 def words(e, sides, risk):
     """The message for one ledger line, or None. sides: trade id -> side, risk: edition -> % of the account per trade."""
     v = V.VERSIONS.get(e.get("version", ""))
     if v is None: return None
     ev, coin = e["ev"], (PAPER if v.edition == "scalp" else "") + e.get("coin", "")
     if ev == "signal":
-        su = next(s for s in v.setups if s.key == e["setup"]); ref, stop, late = e["price"], e["stop"], e["lag_s"]
+        su = next(s for s in v.setups if s.key == e["setup"]); ref, stop, late = e["price"], e["stop"], lateness(e)
         sides[e["id"]] = e["side"]
         head = f"{coin} fast-fall BUY, down {100 * e['fall'] / (ref + e['fall']):.1f}% in 4 hours" if v.edition == "scalp" else f"{coin} {e['side']} {V.SETUP_NAMES[e['setup']]}"
         if late > LATE[v.edition] or e.get("over"): return f"{head} | MISSED {late // 60} minutes ago, do not chase it"
@@ -144,7 +150,7 @@ def main():
     risk = dict(main=a.main_risk, scalp=a.scalp_risk)
     sides, day = {e["id"]: e["side"] for e in old if e["ev"] == "signal"}, [0]                  # 0: the note with the stops also comes right after every start
 
-    T.MISSED = {e["id"] for e in old if e["ev"] == "signal" and e["version"] in V.VERSIONS and e["lag_s"] > LATE[V.VERSIONS[e["version"]].edition]}
+    T.MISSED = {e["id"] for e in old if e["ev"] == "signal" and e["version"] in V.VERSIONS and lateness(e) > LATE[V.VERSIONS[e["version"]].edition]}
 
     def tell(e):
         w = words(e, sides, risk)

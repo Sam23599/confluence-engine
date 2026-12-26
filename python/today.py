@@ -39,6 +39,7 @@ def state(coin):
             p.on_candle(int(T1[i]), h["o"][i], h["h"][i], h["l"][i], h["c"][i], r["a1"][i], s["cover"][i])
             if p.why: last, p = p, None; last.ended = int(T1[i]) + V.HOUR; continue                   # a new signal at the close of the same candle counts
         i += 1
+    if p: p.age = int((T1 >= p.since).sum())                                                              # hours since the signal in which the market was open
     f = T.download(T.FUTURES, coin, "5m", now - 6 * V.STEP["5m"]) if coin in T.metals.COINS else T.get(coin, "5m", now - 6 * V.STEP["5m"]); return p, last, float(f[-1, 4])
 
 
@@ -60,8 +61,8 @@ def main():
         if p is not None:
             side = "LONG" if p.dir == 1 else "SHORT"; away = 100 * (p.stop / px - 1)
             if p.leave: over.append(f"{c:5s} {side}: price has crashed, close the short now and cancel its stop"); continue
-            if now - p.since > a.hours * V.HOUR: hold.append(f"{c:5s} {side}: stop now {num(p.stop)} ({away:+.1f}% from the price of {num(px)})"); continue
-            line = f"{c:5s} {'buy (LONG)' if p.dir == 1 else 'sell short (SHORT)'} at market, about {num(px)}, stop {num(p.stop)} ({away:+.1f}%), signal {ago(p.since)}"
+            if p.age >= a.hours: hold.append(f"{c:5s} {side}: stop now {num(p.stop)} ({away:+.1f}% from the price of {num(px)})"); continue
+            line = f"{c:5s} {'buy (LONG)' if p.dir == 1 else 'sell short (SHORT)'} at market, about {num(px)}, stop {num(p.stop)} ({away:+.1f}%), signal {p.age} h ago{' (hours of trading)' if c + 'USDT' in T.metals.COINS else ''}"
             if (px - p.stop) * p.dir <= 0: line = f"{c:5s} {side}: the price is already beyond the stop, leave it out"
             elif money:
                 q = money * a.risk / 100 * p.size / p.risk; info = {} if a.spot else ask("/exchange/v1/derivatives/futures/data/instrument", pair=f"B-{c}_USDT", margin_currency_short_name="INR" if a.inr else "USDT").get("instrument", {})
