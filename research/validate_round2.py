@@ -1,4 +1,4 @@
-"""Second look at the validation data, list fixed before running (26 December 2026, 05:40 IST).
+"""Second look at the validation data, list fixed before running (26 December 2026, 05:30 IST).
     python validate_round2.py discovery | valid-time | valid-coins"""
 import sys
 import candidates as C, lab

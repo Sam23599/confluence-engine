@@ -1,0 +1,30 @@
+# Research
+
+The test bench behind [`VERSIONS.md`](../VERSIONS.md). Results and conclusions are there; this page says how to run things again.
+
+```bash
+pip install numba scipy scikit-learn matplotlib pyarrow
+cd research
+python get_history.py              # 5-minute candles of 28 coins, about 20 minutes and 1 GB
+python make_split.py               # cut the discovery set out of them
+python test_no_lookahead.py        # readings must not change when later candles are removed
+python v1_events.py discovery      # every setup of version 1, needed by the scoreboard
+python scoreboard.py discovery     # one table for all versions
+```
+
+| File | What it does |
+| --- | --- |
+| `lab.py` | Candles, trade simulation, statistics, and `lab.trial()`, which writes every variant to `registry.jsonl` |
+| `evaluate.py` | The parts of the data: discovery, the two checks, the old years |
+| `candidates.py`, `feats.py`, `experiments/` | Ideas that were tried. Each file says at the top what it asks |
+| `scoreboard.py`, `yardsticks.py` | All versions side by side, and what random entries earn under the same conditions |
+| `get_futures.py`, `funding.py`, `perps_check.py` | The versions on futures prices, with the funding really paid |
+| `open_lockbox.py`, `verdict.py` | The final check on sealed data |
+| `make_charts.py` | The pictures in the docs |
+| `pine_runner/` | Runs the Pine scripts outside TradingView (`npm install` first). `tv_compile.py` asks TradingView's compiler, `compare_v2.py` compares every trade with the Python engine, `check_watchlist.py` the alerts, `dashboard.mjs` fills the dashboard |
+
+## Testing a new idea
+
+1. Write down the rule and what would count as success before the first run.
+2. Test it on the discovery set only, through `lab.trial()`, next to random entries with the same exits. For crash buys the yardstick is harder: it must beat *asking for a deeper fall* at the same number of trades.
+3. Only then look at the two checks. They have been looked at more than 200 times already, so a pass there means little. New candles and live trades are the real test.

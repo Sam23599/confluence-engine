@@ -6,7 +6,7 @@ Two crypto trading strategies for TradingView (Pine Script v6), and the Python e
 | --- | --- | --- |
 | Paste this file | [`pine/confluence_main.pine`](pine/confluence_main.pine) | [`pine/confluence_scalp.pine`](pine/confluence_scalp.pine) |
 | Idea | Follow a trend that is already days old | Buy a crash in a healthy market, sell 4 hours later |
-| Chart | 5m, 15m or 1h | 5m |
+| Chart | 5m, 15m or 1h | 5m; 15m works, with about a third less profit |
 | Direction | Long and short | Buys only |
 | Signals per coin | About 40 a year | 10 to 20 a year, none in a falling market |
 | Wins | About 1 in 3; the winners are large | About 6 in 10 |
@@ -77,7 +77,7 @@ The whole story is in **[VERSIONS.md](VERSIONS.md)**: every version, what was wr
 | [`docs/GUIDE.md`](docs/GUIDE.md) | Setup, alerts, reading the chart, acting on a signal |
 | [`docs/RULES.md`](docs/RULES.md) | The exact rules of both editions |
 | [`docs/FORWARD_TEST.md`](docs/FORWARD_TEST.md) | Live paper runs |
-| [`python/engine_v2.py`](python/engine_v2.py) | The engine. Every version since 1.0 is in it and can be run |
+| [`python/engine_v2.py`](python/engine_v2.py) | The engine. Every version from 2.0 and s1.0 on is in it and can be run |
 | [`python/alerts.py`](python/alerts.py) | The scripts' alerts without a paid TradingView plan, on a Mac or through Telegram |
 | [`python/paper_v2.py`](python/paper_v2.py) | Live paper tracker: follows 40 coins and writes each signal to `live/ledger_v2.jsonl` before its outcome exists |
 | [`research/`](research/) | The test bench: data download, experiments, a log of every variant tried, and a runner that compares Pine with Python |
