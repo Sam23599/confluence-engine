@@ -119,7 +119,9 @@ There is no hurry: entering a few hours late changed little in the tests.
 - **Fall in 4 hours:** *0.40 of 1.25 needed* means the coin has done a third of the way to a signal. Orange means it is getting close.
 - **STAND ASIDE:** the daily trend is fully down. Then there are no buys, sometimes for months.
 
-**When an alert arrives, be quick**
+**GET READY** is a warning, not a buy: a fall is three quarters done. In the tests 4 in 10 warnings were followed by a buy within 4 hours, and 7 in 10 buys were announced this way, typically 15 minutes ahead. Open your exchange, then wait for the BUY alert.
+
+**When a BUY alert arrives, be quick**
 
 1. Is the price already below the stop in the message? Skip it.
 2. Buy at market with the position size from the message. Do not leave a limit order at the blue line; that is a different and weaker rule.

@@ -7,6 +7,7 @@
 //   Price has fallen at least 1.25 normal days' range (daily ATR) within the last 4 hours and the daily trend is fully up.
 //   In a mixed daily trend the fall must be 1.6. In a full daily downtrend it stands aside.
 //   A candle that CLOSES at or below the blue line is a buy. Do not leave a limit order there: that is a weaker rule.
+//   GET READY alerts are only a warning: the fall is three quarters done and a buy may follow.
 // WHEN IT SELLS
 //   Stop 1.5 x the 1-hour ATR below the signal price. Otherwise everything is sold after 4 hours.
 //   "Two take-profits" sells half when a quarter of the fall is won back (stop to entry), the rest at three quarters.
@@ -32,6 +33,8 @@ float needUp = input.float(1.25, "Daily trend up", minval = 0.5, step = 0.05, gr
 float needMixed = input.float(1.6, "Daily trend mixed (0 = no trades)", minval = 0, step = 0.05, group = G1)
 float needWeekend = input.float(0, "Weekend, daily trend up (0 = same as other days)", minval = 0, step = 0.05, group = G1, tooltip = "0.75 adds about a third more trades that win often but earn little. A few minutes of delay eat up that profit.")
 float needDown = input.float(0, "Daily trend down (0 = stand aside)", minval = 0, step = 0.25, group = G1, tooltip = "Off by default. Buying crashes of 1.5 to 2 in a falling market did well on some coins in testing, made nothing in 2025, and leaned on a handful of weeks. Treat it as a gamble.")
+
+float warnAt = input.float(75, "Get-ready alert at (% of that fall, 0 = off)", minval = 0, maxval = 95, step = 5, group = G1, tooltip = "Not a signal: it tells you that one may be close, so that you can be at the screen. In testing 4 in 10 warnings were followed by a buy within 4 hours, and 7 in 10 buys were announced this way, typically 15 minutes ahead.")
 
 string G2 = "Exit and size"
 string MARKS = "Two take-profits"
@@ -101,6 +104,15 @@ bool sig = barstate.isconfirmed and chartOk and not na(atr1) and not na(need) an
 bool nextWeekend = dayofweek(time_close, "UTC") == dayofweek.saturday or dayofweek(time_close, "UTC") == dayofweek.sunday
 float trigger = close[bars4h - 1] - f_needOn(dTrend, nextWeekend) * dAtr      // the NEXT candle is a buy if it closes at or below this price
 
+f_ready(float done, bool busy) =>       // true once when a fall passes the warning level; again only after it was less than half done
+    var bool armed = true
+    bool fire = armed and not busy and warnAt > 0 and done >= warnAt / 100 and done < 1
+    if done < 0.5
+        armed := true
+    else if done >= warnAt / 100
+        armed := false
+    fire
+
 // ───────────────────────────────────────────────────────────────────── trade state
 var bool on = false             // a trade is open or ordered
 var float entry = na
@@ -140,6 +152,12 @@ f_plan(string who, float px, float a1, float d, float size) =>
     string s = who + " fast-fall BUY (" + str.tostring(size, "0.0") + " daily ATRs down in 4 hours) | entry about " + f_num(px) + " | stop " + f_num(px - stopATR * a1) + " (" + str.tostring(100 * stopATR * a1 / px, "0.0") + "%)"
     s + (marks ? " | TP1 " + f_num(px + tp1Part / 100 * d) + " (half, then stop to entry) | TP2 " + f_num(px + tp2Part / 100 * d) : "") + " | out after " + str.tostring(holdH) + " hours | position " + str.tostring(math.min(riskPct / (stopATR * a1 / px), 100 * maxLev), "0") + "% of the account"
 
+f_readyText(string who, float size, float n, float px) =>
+    who + " GET READY, no buy yet: " + str.tostring(size, "0.00") + " of the " + str.tostring(n, "0.00") + " daily ATRs needed | buy only if a candle closes at or below " + f_num(px)
+bool ready = f_ready(fall / need, inPos)
+if ready and barstate.isconfirmed and chartOk
+    alert(f_readyText(syminfo.ticker, fall, need, trigger), alert.freq_once_per_bar_close)
+
 if sig and not inPos
     on := true
     stopNow := close - stopATR * atr1
@@ -177,7 +195,7 @@ plot(inPos and marks ? tp2 : na, "Take-profit 2", color = color.new(#26a69a, 0),
 f_watch(string s) =>
     [t, a] = request.security(s, "D", f_day(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
     float h1 = request.security(s, "60", f_hourAtr(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
-    [o, h, l, c, d] = request.security(s, timeframe.period, [open, high, low, close, close[bars4h] - close], ignore_invalid_symbol = true)
+    [o, h, l, c, d, c0] = request.security(s, timeframe.period, [open, high, low, close, close[bars4h] - close, close[bars4h - 1]], ignore_invalid_symbol = true)
     float size = d / a
     var int held = -1               // candles since the entry candle, -1 = no trade
     var float ent = na
@@ -200,7 +218,9 @@ f_watch(string s) =>
                 if half and stp < ent
                     stp := ent
                 held += 1
-    bool buy = chartOk and size >= f_need(t) and held < 0 and not na(h1)
+    float n = f_need(t)
+    bool near = f_ready(size / n, held >= 0)
+    bool buy = chartOk and size >= n and held < 0 and not na(h1)
     if buy
         held := 0
         half := false
@@ -213,6 +233,8 @@ f_watch(string s) =>
             alert(f_plan(syminfo.ticker(s), c, h1, d, size), alert.freq_once_per_bar_close)
         else if leave and not leave[1]
             alert(syminfo.ticker(s) + " time is up, close the rest", alert.freq_once_per_bar_close)
+        else if near and chartOk
+            alert(f_readyText(syminfo.ticker(s), size, n, c0 - n * a), alert.freq_once_per_bar_close)
     [t, size, buy, held >= 0]
 
 [t1, s1, b1, o1] = f_watch(w1)

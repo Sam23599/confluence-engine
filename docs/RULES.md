@@ -50,6 +50,10 @@ Read on 5-minute candles (15-minute works too). Buys only.
 - **Two take-profits option:** half closes at signal close + 25% of the 4-hour fall in price; from the next candle on, the stop for the rest is the entry price. The rest closes at signal close + 75% of the fall, or at the time exit.
 - **Same risk** on every trade.
 
+## Get-ready alert
+
+Not part of the rules, only a warning: it is sent when the fall reaches 75% of the size needed for a buy while no trade is open on that coin, and again only after the fall has been below half of that size.
+
 ## Watchlists
 
 Each script follows eight more coins with the same rules, one trade at a time per coin, and alerts every new trade. The main watchlist reads the last closed hour, so it speaks one chart candle later than the coin's own chart.

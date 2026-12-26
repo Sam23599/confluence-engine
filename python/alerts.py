@@ -16,6 +16,7 @@ It never sends an order and needs no exchange key. It only works while the compu
 Signals, exits and stops come from engine_v2, the same rules as the scripts. They are kept in ../live/alerts.jsonl.
 """
 import argparse, json, os, subprocess, sys
+import numpy as np
 import pandas as pd
 import requests
 import engine_v2 as V, paper_v2 as T
@@ -23,6 +24,7 @@ import engine_v2 as V, paper_v2 as T
 TOKEN, CHAT = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT")
 API = "https://api.telegram.org/bot%s/%s"
 LATE = {"main": 6 * 3600, "scalp": 300}                    # seconds after which a new trade is no longer worth taking
+READY = .75                                                # share of the needed fall at which "get ready" is sent; again only after it was below half
 
 
 def num(x): return f"{x:.6g}" if abs(x) < 100_000 else f"{x:.0f}"
@@ -67,6 +69,23 @@ def words(e, sides, risk):
     return None                                             # opened, or the trailing stop moved: that is in the daily note
 
 
+def ready(tr, v, armed):
+    """GET READY messages for the last closed candle: a fall that is three quarters done. Not a signal."""
+    out = []
+    for coin in T.COINS:
+        ch = tr.arr(coin, v.chart); r = V.readings(ch, ch["step"], {tf: tr.arr(coin, tf) for tf in ("1h", "4h", "1d")}); t = r["d_trend"][-1]
+        need = v.fall_up if t > .9 else v.fall_mixed if t >= -.9 else np.nan                       # nan: full downtrend or no trend yet
+        done = r["fall"][-1] / need
+        if done < .5: armed[coin] = True
+        elif done >= READY:
+            if armed.get(coin, True) and done < 1 and (v.name, coin) not in tr.pos:
+                k, day = V.FALL_H * V.HOUR // ch["step"], tr.arr(coin, "1d")
+                level = ch["c"][-k] - need * V.seen(ch, day, V.atr(day))[-1]                      # what the next candle has to close at
+                out.append(f"{coin} GET READY, no buy yet | fell {r['fall'][-1]:.2f} of the {need:.2f} daily ATRs needed | buy only if a 5-minute candle closes at or below {num(level)} | price now {num(ch['c'][-1])}")
+            armed[coin] = False
+    return out
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("coins", nargs="*", default="BTC ETH SOL XRP BNB DOGE ADA LINK".split())
@@ -97,15 +116,18 @@ def main():
         w = words(e, sides, risk)
         if w: send(w)
 
-    def daily(tr):
-        """Once a day, silently: still running, and where the stops of the open trades belong now."""
+    def after_scan(tr):
+        if scalp:
+            for w in ready(tr, V.VERSIONS[scalp[0]], armed): send(w)
+        # once a day, silently: still running, and where the stops of the open trades belong now
         if T.now() // V.STEP["1d"] == day[0]: return
         day[0] = T.now() // V.STEP["1d"]
         open_ = [f"{k[1]} {'LONG' if p.dir == 1 else 'SHORT'}: stop now {num(p.stop)}" for k, p in tr.pos.items()]
         send("Daily note | still watching " + str(len(T.COINS)) + " coins | " + (" | ".join(open_) or "no open trades"), quiet=True)
 
+    scalp, armed = [k for k in use if k[0] == "s"], {}
     send("Watching | " + ", ".join(c.removesuffix("USDT") for c in T.COINS) + " | rules " + " and ".join(use), quiet=True)
-    T.main({k: V.VERSIONS[k] for k in use}, tell, daily, {k: a.max_main for k in use if k[0] == "v"}, a.longs_only)
+    T.main({k: V.VERSIONS[k] for k in use}, tell, after_scan, {k: a.max_main for k in use if k[0] == "v"}, a.longs_only)
 
 
 if __name__ == "__main__":

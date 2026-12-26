@@ -1,5 +1,6 @@
 """The live tracker, fed with old candles as if they were arriving now, must produce the same trades as the backtest, also when it is
-restarted in the middle. alerts.py must have a message for each of them, and its limit on open trades must hold.
+restarted in the middle. alerts.py must have a message for each of them, its limit on open trades must hold, and "get ready" must come
+before a buy.
     python test_paper_v2.py   (needs data/research/discovery)"""
 import json, os, sys, tempfile
 import numpy as np
@@ -76,7 +77,19 @@ def main():
     longs = [e["side"] for e in replay(data, t0, t1, {"v2.3": V.VERSIONS["v2.3"]}, longs_only=True) if e["ev"] == "signal"]
     print("longs only:", len(longs), "trades,", longs.count("SHORT"), "shorts"); bad += "SHORT" in longs or not longs
     print("limit of one:", n, "trades, most at once", most, "| without it:", sum(e["ev"] == "signal" and e["version"] == "v2.3" for e in ev))
-    return bad + (most != 1) + (n == 0)
+    bad += (most != 1) + (n == 0)
+    # 4. "get ready" comes once, before the crash buy of 12 April 2024 (signal at 18:40 UTC)
+    class Then:
+        pos = {}
+        def arr(self, coin, tf):
+            d = data[coin, tf]; k = d["t"] + V.STEP[tf] <= T.now()
+            return {x: (d[x][k] if x != "step" else d[x]) for x in d}
+    T.COINS, armed, said = ["ETHUSDT"], {}, []
+    for t in range(ms("2024-04-12T12:00"), ms("2024-04-12T18:41"), V.STEP["5m"]):
+        T.now = lambda: t
+        said += [(np.datetime64(t, "ms"), w) for w in alerts.ready(Then(), V.VERSIONS["s1.5"], armed)]
+    print("get ready:", *said)
+    return bad + (len(said) != 1)
 
 
 if __name__ == "__main__":

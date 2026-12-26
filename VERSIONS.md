@@ -310,7 +310,7 @@ The final Pine scripts were then compared with the Python engine again, trade by
 
 ## After the rules were frozen
 
-Changes to the scripts that leave every signal and exit as it was:
+Changes that leave every signal and exit as it was:
 
 | Gap | Change |
 | --- | --- |
@@ -319,6 +319,7 @@ Changes to the scripts that leave every signal and exit as it was:
 | The main watchlist said "mixed" where the rows above said "mostly up" | Same words everywhere |
 | Without a paid TradingView plan there are no alerts at all | [`python/alerts.py`](python/alerts.py) sends the same alerts to a Mac or to Telegram |
 | Ten coins give more main signals than a person can handle | A limit of three open trades, first come first served, kept the profit per unit of fall in all four test groups with a third fewer trades: +0.57, +0.40, +0.31 and +0.58 R per trade instead of +0.49, +0.28, +0.25 and +0.49 R (2020 to 2024, 2025, 7 other coins, 2018 to 2019). It is advice in the guide and an option in `alerts.py`, not a new rule. For the scalp a limit hurts |
+| The scalp needs quick hands, but its alert came without warning | A GET READY alert when a fall is three quarters done. It announces 7 in 10 buys, typically 15 minutes ahead; 4 in 10 warnings are followed by a buy within 4 hours |
 | Nobody had seen the dashboards filled with eight real coins | Both scripts were run whole in the local Pine runtime; the pictures are in the [guide](docs/GUIDE.md) |
 
 ## Tried and rejected
