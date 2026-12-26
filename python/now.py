@@ -20,13 +20,8 @@ num = lambda x: f"{x:.6g}" if abs(x) < 100_000 else f"{x:.1f}"
 def coin(name, scalp):
     c = {tf: T.get(name, tf, T.first(name, tf)) for tf in ("1h", "4h", "1d", "5m")[:4 if scalp else 3]}
     c = {tf: dict(t=a[:, 0].astype("int64"), o=a[:, 1], h=a[:, 2], l=a[:, 3], c=a[:, 4], step=V.STEP[tf]) for tf, a in c.items()}
-    hi = {tf: c[tf] for tf in ("1h", "4h", "1d")}; main, sc = V.VERSIONS["v2.3"], V.VERSIONS["s1.5"]
-    h, r = c["1h"], V.readings(c["1h"], V.HOUR, hi); d, q, px, avg = r["d_trend"][-1], r["q_trend"][-1], h["c"][-1], r["e200"][-1]
-    ago, top, low = h["c"][-1 - V.MONTH], h["h"][-main.days * 24:].max(), h["l"][-main.days * 24:].min(); buy, sell = max(top, ago), min(low, ago)      # beyond the 20-day range and the price of 30 days ago
-    long_, short = d > .9 and q < -.3 and avg > ago, d < -.9 and q > .3 and avg < ago                                # a pullback is set up
-    pull = f"buy above {num(avg)}" if long_ and px < avg else f"sell below {num(avg)}" if short and px > avg else "armed" if long_ or short else "not set up"
-    up, dn = avg if long_ and px < avg else buy, avg if short and px > avg else None if d > .9 else sell
-    p, _, _ = today.state(name)
+    hi = {tf: c[tf] for tf in ("1h", "4h", "1d")}; sc = V.VERSIONS["s1.5"]
+    h, r = c["1h"], V.readings(c["1h"], V.HOUR, hi); d, q, px = r["d_trend"][-1], r["q_trend"][-1], h["c"][-1]; buy, sell, pull, up, dn = today.levels(h, r); p, _, _ = today.state(name)
     near = f"{'long' if p.dir == 1 else 'short'} {p.age} h, stop {num(p.stop)}" if p else f"buy above {num(up)} ({100 * (up / px - 1):+.1f}%)" if dn is None or up - px < px - dn else f"sell below {num(dn)} ({100 * (dn / px - 1):+.1f}%)"
     m = {"Daily": word(d), "4-hour": word(q), "Breakout: buy above": num(buy), "sell below": "no shorts now" if d > .9 else num(sell), "Pullback": pull, "Watchlist: nearest signal": near, "last close": num(px)}
     if not scalp or name in T.metals.COINS: return m, None, h["t"][-1] + V.HOUR, 0

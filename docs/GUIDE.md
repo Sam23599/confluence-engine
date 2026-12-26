@@ -80,7 +80,7 @@ Between the looks do nothing. No early profit.
 
 **Between the looks** the three price alerts of a [free TradingView plan](https://www.tradingview.com/pricing/) can help: put them on the prices in the orange rows. When one rings, wait until the hour has closed.
 
-**A to-do list for each look.** [`python/today.py`](../python/today.py) does the sums: what to join, the quantity CoinDCX accepts, where each stop belongs, and what is over. For Rs 40,000 and three markets:
+**A to-do list for each look.** [`python/today.py`](../python/today.py) does the sums: what to join, the quantity CoinDCX accepts, where each stop belongs, what is over, and which prices are worth a price alert. For Rs 40,000 and three markets:
 
 ```bash
 python today.py --inr 40000 SOL BNB XAU --risk 0.3

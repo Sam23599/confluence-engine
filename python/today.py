@@ -18,11 +18,21 @@ import engine_v2 as V, paper_v2 as T
 DCX = "https://api.coindcx.com"
 v = V.VERSIONS["v2.3"]
 num = lambda x: f"{x:.6g}" if abs(x) < 100_000 else f"{x:.1f}"
+NOW: dict = {}                      # coin -> its hourly candles and readings, left there by state()
 
 
 def ask(path, **q):
     try: return requests.get(DCX + path, params=q, timeout=15).json()
     except (requests.RequestException, ValueError): return {}
+
+
+def levels(h, r):
+    """The prices beyond which the next hour has to close for a trade: (breakout up, breakout down, state of the pullback, nearest price above, nearest below).
+    None = no shorts while the daily trend is up. A breakout has to be beyond the 20-day range and the price of 30 days ago."""
+    d, q, px, avg, ago = r["d_trend"][-1], r["q_trend"][-1], h["c"][-1], r["e200"][-1], h["c"][-1 - V.MONTH]; n = v.days * 24
+    buy, sell = max(h["h"][-n:].max(), ago), min(h["l"][-n:].min(), ago); both = len(v.setups) > 1; long_, short = both and d > .9 and q < -.3 and avg > ago, both and d < -.9 and q > .3 and avg < ago
+    pull = f"buy above {num(avg)}" if long_ and px < avg else f"sell below {num(avg)}" if short and px > avg else "armed" if long_ or short else "not set up"
+    return buy, sell, pull, avg if long_ and px < avg else buy, avg if short and px > avg else None if d > .9 else sell
 
 
 def state(coin):
@@ -41,6 +51,7 @@ def state(coin):
             if p.why: last, p = p, None; last.ended = int(T1[i]) + V.HOUR; continue                   # a new signal at the close of the same candle counts
         i += 1
     if p: p.age = int((T1 >= p.since).sum())                                                              # hours since the signal in which the market was open
+    NOW[coin] = h, r
     f = T.download(T.FUTURES, coin, "5m", now - 6 * V.STEP["5m"]) if coin in T.metals.COINS else T.get(coin, "5m", now - 6 * V.STEP["5m"]); return p, last, float(f[-1, 4])
 
 
@@ -75,9 +86,13 @@ def main():
             join.append(line)
         elif last is not None and now - last.ended < 24 * V.HOUR: over.append(f"{c:5s} {'LONG' if last.dir == 1 else 'SHORT'} ended {ago(last.ended)}: close it if you still hold it, and cancel its stop")
         else: quiet.append(c)
-    print(f"\n{pd.to_datetime(now, unit='ms'):%d %B %Y %H:%M} UTC, main edition{', breakouts only' if a.breakouts else ''}, risk {a.risk}% per trade")
+    print(f"\n{pd.to_datetime(now, unit='ms'):%d %B %Y %H:%M} UTC ({pd.to_datetime(now, unit='ms') + pd.Timedelta(hours=5.5):%H:%M} in India), main edition{', breakouts only' if a.breakouts else ''}, risk {a.risk}% per trade")
     for head, x in (("1. JOIN (already in it? Then only set your stop to the number shown)", join), ("2. MOVE YOUR STOP, if you hold it (too old to join)", hold), ("3. OVER in the last 24 hours", over)): print(f"\n{head}\n   " + ("\n   ".join(x) or "nothing"))
+    near = []
+    for c in quiet:
+        px = st[c][2]; _, _, _, up, dn = levels(*NOW[c + "USDT"]); near += [(abs(x / px - 1), f"{c} {w} {num(x)} ({100 * (x / px - 1):+.1f}%)") for w, x in (("buy above", up), ("sell below", dn)) if x]
     print("\nNo trade: " + (", ".join(quiet) or "none"))
+    if near: print("Nearest signals, good places for price alerts (only a closed hour beyond the price counts):\n   " + "\n   ".join(x for _, x in sorted(near)[:3]))
 
 
 if __name__ == "__main__":
