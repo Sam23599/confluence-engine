@@ -14,7 +14,7 @@ Two trading strategies for TradingView (Pine Script v6), and the Python engine t
 | Direction | Long and short (shorts need a futures account) | Buys only |
 | Signals per market | 30 to 40 a year | 4 to 20 a year, none in a falling market |
 | Wins | About 1 in 3, in 2026 about 1 in 4; the winners are large | About 6 in 10 before 2026, 4 in 10 in 2026 |
-| Your time | [3 to 5 short looks a day](docs/GUIDE.md#main-in-a-few-looks-a-day) are enough. Still too much? [Breakouts only](VERSIONS.md#little-time-breakouts-only): a third fewer trades | An order within minutes, at any hour: by hand hardly possible |
+| Your time | [3 to 5 short looks a day](docs/GUIDE.md#main-in-a-few-looks-a-day) are enough. Still too much? [Two or three markets](docs/GUIDE.md#main-in-a-few-looks-a-day) did about as well for the same risk | An order within minutes, at any hour: by hand hardly possible |
 | Plan with, per trade | About +0.08 R on large coins, with funding paid and a few looks a day (+0.13 R without both). It could be zero | Nothing |
 
 R is the amount you risk on one trade, so +0.10 R is $10 for every $100 risked. Unless something else is said, results are after trading costs, but before funding and tax. Funding took about 0.04 R per trade on coins, and 0.05 to 0.1 R on gold and silver.

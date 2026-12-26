@@ -360,6 +360,8 @@ These six coins were picked in 2026, which flatters all three rows. [On the list
 
 **What follows:** gold and silver keep their two rows in the script, and nobody has to trade them. If you have little time, follow the six coins only. That is a fifth fewer trades.
 
+The same test says something more useful: **the number of markets hardly matters.** At the same deepest fall of 6%, the two largest coins made +5.0% a year, three +4.4%, six +4.1%, eight +7.6% and ten +6.1%. There is no order in these numbers. So somebody with little time loses nothing by following two or three markets with more risk on each.
+
 ### v2.5: only the ten largest coins
 
 **Gap in 2.4:** nothing said which coins to follow. Every coin tested so far is a known name today, so the dead ones were missing and the choice could flatter the results.
@@ -661,4 +663,4 @@ About 3,600 variants were run on discovery data and 500 on the two checks, plus 
 - **2025 and 2026 alone prove nothing for the main edition:** both ranges include zero.
 - **Taxes are not included.** A tax of 30% on every winning trade without subtracting the losing ones, as in India for spot crypto, turns the careful estimate for the main edition into about −0.09 R.
 - **Survivors only,** except in the tests [by turnover](#v25-only-the-ten-largest-coins): the other tests used coins that still exist.
-- **It is made for coins, gold and silver.** On oil it earned next to nothing, on [currencies and stock indices](research/experiments/fresh_markets.py) nothing at all.
+- **It is made for the largest coins.** On gold and silver it is [not proven once funding is paid](#correction-gold-and-silver-are-optional), on oil it earned next to nothing, and on [currencies and stock indices](research/experiments/fresh_markets.py) nothing at all.
