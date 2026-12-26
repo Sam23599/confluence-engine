@@ -325,6 +325,8 @@ Before the final versions were frozen, four independent reviews tried to break t
 | Statistics | The scalp edge is not a product of searching (chance about 0.3%); the main edition is mostly trend following; tables here overstate the future | The "plan with" numbers, much lower default risk, honest labels, repaired yearly rates |
 | TradingView behaviour | The scalp watchlist missed 29% of the buys, the ones that earned the most; the dashboard would have been empty until the first live candle closed; exit alerts would have been lost | Both watchlists rebuilt (they now announce every engine trade and nothing else), dashboard, alerts, position size in every alert |
 
+Two more came after the rules were frozen. Somebody who had never seen the project followed the documentation from a fresh copy and found 25 problems, from an install line that failed to a missing position size. Somebody else tried to break the alert program and found 12 weak spots, such as open trades that were dropped after a restart with other coins. All are fixed.
+
 The final Pine scripts were then compared with the Python engine again, trade by trade: about 2,000 trades on ten coins, all the same except a few from 2020, when DOGE and SOL cost so little that one price step mattered.
 
 ## After the rules were frozen
