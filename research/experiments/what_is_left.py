@@ -15,7 +15,8 @@ Expected: about two thirds of the ideal result. Nothing is decided here. If clea
 Added after the first run, which showed that funding takes half of the profit on gold and silver: does version 2.4 still hold? It put them in the places of ADA and LINK,
 and that comparison had no funding in it. So both lists, and the six coins alone, with everything included. `gold=0.005` halves the funding assumed for gold and silver
 before 2026 (their real funding was about 0.01% per 8 hours on average in 2026, and half of that since July).
-    python -m experiments.what_is_left [gold=0.005]"""
+Added last, for the guide: days off. `off=6` leaves out all looks on Sundays, `off=56` on Saturdays and Sundays (Indian time; the stop orders stay at the exchange).
+    python -m experiments.what_is_left [gold=0.005] [off=6]"""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import numpy as np, pandas as pd
@@ -27,6 +28,7 @@ from experiments.turnover_futures import pages
 H, M5, DAY, IST = 3_600_000, 300_000, 86_400_000, 19_800_000; LOOKS, AGE, FROM = (8, 13, 18, 23), 12, MS("2021-01-01"); METALS = {"XAUUSD": "XAUUSDT", "XAGUSD": "XAGUSDT"}
 COST = dict(BTCUSDT=.00118, ETHUSDT=.00119, SOLUSDT=.00135, XRPUSDT=.0013, BNBUSDT=.0012, DOGEUSDT=.00138); OLD = dict(ADAUSDT=.00196, LINKUSDT=.00131); STEPS = ("as tested", "with funding", "CoinDCX costs", "four looks")
 GOLD = next((float(x[5:]) / 100 for x in sys.argv if x.startswith("gold=")), 1e-4)                 # assumed funding of gold and silver per 8 hours before 2026, paid by longs
+OFF = next((x[4:] for x in sys.argv if x.startswith("off=")), "")                                    # days of the week without a look, 0 = Monday
 SETS = {"six coins, gold, silver (2.4 and 2.5)": (.1, [*COST, *METALS]), "eight coins (2.3)": (.1, [*COST, *OLD]), "the six coins alone": (.1, [*COST]), "BTC, ETH, gold": (.3, ["BTCUSDT", "ETHUSDT", "XAUUSD"]), "SOL, BNB, gold": (.3, ["SOLUSDT", "BNBUSDT", "XAUUSD"])}
 
 
@@ -41,7 +43,7 @@ def funding(sym):
 def job(sym):
     metal = sym in METALS; where = "commodities-2026" if metal else "futures"; b, f = lab.bars(sym, "1h", where), lab.bars(sym, "5m", where); ch = {k: b[k] for k in "tohlc"} | dict(step=H); v = V.VERSIONS["v2.3"]; r = V.readings(ch, H); s = V.signals(v, r)
     T, ft = b["t"], f["t"]; cost = .0006 if metal else (COST | OLD)[sym]; test = .0006 if metal else .0014; when_paid, rate, made_up = funding(sym); at = f["c"][np.clip(np.searchsorted(ft, when_paid, side="right") - 1, 0, None)]
-    looks = np.array([d * DAY - IST + h * H for d in range(FROM // DAY - 3, int(T[-1] // DAY) + 30) for h in LOOKS]); looks = np.sort(conv(looks)) if metal else looks
+    looks = np.array([d * DAY - IST + h * H for d in range(FROM // DAY - 3, int(T[-1] // DAY) + 30) if str((d + 3) % 7) not in OFF for h in LOOKS]); looks = np.sort(conv(looks)) if metal else looks
     def paid(t_in, t_out, d, risk):
         a, z = np.searchsorted(when_paid, [t_in, t_out], side="right"); x = rate[a:z] * at[a:z] * d / risk
         if made_up and d < 0: x = np.where(np.arange(a, z) < made_up, 0, x)
