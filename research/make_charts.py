@@ -1,7 +1,7 @@
 """Pictures for the guide, drawn from real candles and the engine's own trades.
     python make_charts.py examples            one ordinary winning trade per edition
     python make_charts.py dashboards          the two dashboards, filled by the Pine scripts themselves in the local runtime
-    python make_charts.py results             running totals and results per version (after the locked box was opened)"""
+    python make_charts.py results             running totals up to today (only after the locked box was opened)"""
 import json, os, subprocess, sys, tempfile
 import numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg")
@@ -99,8 +99,28 @@ def dashboard(script, coin, tf, end, candles_, out, width, cols):
     fig.savefig(os.path.join(OUT, out), dpi=150); plt.close(fig); print(out, len(rows), "rows")
 
 
+def results():
+    """Running total on the ten majors at the README's risk for ten coins, 2020 to the last candle. 2026 is the locked box."""
+    import scoreboard as S
+    from evaluate import MS
+    lo, hi, box = MS("2020-01-01"), MS("2027-01-01"), pd.Timestamp("2026-01-01"); curves = []
+    for name, risk, col, label in (("v2.3", .1, BLUE, "Main 2.3"), ("s1.5", .2, ORANGE, "Scalp 1.5"), ("v1.0", .1, GRAY, "Version 1")):
+        if name == "v1.0": t = pd.concat([x["v1.0"] for x in lab.pmap(S.v1_trades, [(c, "15m", "all", lo, hi) for c in lab.MAJORS], 5)]); t = t.assign(size=1.0, t_out=t.t + t.hold_h * 3.6e6)
+        else: t = pd.concat(lab.pmap(S.v2_trades, [(name, c, "all", lo, hi) for c in lab.MAJORS], 5))
+        t = t[t.filled & (t.why != "END")].sort_values("t_out"); curves.append((label, col, pd.to_datetime(t.t_out, unit="ms"), (risk * t["size"] * t.net).cumsum().to_numpy()))
+    end = max(x.iloc[-1] for _, _, x, _ in curves); fig, ax = plt.subplots(figsize=(11, 5.8)); fig.subplots_adjust(left=.075, right=.86, top=.80, bottom=.09)
+    ax.axvspan(box, end, color="#f1f1f1", lw=0, zorder=0); ax.axhline(0, color=AXIS, lw=1, zorder=1); ax.text(box + (end - box) / 2, 1.0, "2026: the real test", transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=10.5, color=INK)
+    for label, col, x, y in curves:
+        ax.plot([*x, end], [*y, y[-1]], color=col, lw=2, zorder=3); ax.annotate(label, (end, y[-1]), xytext=(8, 0), textcoords="offset points", va="center", fontsize=10.5, color=INK, annotation_clip=False)
+        k = int(np.searchsorted(x.to_numpy(), np.datetime64(box))); print(f"{label}: {y[-1]:+.0f}% in all, {y[-1] - y[k - 1]:+.1f}% in 2026")
+    ax.set_xlim(pd.Timestamp("2020-01-01"), end); ax.yaxis.set_major_formatter(lambda v, _: f"{v:+.0f}%" if v else "0")
+    style(fig, ax, "Ten coins, added up", "Sum of all trades in % of the account, at 0.1% risk per trade (Main, Version 1) and 0.2% (Scalp), after costs.\nThe rules were chosen on 2020 to 2025, so that part flatters. Only the shaded part is a test.", "%Y"); ax.xaxis.set_major_locator(md.YearLocator())
+    fig.savefig(os.path.join(OUT, "results.png"), dpi=150); plt.close(fig)
+
+
 if __name__ == "__main__":
     if "examples" in sys.argv: scalp_example(); main_example()
+    if "results" in sys.argv: results()
     if "dashboards" in sys.argv:
         dashboard("confluence_main.pine", "ETHUSDT", "1h", "2024-02-20T12:00", 2500, "dashboard-main.png", 6.6, [1.95, 1.0, 1.0, 2.65])
         dashboard("confluence_scalp.pine", "ETHUSDT", "5m", "2024-04-12T18:40", 3000, "dashboard-scalp.png", 4.6, [2.0, .8, 1.8])

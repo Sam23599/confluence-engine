@@ -1,7 +1,7 @@
 """Round three, first question: does the gap between the perpetual future and the spot price tell good crash buys from bad ones?
 When traders are liquidated their futures are sold at any price, so the future should drop below spot.
 
-Decided before the first run (26 December 2026, 07:35):
+Decided before the first run (26 December 2026, 07:12):
 - Main 2.3 and scalp 1.5 stay as they are, whatever comes out. A strong result is at most an option that is off by default.
 - Strong = at least 0.10 R per trade better than the plain rule at a similar number of trades, t of the difference above 3 on
   discovery, and the same sign in 2025.
