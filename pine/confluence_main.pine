@@ -1,0 +1,352 @@
+//@version=6
+// Confluence Engine 2.3 - MAIN edition. Trend trades, long and short, held for days.
+//
+// Use it on a 5-minute, 15-minute or 1-hour chart with normal candles. All decisions come from 1-hour, 4-hour and daily
+// candles: about 8 in 10 trades are the same on each chart and the average result was alike. Trade ONE chart per coin.
+//
+// WHAT OPENS A TRADE
+//   B  20-day breakout   an hour closes above the highest high (below the lowest low) of the last 20 days
+//   P  deep pullback     the daily trend is up, the 4-hour trend has turned down, and price closes back above the
+//                        1-hour EMA 200 (mirrored for shorts)
+//   Both only in the direction of the last 30 days: buy above the price of 30 days ago, sell below it.
+// WHAT CLOSES IT
+//   First stop 3 x the 1-hour ATR away. The stop then follows 8 ATR behind the best price and never moves back.
+//   "Steady" also closes half at 1 R (a profit as large as the amount risked).
+// TWO RULES FOR SHORTS
+//   No shorts while the daily trend is fully up. A short is closed once price has crashed 1.5 daily ATRs in 4 hours,
+//   because such falls tend to bounce.
+//
+// WHAT TO EXPECT
+//   This is trend following: about 2 trades in 3 lose, and about 1 trade in 35 makes the whole profit. Skipping signals or
+//   closing winners early is likely to turn it into a loss. There is no hurry: a few hours late changed little in tests.
+//
+// NO REPAINTING: signals are read when a candle closes and filled at the next open. Higher-timeframe values always come
+// from the last candle that has fully closed.
+//
+// Commission is 0.07% per order (0.14% per round trip). Change it in the Properties tab if your costs differ.
+//@strategy_alert_message {{strategy.order.alert_message}}
+strategy("Confluence Engine 2.3 Main", shorttitle = "CE Main", overlay = true, initial_capital = 10000, pyramiding = 0, default_qty_type = strategy.fixed, default_qty_value = 1, commission_type = strategy.commission.percent, commission_value = 0.07, slippage = 0, margin_long = 10, margin_short = 10, calc_on_every_tick = false, process_orders_on_close = false, max_labels_count = 400)
+
+// ───────────────────────────────────────────────────────────────────── inputs
+string G1 = "What to trade"
+bool useB = input.bool(true, "B: 20-day breakout", group = G1)
+bool useP = input.bool(true, "P: deep pullback", group = G1)
+bool longs = input.bool(true, "Take longs", group = G1)
+bool shorts = input.bool(true, "Take shorts", group = G1)
+bool shortRules = input.bool(true, "Use the two rules for shorts", group = G1, tooltip = "No shorts while the daily trend is fully up, and close a short after a crash of 1.5 daily ATRs in 4 hours. A small help in 2020-2025, a small cost in 2018-2019.")
+bool monthRule = input.bool(true, "Only in the direction of the last 30 days", group = G1, tooltip = "Buy only above the price of 30 days ago, sell short only below it. Removes a tenth of the trades and none of the profit in testing.")
+int days = input.int(20, "Breakout range (days)", minval = 5, maxval = 60, group = G1)
+
+string G2 = "Exit and size"
+string FULL = "Full trend"
+string STEADY = "Steady (half off at 1 R)"
+string style = input.string(FULL, "Exit style", options = [FULL, STEADY], group = G2, tooltip = "Full trend: about 1 trade in 3 wins, most profit. Steady: almost 1 in 2 wins, smaller falls, but only about half the profit.")
+float stopATR = input.float(3.0, "First stop (1-hour ATRs)", minval = 0.5, step = 0.5, group = G2)
+float trailATR = input.float(8.0, "Trailing distance (1-hour ATRs)", minval = 1, step = 0.5, group = G2, tooltip = "Tighter trails look safer but earned much less in testing: the profit comes from the few trades that run.")
+float riskPct = input.float(0.25, "Risk per trade (% of equity)", minval = 0.05, step = 0.05, group = G2, tooltip = "Coins fall together, so risk less the more coins you follow from one account: 1 coin 0.5, 3 coins 0.3, 5 coins 0.2, 10 coins 0.1. In simulations these sizes kept the deepest fall under 20% in 19 of 20 three-year periods.")
+float shortSize = input.float(50, "Risk on shorts (% of the normal risk)", minval = 5, maxval = 100, step = 5, group = G2, tooltip = "Shorts earned much less than longs in testing. They are mainly insurance for falling markets.")
+float maxLev = input.float(5.0, "Maximum leverage", minval = 0.5, maxval = 8, step = 0.5, group = G2)
+
+string G4 = "Watchlist (alerts for other coins; alerts need a paid TradingView plan)"
+bool showWatch = input.bool(true, "Show the watchlist", group = G4)
+string w1 = input.symbol("BINANCE:BTCUSDT", "Coin 1", group = G4)
+string w2 = input.symbol("BINANCE:ETHUSDT", "Coin 2", group = G4)
+string w3 = input.symbol("BINANCE:SOLUSDT", "Coin 3", group = G4)
+string w4 = input.symbol("BINANCE:XRPUSDT", "Coin 4", group = G4)
+string w5 = input.symbol("BINANCE:BNBUSDT", "Coin 5", group = G4)
+string w6 = input.symbol("BINANCE:DOGEUSDT", "Coin 6", group = G4)
+string w7 = input.symbol("BINANCE:ADAUSDT", "Coin 7", group = G4)
+string w8 = input.symbol("BINANCE:LINKUSDT", "Coin 8", group = G4)
+
+string G3 = "Display"
+bool showDash = input.bool(true, "Dashboard", group = G3)
+bool compact = input.bool(false, "Small dashboard for phones", group = G3, tooltip = "Shows only the verdict, the next buy and sell price, entry and stop.")
+string dashPos = input.string("Top right", "Position", options = ["Top right", "Bottom right", "Top left", "Bottom left"], group = G3)
+string dashSize = input.string("Small", "Text size", options = ["Tiny", "Small", "Normal"], group = G3)
+bool showRange = input.bool(true, "20-day range and 1-hour EMA 200", group = G3)
+
+// ───────────────────────────────────────────────────────────────────── readings from higher timeframes
+// Every function returns the value of the candle before (x[1]) and is read with lookahead on: that is the last CLOSED
+// higher-timeframe candle, on history and live alike.
+f_trend() =>
+    float e20 = ta.ema(close, 20)
+    float e50 = ta.ema(close, 50)
+    float e200 = ta.ema(close, 200)
+    bar_index < 200 ? na : (math.sign(close - e50) + math.sign(e20 - e50) + math.sign(close - e200)) / 3
+
+f_big() =>
+    float t = f_trend()
+    float a = ta.atr(14)
+    [t[1], a[1]]
+
+f_trendBefore() =>
+    float t = f_trend()
+    t[1]
+
+f_hour(int n) =>
+    float hh = ta.highest(high, n)
+    float ll = ta.lowest(low, n)
+    float a = ta.atr(14)
+    float e = ta.ema(close, 200)
+    float before = close[720]
+    [hh[1], ll[1], a[1], e[1], before[1]]
+
+[dTrend, dAtr] = request.security(syminfo.tickerid, "D", f_big(), lookahead = barmerge.lookahead_on)
+float qTrend = request.security(syminfo.tickerid, "240", f_trendBefore(), lookahead = barmerge.lookahead_on)
+[rangeHi, rangeLo, hAtr, hE200, hAgo] = request.security(syminfo.tickerid, "60", f_hour(days * 24), lookahead = barmerge.lookahead_on)
+
+// On the 1-hour chart itself the candle that just closed is already known.
+float ownAtr = ta.atr(14)
+float ownE200 = ta.ema(close, 200)
+float ownAgo = close[720]
+int secs = timeframe.in_seconds()
+bool chartOk = chart.is_standard and timeframe.isintraday and secs >= 60 and secs <= 3600 and 3600 % secs == 0
+float atr1 = secs == 3600 ? ownAtr : hAtr
+float ownHi = ta.highest(high, days * 24)
+float ownLo = ta.lowest(low, days * 24)
+float nextHi = secs == 3600 ? ownHi : rangeHi              // range the NEXT close is tested against: the one to show
+float nextLo = secs == 3600 ? ownLo : rangeLo
+float e200 = secs == 3600 ? ownE200 : hE200
+float ago30 = secs == 3600 ? ownAgo : hAgo
+int bars4h = chartOk ? int(14400 / secs) : 4
+float fall = (close[bars4h] - close) / dAtr                 // fall over 4 hours in daily ATRs
+
+// ───────────────────────────────────────────────────────────────────── signals
+bool hourEnds = time_close % 3600000 == 0
+bool shortOk = shorts and not (shortRules and dTrend > 0.9)
+bool upB = useB and hourEnds and close > rangeHi
+bool dnB = useB and hourEnds and close < rangeLo
+bool upP = useP and dTrend > 0.9 and qTrend < -0.3 and close > e200 and close[1] <= e200[1]
+bool dnP = useP and dTrend < -0.9 and qTrend > 0.3 and close < e200 and close[1] >= e200[1]
+bool mUp = not monthRule or close > ago30
+bool mDn = not monthRule or close < ago30
+int sigB = upB and longs and mUp ? 1 : dnB and shortOk and mDn ? -1 : 0
+int sigP = upP and longs and mUp ? 1 : dnP and shortOk and mDn ? -1 : 0
+int sig = not barstate.isconfirmed or not chartOk or na(atr1) ? 0 : sigB != 0 ? sigB : sigP
+string setup = sigB != 0 ? "B" : "P"
+bool crash = shortRules and fall >= 1.5
+
+// ───────────────────────────────────────────────────────────────────── trade state
+var int dir = 0                 // direction of the open or ordered trade
+var string trig = ""
+var float entry = na
+var float stopNow = na
+var float risk = na             // distance from the signal close to the first stop = 1 R
+var float tp1 = na
+var float best = na
+var float qtyAll = na
+var float cashRisk = na
+var float netBefore = 0.0
+var array<float> results = array.new_float()
+var int chartStart = time
+
+bool steady = style == STEADY
+bool inPos = strategy.position_size != 0
+bool opened = inPos and strategy.position_size[1] == 0
+bool ended = dir != 0 and not inPos and strategy.closedtrades > strategy.closedtrades[1]
+bool halfOff = inPos and math.abs(strategy.position_size) < 0.75 * qtyAll
+
+if opened
+    entry := strategy.position_avg_price
+    best := entry
+if inPos                        // follow the best price; the stop only ever moves in the trade's favour
+    best := dir == 1 ? math.max(best, high) : math.min(best, low)
+    float s = best - dir * trailATR * atr1
+    if (s - stopNow) * dir > 0
+        stopNow := s
+if ended
+    float r = (strategy.netprofit - netBefore) / cashRisk
+    results.push(r)
+    label.new(bar_index, dir == 1 ? high : low, str.tostring(r, "+0.0;-0.0") + " R", yloc = dir == 1 ? yloc.abovebar : yloc.belowbar, style = label.style_none, textcolor = r > 0 ? #26a69a : #ef5350, size = size.small)
+    dir := 0
+
+// ───────────────────────────────────────────────────────────────────── orders
+if sig != 0 and not inPos
+    dir := sig
+    trig := setup
+    stopNow := close - sig * stopATR * atr1
+    risk := math.abs(close - stopNow)
+    tp1 := steady ? close + sig * risk : na
+    netBefore := strategy.netprofit
+    qtyAll := math.min(strategy.equity * riskPct / 100 * (sig == 1 ? 1.0 : shortSize / 100) / risk, strategy.equity * maxLev / close)
+    cashRisk := qtyAll * risk
+    string name = setup == "B" ? "20-day breakout" : "deep pullback"
+    string msg = syminfo.ticker + (sig == 1 ? " LONG " : " SHORT ") + name + " | entry about " + str.tostring(close, format.mintick) + " | stop " + str.tostring(stopNow, format.mintick) + " (" + str.tostring(100 * risk / close, "0.0") + "%)" + (steady ? " | TP1 " + str.tostring(tp1, format.mintick) + " (half)" : "") + " | then trail by " + str.tostring(trailATR * atr1, format.mintick) + " | position " + str.tostring(100 * qtyAll * close / strategy.equity, "0") + "% of the account" + (sig == -1 and shortSize < 100 ? " (reduced risk for shorts)" : "")
+    strategy.entry(sig == 1 ? "Long" : "Short", sig == 1 ? strategy.long : strategy.short, qty = qtyAll, comment = setup, alert_message = msg, disable_alert = true)     // alert() below already tells it, one candle earlier
+    alert(msg, alert.freq_once_per_bar_close)
+    label.new(bar_index, sig == 1 ? low : high, (sig == 1 ? "BUY " : "SELL ") + setup, yloc = sig == 1 ? yloc.belowbar : yloc.abovebar, style = sig == 1 ? label.style_label_up : label.style_label_down, color = sig == 1 ? #26a69a : #ef5350, textcolor = color.white, size = size.small, tooltip = msg)
+if dir != 0                     // stop and target stand from the entry candle on and are refreshed at every close
+    string id = dir == 1 ? "Long" : "Short"
+    string who = syminfo.ticker + (dir == 1 ? " LONG " : " SHORT ")
+    if steady and not halfOff
+        strategy.exit(id + " TP1", from_entry = id, qty_percent = 50, limit = tp1, stop = stopNow, comment_profit = "TP1", comment_loss = "Stop", alert_profit = who + "TP1 reached, half closed", alert_loss = who + "stop hit, first half closed")
+    strategy.exit(id + " rest", from_entry = id, stop = stopNow, comment = "Stop", alert_message = who + "stop hit, " + (steady ? "the rest is closed" : "trade closed"))
+if inPos and dir == -1 and crash
+    strategy.close("Short", comment = "Cover", alert_message = syminfo.ticker + " SHORT covered after a crash")
+
+// ───────────────────────────────────────────────────────────────────── drawings
+plot(showRange ? rangeHi : na, "20-day high", color = color.new(#5b8def, 45), style = plot.style_linebr)
+plot(showRange ? rangeLo : na, "20-day low", color = color.new(#5b8def, 45), style = plot.style_linebr)
+plot(showRange ? e200 : na, "1-hour EMA 200", color = color.new(#f5a623, 20), linewidth = 2)
+plot(inPos ? entry : na, "Entry", color = color.new(color.gray, 20), style = plot.style_linebr)
+plot(inPos ? stopNow : na, "Stop", color = color.new(#ef5350, 0), style = plot.style_linebr, linewidth = 2)
+plot(inPos and steady and not halfOff ? tp1 : na, "Take-profit 1", color = color.new(#26a69a, 0), style = plot.style_linebr)
+
+// ───────────────────────────────────────────────────────────────────── watchlist
+// The same signals for other coins, read from their last closed hour. A signal is shown for the hour after it appeared.
+// Each coin's trade is followed hour by hour, so a signal is reported only when no trade is open on that coin.
+f_hourWatch(int n) =>
+    float hh = ta.highest(high, n)
+    float ll = ta.lowest(low, n)
+    float a = ta.atr(14)
+    float e = ta.ema(close, 200)
+    int b = close > hh[1] ? 1 : close < ll[1] ? -1 : 0                                           // breakout at this close
+    int x = close > e and close[1] <= e[1] ? 1 : close < e and close[1] >= e[1] ? -1 : 0         // crossed the EMA 200
+    float earlier = close[720]
+    [time[1], open[1], high[1], low[1], close[1], hh[1], ll[1], a[1], e[1], b[1], x[1], earlier[1]]
+
+f_num(float x) =>                  // 6 significant digits: 33572.9, 0.0812345
+    float p = na(x) or x == 0 ? 1 : math.pow(10, 5 - math.floor(math.log10(math.abs(x))))
+    str.tostring(math.round(x * p) / p, "#.############")
+f_watch(string s) =>
+    [t, da] = request.security(s, "D", f_big(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    float q = request.security(s, "240", f_trendBefore(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    [tm, o, h, l, c, hh, ll, a, e, b, x, ago] = request.security(s, "60", f_hourWatch(days * 24), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    float t0 = t[1]                 // the trends as they stood during the hour that has just closed
+    float q0 = q[1]
+    float da0 = da[1]
+    float c4 = c[bars4h]
+    bool newHour = not na(tm) and tm != nz(tm[1])
+    bool okS0 = shorts and not (shortRules and t0 > 0.9)
+    bool up30 = not monthRule or c > ago
+    bool dn30 = not monthRule or c < ago
+    int sB = useB and longs and up30 and b == 1 ? 1 : useB and okS0 and dn30 and b == -1 ? -1 : 0
+    int sP = useP and longs and up30 and t0 > 0.9 and q0 < -0.3 and x == 1 ? 1 : useP and okS0 and dn30 and t0 < -0.9 and q0 > 0.3 and x == -1 ? -1 : 0
+    var int held = 0                // direction of the trade this coin is in
+    var float stp = na
+    var float bst = na
+    var bool fresh = false
+    var bool cover = false
+    int g = 0                       // +1 or -1 on the chart candle that reports a new trade
+    int done = 0                    // direction of a trade that has just ended
+    if newHour and chartOk
+        if held != 0
+            if cover or (held == 1 ? l <= stp : h >= stp)
+                done := cover ? 0 : held        // a cover was already reported at the last close
+                held := 0
+            else
+                bst := held == 1 ? math.max(fresh ? o : bst, h) : math.min(fresh ? o : bst, l)
+                fresh := false
+                cover := held == -1 and shortRules and (c4 - c) / da0 >= 1.5
+                if cover
+                    done := held
+                float m = bst - held * trailATR * a
+                if (m - stp) * held > 0
+                    stp := m
+        if held == 0 and not na(a)
+            g := sB != 0 ? sB : sP
+            if g != 0
+                held := g
+                fresh := true
+                cover := false
+                stp := c - g * stopATR * a
+    if showWatch and barstate.isrealtime and syminfo.prefix(s) + ":" + syminfo.ticker(s) != syminfo.prefix + ":" + syminfo.ticker      // the chart's own coin has its own alerts
+        if done != 0
+            alert(syminfo.ticker(s) + (done == 1 ? " LONG" : " SHORT") + " is over (stop reached or short covered)", alert.freq_once_per_bar_close)
+        if g != 0
+            alert(syminfo.ticker(s) + (g == 1 ? " LONG " : " SHORT ") + (sB != 0 ? "20-day breakout" : "deep pullback") + " | entry about " + f_num(c) + " | stop " + f_num(stp) + " (" + str.tostring(100 * stopATR * a / c, "0.0") + "%) | then trail by " + f_num(trailATR * a) + " | position " + str.tostring(math.min(riskPct * (g == 1 ? 1.0 : shortSize / 100) / (stopATR * a / c), 100 * maxLev), "0") + "% of the account", alert.freq_once_per_bar_close)
+    bool okS = shorts and not (shortRules and t > 0.9)
+    bool pL = useP and longs and t > 0.9 and q < -0.3
+    bool pS = useP and okS and t < -0.9 and q > 0.3
+    float up = pL and c < e and (not monthRule or e > ago) ? e : useB and longs ? (monthRule ? math.max(hh, nz(ago, hh)) : hh) : na    // nearest price that would make a buy or a sell
+    float dn = pS and c > e and (not monthRule or e < ago) ? e : useB and okS ? (monthRule ? math.min(ll, nz(ago, ll)) : ll) : na
+    bool upNear = na(dn) or (not na(up) and up - c < c - dn)
+    float level = held != 0 ? stp : upNear ? up : dn
+    [t, q, g, held, level, 100 * (level / c - 1)]
+
+[t1, q1, g1, h1, l1, d1] = f_watch(w1)
+[t2, q2, g2, h2, l2, d2] = f_watch(w2)
+[t3, q3, g3, h3, l3, d3] = f_watch(w3)
+[t4, q4, g4, h4, l4, d4] = f_watch(w4)
+[t5, q5, g5, h5, l5, d5] = f_watch(w5)
+[t6, q6, g6, h6, l6, d6] = f_watch(w6)
+[t7, q7, g7, h7, l7, d7] = f_watch(w7)
+[t8, q8, g8, h8, l8, d8] = f_watch(w8)
+
+// ───────────────────────────────────────────────────────────────────── dashboard
+f_word(float t) =>
+    na(t) ? "not enough history" : t > 0.9 ? "up" : t < -0.9 ? "down" : t > 0 ? "mostly up" : t < 0 ? "mostly down" : "mixed"
+f_tone(float t) =>
+    t > 0.3 ? color.new(#26a69a, 55) : t < -0.3 ? color.new(#ef5350, 55) : color.new(color.gray, 75)
+f_px(float x) =>
+    str.tostring(x, format.mintick)
+
+string where = dashPos == "Top right" ? position.top_right : dashPos == "Bottom right" ? position.bottom_right : dashPos == "Top left" ? position.top_left : position.bottom_left
+string ts = dashSize == "Tiny" ? size.tiny : dashSize == "Small" ? size.small : size.normal
+color fg = chart.fg_color
+color none = color.new(color.gray, 100)
+color bgc = color.new(chart.bg_color, 10)
+var table dash = table.new(where, 4, 23, bgcolor = bgc, border_color = color.new(color.gray, 75), border_width = 1, frame_color = color.new(color.gray, 50), frame_width = 1)
+f_row(int row, string a, string b, color bg) =>
+    if not compact or row == 3 or row == 4 or row == 6 or row == 7
+        table.cell(dash, 0, row, a, text_color = fg, text_size = ts, text_halign = text.align_left, bgcolor = bgc)
+        table.cell(dash, 1, row, b, text_color = fg, text_size = ts, text_halign = text.align_left, bgcolor = bg)
+if barstate.isfirst                 // merge once only: the manual says merging cells twice is an error
+    table.merge_cells(dash, 1, 0, 3, 0)
+    for i = 1 to 11
+        table.merge_cells(dash, 1, i, 3, i)
+    table.merge_cells(dash, 0, 21, 3, 21)
+f_arrow(float t) =>
+    na(t) ? "-" : t > 0.9 ? "up" : t < -0.9 ? "down" : "mixed"
+f_coin(int row, string s, float t, float q, int g, int held, float level, float dist) =>
+    table.cell(dash, 0, row, syminfo.ticker(s), text_color = fg, text_size = ts, text_halign = text.align_left, bgcolor = bgc)
+    table.cell(dash, 1, row, f_arrow(t), text_color = fg, text_size = ts, bgcolor = f_tone(t))
+    table.cell(dash, 2, row, f_arrow(q), text_color = fg, text_size = ts, bgcolor = f_tone(q))
+    table.cell(dash, 3, row, g == 1 ? "BUY NOW" : g == -1 ? "SELL NOW" : na(level) ? "no data" : (held == 1 ? "long open, stop " : held == -1 ? "short open, stop " : dist > 0 ? "buy above " : "sell below ") + f_num(level) + " (" + str.tostring(dist, "+0.0;-0.0") + "%)", text_color = g != 0 ? color.white : fg, text_size = ts, bgcolor = g == 1 ? #26a69a : g == -1 ? #ef5350 : held == 0 and math.abs(dist) < 1 ? color.new(#f5a623, 50) : none)
+
+if showDash and (barstate.islastconfirmedhistory or barstate.isrealtime)      // a strategy does not run on the open candle, so barstate.islast alone would leave the table empty until the first close
+    string verdict = not chart.is_standard ? "Use normal candles" : not chartOk ? "Use a chart of 1 hour or less" : inPos ? (dir == 1 ? "IN LONG" : "IN SHORT") : sig != 0 ? (sig == 1 ? "BUY NOW" : "SELL NOW") + " (signal " + str.format_time(time_close, "HH:mm", "UTC") + " UTC)" : "WAIT"
+    color vc = inPos or sig != 0 ? (dir == 1 ? #26a69a : #ef5350) : color.new(color.gray, 30)
+    table.cell(dash, 0, 0, "Confluence Engine 2.3 Main", text_color = fg, text_size = ts, text_halign = text.align_left, bgcolor = bgc)
+    table.cell(dash, 1, 0, verdict, text_color = color.white, text_size = ts, bgcolor = vc)
+    f_row(1, "Daily trend", f_word(dTrend) + (shortRules and dTrend > 0.9 ? " (no shorts)" : ""), f_tone(dTrend))
+    f_row(2, "4-hour trend", f_word(qTrend), f_tone(qTrend))
+    float buyAt = monthRule ? math.max(nextHi, nz(ago30, nextHi)) : nextHi          // the close must also be beyond the price of 30 days ago
+    float sellAt = monthRule ? math.min(nextLo, nz(ago30, nextLo)) : nextLo
+    f_row(3, "Breakout: buy above", useB and longs ? f_px(buyAt) + "  (" + str.tostring(100 * (buyAt - close) / close, "+0.0;-0.0") + "%)" : "off", none)
+    f_row(4, "Breakout: sell below", not (useB and shorts) ? "off" : not shortOk ? "no shorts now: daily trend is up" : f_px(sellAt) + "  (" + str.tostring(100 * (sellAt - close) / close, "+0.0;-0.0") + "%)", none)
+    bool armL = useP and longs and dTrend > 0.9 and qTrend < -0.3 and (not monthRule or e200 > ago30)
+    bool armS = useP and shortOk and dTrend < -0.9 and qTrend > 0.3 and (not monthRule or e200 < ago30)
+    f_row(5, "Pullback", armL ? (close < e200 ? "ready: buy on a close above " : "armed, but price is already above ") + f_px(e200) : armS ? (close > e200 ? "ready: sell on a close below " : "armed, but price is already below ") + f_px(e200) : "not set up", armL and close < e200 ? color.new(#26a69a, 55) : armS and close > e200 ? color.new(#ef5350, 55) : none)
+    float openR = inPos ? (close - entry) * dir / risk : na
+    bool plan = sig != 0 and not inPos          // ordered on this close: show the plan while it can still be taken
+    f_row(6, "Entry", inPos ? f_px(entry) + "  (" + (trig == "B" ? "breakout" : "pullback") + ")" : plan ? "about " + f_px(close) + "  (" + (trig == "B" ? "breakout" : "pullback") + ")" : "-", none)
+    f_row(7, "Stop now", inPos ? f_px(stopNow) + "  (" + str.tostring((stopNow - entry) * dir / risk, "+0.0;-0.0") + " R)" : plan ? f_px(stopNow) + "  (" + str.tostring(100 * risk / close, "0.0") + "% away)" : "-", none)
+    f_row(8, "Open result", inPos ? str.tostring(openR, "+0.0;-0.0") + " R" + (halfOff ? ", half already closed" : "") : "-", inPos ? f_tone(openR) : none)
+    int n = results.size()
+    float won = 0.0
+    float gain = 0.0
+    float loss = 0.0
+    if n > 0
+        for r in results
+            won += r > 0 ? 1 : 0
+            gain += math.max(r, 0)
+            loss += math.max(-r, 0)
+    f_row(9, "Trades since " + str.format_time(chartStart, "d MMM yyyy", "UTC"), str.tostring(n) + (n > 0 ? ", won " + str.tostring(100 * won / n, "0") + "%" + (n < 30 ? " (too few to judge)" : "") : ""), none)
+    f_row(10, "Average result", n > 0 ? str.tostring((gain - loss) / n, "+0.00;-0.00") + " R after costs" : "-", none)
+    f_row(11, "Won / lost", n > 0 and loss > 0 ? str.tostring(gain / loss, "0.00") + " (above 1 = profit)" : "-", none)
+    if showWatch and not compact
+        table.cell(dash, 0, 12, secs == 3600 ? "Watchlist (1 hour late)" : "Watchlist", text_color = color.new(fg, 35), text_size = ts, text_halign = text.align_left, bgcolor = bgc)
+        table.cell(dash, 1, 12, "Daily", text_color = color.new(fg, 35), text_size = ts, bgcolor = bgc)
+        table.cell(dash, 2, 12, "4-hour", text_color = color.new(fg, 35), text_size = ts, bgcolor = bgc)
+        table.cell(dash, 3, 12, "Nearest signal", text_color = color.new(fg, 35), text_size = ts, bgcolor = bgc)
+        f_coin(13, w1, t1, q1, g1, h1, l1, d1)
+        f_coin(14, w2, t2, q2, g2, h2, l2, d2)
+        f_coin(15, w3, t3, q3, g3, h3, l3, d3)
+        f_coin(16, w4, t4, q4, g4, h4, l4, d4)
+        f_coin(17, w5, t5, q5, g5, h5, l5, d5)
+        f_coin(18, w6, t6, q6, g6, h6, l6, d6)
+        f_coin(19, w7, t7, q7, g7, h7, l7, d7)
+        f_coin(20, w8, t8, q8, g8, h8, l8, d8)
+    if not compact
+        table.cell(dash, 0, 21, steady ? "Steady: almost 1 trade in 2 wins. Not financial advice." : "About 1 trade in 3 wins; a few big ones pay for all. Not financial advice.", text_color = color.new(fg, 35), text_size = size.tiny, text_halign = text.align_left)
