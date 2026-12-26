@@ -355,7 +355,7 @@ In strong years most of the profit is plain trend following; the entry rules mat
 | Random entries with the trend, places 1 to 10 | +0.40 | +0.25 | +0.45 | 0.00 | +0.17 | +0.01 | +0.13 | +0.09 | +0.19 R |
 | Account at 0.1% risk per trade, places 1 to 10 | +10.4% | +20.5% | +17.2% | +4.7% | +10.8% | +9.4% | +9.3% | +6.3% | +11.1% a year |
 
-**Passed:** the ten largest coins were ahead in all seven years that can be compared, and made money in every one of the eight.
+**Passed:** the ten largest coins were ahead in all seven years that can be compared, and made money in every one of the eight. Inside the ten there is no clear order (places 3 to 5 +0.19 R, 6 to 8 +0.48 R). Only Bitcoin and Ether stand out: +0.72 R, above zero in each year.
 
 **Changed:** a rule for choosing coins. Follow only coins that were among the ten with the largest turnover in the last December, and look again once a year. [`python largest.py`](python/largest.py) lists them. The six coins of the script are on the list, so nothing changes in the script itself.
 
