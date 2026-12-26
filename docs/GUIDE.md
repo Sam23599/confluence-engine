@@ -4,7 +4,7 @@ From pasting a script to placing the first trade. The exact rules are in [RULES.
 
 > **Before you use real money:** nobody has run these scripts on tradingview.com yet, so do the [five-minute check](#five-minute-check) first. The final test, on prices of 2026 that the rules have never seen, is not done yet. Then follow a few signals without money; TradingView's *Trading Panel* has a free *Paper Trading* account for that.
 
-**Contents:** [Which script](#which-script) · [Words](#words) · [Set it up](#set-it-up) · [Five-minute check](#five-minute-check) · [Create the alert](#create-the-alert) · [Alerts without a paid plan](#alerts-without-a-paid-plan) · [What each message means](#what-each-message-means) · [Main edition](#main-edition) · [Scalp edition](#scalp-edition) · [When something looks wrong](#when-something-looks-wrong)
+**Contents:** [Which script](#which-script) · [Words](#words) · [Set it up](#set-it-up) · [Five-minute check](#five-minute-check) · [Create the alert](#create-the-alert) · [Alerts without a paid plan](#alerts-without-a-paid-plan) · [What each message means](#what-each-message-means) · [Main edition](#main-edition) · [Main in a few looks a day](#main-in-a-few-looks-a-day) · [Scalp edition](#scalp-edition) · [When something looks wrong](#when-something-looks-wrong)
 
 ## Which script
 
@@ -49,7 +49,7 @@ The scripts only simulate trades on the chart. They never send an order. Your re
 
 1. The dashboard appears at once and there is no red mark next to the script's name.
 2. Every watchlist row shows a trend. "no data" means a wrong coin name.
-3. Switch to a 1-minute chart and wait for two candles to close. The numbers change at each close and the dashboard stays. Switch back to 5 minutes.
+3. Switch to a 1-minute chart and wait for two candles to close. The numbers change at each close and the dashboard stays. Then switch back.
 4. On the main script's 1-hour chart, the number of trades in the **Strategy Report** below the chart matches the dashboard. (The scalp often shows no trade at all, because a free plan loads only 17 days of 5-minute candles.)
 5. **Compare the numbers.** [`python/now.py`](../python/now.py) prints what both dashboards should show at this moment: trends, prices that would make a trade, size of the fall. Open the coin on a 1-hour chart for the main script and on a 5-minute chart for the scalp. If they agree, the scripts work on your chart as they did in the tests. (`python now.py`, installed like [`alerts.py`](#alerts-without-a-paid-plan).)
 
@@ -161,7 +161,7 @@ No alert? The dashboard shows the same: stop and size stand next to BUY NOW and 
 - **Top line:** WAIT, BUY NOW, SELL NOW, or IN LONG / IN SHORT and for how long.
 - **Breakout rows:** the prices an hour has to close beyond, and how far away they are.
 - **Stop now:** where your stop belongs at the moment. −1.0 R means the full risk is still on; a plus sign means the stop has passed the entry price.
-- **Watchlist:** the nearest price that would make a trade, or the trade that is running. Orange means less than 1% away.
+- **Watchlist:** the nearest price that would make a trade, or the trade that is running. Orange means less than 1% away. On a 1-hour chart it is one hour behind, which does not matter for this script.
 
 **Following a trade**
 
