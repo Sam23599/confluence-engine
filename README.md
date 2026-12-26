@@ -44,7 +44,7 @@ As a share of the account per trade, for the main edition. *Account* means all t
 
 - **Shorts risk half of that.** The script and the Python programs already do this, so never double it.
 - **Small accounts:** CoinDCX takes no futures order below $60 for BTC, $24 for ETH and $6 for the other default markets. With less than $1,000 follow only three at 0.3%, for example SOL, BNB and gold; about $250 is enough for that. Up to about $1,900 leave out BTC and ETH, up to $3,400 leave out BTC. Never round a position up.
-- **What to expect:** a typical year brings 2 to 3% before tax. About 1 year in 3 ends with a loss.
+- **What to expect:** a typical year brings 2 to 3% before tax. After the first month 6 in 10 are in the red, after three months half, after a year still 1 in 3.
 - **That is less than a bank pays.** A one-year deposit at India's largest bank [earns 6.5%](https://www.businessworld.in/article/sbi-raises-fd-rates-by-up-to-30-bps-from-december-15-638317) (December 2026), without work or risk. So see this as something next to a deposit, not instead of one. The positions are small enough for that: at the default risk and 3 times leverage, a quarter of the money at the exchange was always enough in [the tests](research/experiments/exposure.py).
 - **Stop and review** when the account is 15% below its peak.
 - **Why not risk more?** At 2% per trade on ten coins, the typical worst fall within one year was 74% of the account.

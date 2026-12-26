@@ -72,5 +72,9 @@ if __name__ == "__main__":
             use = README[rules][n] * (2 if most == 3 else 1); tot3, w3 = play(W, L, k, LEVELS / 100, 156, reps, 7); tot1, w1 = play(W, L, k, np.array([use / 100]), 52, reps, 7); _, wu = play(W, L, k, np.array([use / 100]), 156, reps, 7)
             print(f"{name}{', at most 3 open' if most == 3 else ''}{f', stops slip {slip:.0%}' if name[0] == 's' else ''}: {n:2d} {'markets' if name == '2.4' else 'coins'}, {per_year:3.0f} trades a year | limit {np.interp(.2, P(w3, 95, axis=0), LEVELS):.2f}% | at {use}%: "
                   f"{P(tot1, 50) * use:+.1f}% a year, {100 * (tot1 < 0).mean():.0f}% of years lose, deepest fall in 3 years {100 * P(wu, 50):.0f}% (1 in 20: {100 * P(wu, 95):.0f}%)", flush=True)
+    print("\nhow long until a loss is unlikely? share of runs in the red, and the typical result")
+    for n in (8, 3):
+        W, L, win, loss, _ = account("v2.3", MIXED[n], all_); mu, sd = CAREFUL["2.4"]; k = np.maximum((np.random.default_rng(3).normal(mu, sd, reps) - loss) / win, 0); use = README["v2.3"][n]
+        print(f"2.4, {n} markets at {use}%: " + ", ".join(f"{t} {100 * (x < 0).mean():.0f}% ({P(x, 50) * use:+.1f}%)" for t, w in (("1 month", 4), ("3 months", 13), ("6 months", 26), ("1 year", 52), ("2 years", 104)) for x in [play(W, L, k, np.array([use / 100]), w, reps, 7)[0]]))
     W, L, win, loss, _ = account("v2.3", COINS[10], all_); mu, sd = CAREFUL["v2.3"]; k = np.maximum((np.random.default_rng(3).normal(mu, sd, reps) - loss) / win, 0)
     print("main, ten coins, 2% per trade: typical deepest fall within one year", f"{100 * P(play(W, L, k, np.array([.02]), 52, reps, 7)[1], 50):.0f}%")
