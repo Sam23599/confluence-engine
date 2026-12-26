@@ -27,7 +27,7 @@ python scoreboard.py discovery     # one table for all versions
 | `risk_simulation.py` | Where the risk table in the main README comes from |
 | `open_lockbox.py`, `verdict.py` | The final check on sealed data |
 | `make_charts.py` | The pictures in the docs |
-| `pine_runner/` | Runs the Pine scripts outside TradingView (`npm install` first). `tv_compile.py` asks TradingView's compiler, `compare_v2.py` compares every trade with the Python engine, `check_watchlist.py` the alerts, `check_metals.py` gold and silver on a chart that never closes, `tv_values.py` holds the averages and ATRs next to TradingView's own, `dashboard.mjs` fills the dashboard |
+| `pine_runner/` | Runs the Pine scripts outside TradingView (`npm install` first). `compare_v2.py` compares every trade with the Python engine, `check_watchlist.py` the alerts, `check_metals.py` gold and silver on a chart that never closes, `live_pine.py` runs them on live candles, `dashboard.mjs` fills the dashboard. Whether TradingView accepts a changed script only its Pine Editor can tell: paste it there. Its [terms](https://www.tradingview.com/policies/) do not allow a program to ask |
 
 **Sealed folders:** `lockbox`, `all`, `metals-check` and `metals-final` under `data/research/` have no access rights, so that nobody tunes on them by accident. `chmod 700 data/research/all` opens one, `chmod 000` closes it again. `metals-final` (day trades on gold, silver and oil, 2023 to 2026) has never been used and can still serve as an honest last test.
 

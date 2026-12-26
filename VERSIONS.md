@@ -629,7 +629,7 @@ About 3,600 variants were run on discovery data and 500 on the two checks, plus 
 
 ## Known limits
 
-- **Not run on tradingview.com yet.** Adding a script to a chart needs a login. Both scripts pass TradingView's own compiler and match the engine in a local Pine runtime, and the averages and ATRs they are built from [agree with TradingView's own numbers](research/pine_runner/tv_values.py). The [five-minute check](docs/GUIDE.md#five-minute-check) covers the rest.
+- **Not run on tradingview.com yet.** Adding a script to a chart needs a login. Both scripts passed TradingView's own compiler on 26 December 2026 and match the engine in a local Pine runtime, and the averages and ATRs they are built from agreed with TradingView's own numbers that day. The two programs that asked TradingView for this were taken out again: its [terms](https://www.tradingview.com/policies/) do not allow programs to read it. The [five-minute check](docs/GUIDE.md#five-minute-check) covers the rest.
 - **A stop is not a guaranteed price.** On 10 October 2025 some coins fell 40 to 60% below their stops within one 5-minute candle. The tables count 1 R for each; the real loss could have been many times that.
 - **All coins crash together.** That day, ten coins hit 25 scalp stops in 25 minutes. The risk per trade must be small when several coins are followed; see the [risk table](README.md#how-much-to-risk).
 - **The main edition lives on a few trades.** About 1 trade in 35 makes the whole profit. Picking signals by feeling or closing winners early is likely to turn it into a loss. With eight coins the longest losing run was 15 to 26 trades in every year from 2020 to 2025.
