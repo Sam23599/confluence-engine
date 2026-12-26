@@ -54,7 +54,7 @@ In the simulations the account stayed less than 20% below its peak in 19 of 20 t
 These numbers come from [`research/risk_simulation.py`](research/risk_simulation.py), which reshuffles the real weeks of 2020 to 2025 with the careful estimates above instead of the backtest results. It assumes badly filled scalp stops when it sets the sizes.
 
 - **A stop is not a guaranteed price.** In a flash crash it can be filled far below. On 10 October 2025 a single scalp could have lost up to 14 times the planned amount. The guide shows [that day](docs/GUIDE.md#scalp-edition).
-- **Small accounts:** CoinDCX futures takes no order below $60 for BTC, $24 for ETH and LINK, and $6 for the other default coins (Binance: 50, 20 and 5). At the default risk that means about $3,000 for the main edition and $800 for the scalp. With less, leave out BTC first, then LINK and ETH; don't round up.
+- **Small accounts:** CoinDCX futures takes no order below $60 for BTC, $24 for ETH and LINK, and $6 for the other default coins (Binance: 50, 20 and 5). For all eight coins at the default risk you need about $3,300 (main) or $850 (scalp). With less than $1,000 follow only three of SOL, XRP, BNB, DOGE and ADA at 0.3%: about $250 is enough for that. Never round a position up.
 
 ## Does it work?
 
