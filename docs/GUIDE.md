@@ -2,7 +2,7 @@
 
 From pasting a script to placing the first trade. The exact rules are in [RULES.md](RULES.md), how they came about and how they tested in [VERSIONS.md](../VERSIONS.md). Version 1 has [its own old guide](GUIDE_V1.md).
 
-> **Before you use real money:** nobody has run these scripts on tradingview.com yet, so do the [five-minute check](#five-minute-check) first. The final test, on prices of 2026 that the rules have never seen, is not done yet. Then follow a few signals on paper.
+> **Before you use real money:** nobody has run these scripts on tradingview.com yet, so do the [five-minute check](#five-minute-check) first. The final test, on prices of 2026 that the rules have never seen, is not done yet. Then follow a few signals without money; TradingView's *Trading Panel* has a free *Paper Trading* account for that.
 
 **Contents:** [Which script](#which-script) · [Words](#words) · [Set it up](#set-it-up) · [Five-minute check](#five-minute-check) · [Create the alert](#create-the-alert) · [Alerts without a paid plan](#alerts-without-a-paid-plan) · [What each message means](#what-each-message-means) · [Main edition](#main-edition) · [Scalp edition](#scalp-edition) · [When something looks wrong](#when-something-looks-wrong)
 
