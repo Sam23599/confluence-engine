@@ -271,6 +271,7 @@ Two minutes late costs up to a third of the profit, five minutes almost half. If
 | Different trades on 5m and 1h (main) | About 8 in 10 are the same. The average result was alike. Follow one chart per coin. |
 | The watchlist and the coin's own chart differ slightly | The coin's own chart is the reference. The main watchlist speaks one candle later. |
 | Gold or silver stands still at the weekend | Normal. Their market is closed from Friday night to Sunday night, New York time. |
+| TradingView stops the script because it takes too long | Free plans get less computing time. Switch off *Show the watchlist* in the settings; then look at each market on its own chart, or use [`today.py`](#main-in-a-few-looks-a-day). |
 | "Use normal candles" | The chart is set to Heikin Ashi, Renko or similar. |
 | The Strategy Report shows a few trades with other results than the tables | TradingView guesses the order of prices inside a candle; the tests assume the worst case. |
 | Very few trades in the report | A free plan loads 5,000 candles: 17 days on a 5-minute chart, 7 months on a 1-hour chart. |

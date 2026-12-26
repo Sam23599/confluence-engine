@@ -53,7 +53,7 @@ float riskPct = input.float(0.2, "Risk per trade (% of equity)", minval = 0.05, 
 float maxLev = input.float(5.0, "Maximum leverage", minval = 0.5, maxval = 8, step = 0.5, group = G2)
 
 string G3 = "Watchlist (alerts for other coins; alerts need a paid TradingView plan)"
-bool showWatch = input.bool(true, "Show the watchlist", group = G3)
+bool showWatch = input.bool(true, "Show the watchlist", group = G3, tooltip = "Switch it off if TradingView says that the script takes too long.")
 string w1 = input.symbol("BINANCE:BTCUSDT.P", "Coin 1", group = G3)
 string w2 = input.symbol("BINANCE:ETHUSDT.P", "Coin 2", group = G3)
 string w3 = input.symbol("BINANCE:SOLUSDT.P", "Coin 3", group = G3)
@@ -201,9 +201,10 @@ plot(inPos and marks ? tp2 : na, "Take-profit 2", color = color.new(#26a69a, 0),
 // a stop gives an alert too (those buys earned the most in testing), and a fall already bought is not reported again.
 // alert.freq_all: when several coins fire on the same candle, each of them sends its own alert.
 f_watch(string s) =>
-    [t, a] = request.security(s, "D", f_day(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
-    float h1 = request.security(s, "60", f_hourAtr(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
-    [o, h, l, c, d, c0] = request.security(s, timeframe.period, [open, high, low, close, close[bars4h] - close, close[bars4h - 1]], ignore_invalid_symbol = true)
+    string market = showWatch ? s : syminfo.tickerid     // watchlist off: only the chart's own data is loaded, once
+    [t, a] = request.security(market, "D", f_day(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    float h1 = request.security(market, "60", f_hourAtr(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    [o, h, l, c, d, c0] = request.security(market, timeframe.period, [open, high, low, close, close[bars4h] - close, close[bars4h - 1]], ignore_invalid_symbol = true)
     float size = d / a
     var int held = -1               // candles since the entry candle, -1 = no trade
     var float ent = na

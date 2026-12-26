@@ -61,7 +61,7 @@ float shortSize = input.float(50, "Risk on shorts (% of the normal risk)", minva
 float maxLev = input.float(5.0, "Maximum leverage", minval = 0.5, maxval = 8, step = 0.5, group = G2)
 
 string G4 = "Watchlist (alerts for other coins; alerts need a paid TradingView plan)"
-bool showWatch = input.bool(true, "Show the watchlist", group = G4)
+bool showWatch = input.bool(true, "Show the watchlist", group = G4, tooltip = "Switch it off if TradingView says that the script takes too long.")
 string w1 = input.symbol("BINANCE:BTCUSDT.P", "Coin 1", group = G4)
 string w2 = input.symbol("BINANCE:ETHUSDT.P", "Coin 2", group = G4)
 string w3 = input.symbol("BINANCE:SOLUSDT.P", "Coin 3", group = G4)
@@ -231,9 +231,10 @@ f_num(float x) =>                  // 6 significant digits: 33572.9, 0.0812345
     float p = na(x) or x == 0 ? 1 : math.pow(10, 5 - math.floor(math.log10(math.abs(x))))
     str.tostring(math.round(x * p) / p, "#.############")
 f_watch(string s) =>
-    [tNow, daNow] = request.security(s, "D", f_big(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
-    float qNow = request.security(s, "240", f_trendBefore(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
-    [tm, o, h, l, c, hh, ll, a, e, b, x, ago, c4] = request.security(s, "60", f_hourWatch(days * 24), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    string market = showWatch ? s : syminfo.tickerid     // watchlist off: only the chart's own data is loaded, once
+    [tNow, daNow] = request.security(market, "D", f_big(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    float qNow = request.security(market, "240", f_trendBefore(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    [tm, o, h, l, c, hh, ll, a, e, b, x, ago, c4] = request.security(market, "60", f_hourWatch(days * 24), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
     float t = fixnan(tNow)          // while a market is closed the last values stay
     float q = fixnan(qNow)
     float da = fixnan(daNow)
