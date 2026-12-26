@@ -1,8 +1,20 @@
-# Recent backtest and live forward test
+# Live paper runs
+
+## Main 2.3 and scalp 1.5
+
+[`python/paper_v2.py`](../python/paper_v2.py) has followed 40 Binance pairs since 26 December 2026 with the current editions and every version before them. Each signal is written to [`live/ledger_v2.jsonl`](../live/ledger_v2.jsonl) right after its candle closes, before the outcome exists. `python paper_v2.py report` prints the current state.
+
+<!-- live results -->
+
+This run checks the plumbing: signals appear at the candle close, match the engine, and trades are followed to their end. It says nothing about profit. Main trades last about two days, and of those that close within the first ten hours 9 in 10 lose, even in good years. A fair verdict on profit needs years: about 1,000 scalps or 6,000 main trades over ten coins.
+
+## Version 1
+
+> Version 1 lost money and is kept for reference only. See [what was wrong with it](../VERSIONS.md#v10-the-starting-point). The text below was written on 6 December 2026.
 
 Two checks of the published configuration, with nothing re-tuned: a backtest over the most recent months on the 5-minute, 15-minute and 1-hour charts, and a live paper run on the 15-minute chart in which every signal is written down before its outcome exists.
 
-## What the recent months show
+### What the recent months show
 
 - **On BTC, ETH and SOL the default (score ≥ 55) did well on every chart, but on very few trades:** 14 on 5m, 19 on 15m and 9 on 1h over 180 days, averaging +0.6 to +0.8 R after costs. That is too few to rely on.
 - **The same rule on 16 other pairs, with more trades, was close to break-even or worse:** +0.06 R on 5m (171 trades), −0.03 R on 15m (107), −0.45 R on 1h (31). The larger samples are the better guide.
@@ -136,7 +148,7 @@ Data to 2026-12-05 07:30 UTC. Cost 0.14% per round trip.
 
 Reproduce with `python live_tracker.py --once --tf 5m,15m,1h` (updates the candle files) and `python recent_backtest.py`.
 
-## Live forward test
+### Live forward test
 
 `python/live_tracker.py` has watched 19 Binance pairs on the 15-minute chart since 4 December 2026, 22:21 UTC. At each candle close it logs every new setup, whatever its score, to [`live/ledger.jsonl`](../live/ledger.jsonl), then follows each order on 1-minute candles with the backtest's exit rules. No orders are sent. It can track 5m and 1h as well (`--tf 5m,15m,1h`).
 

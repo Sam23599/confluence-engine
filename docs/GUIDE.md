@@ -1,8 +1,10 @@
 # Guide
 
-How to put the two scripts on a TradingView chart, read them, and act on them. For the exact rules see [RULES.md](RULES.md), for how they came about and how they tested see [VERSIONS.md](../VERSIONS.md). The guide to the first version is in [GUIDE_V1.md](GUIDE_V1.md).
+From pasting a script to placing the first trade. The exact rules are in [RULES.md](RULES.md), how they came about and how they tested in [VERSIONS.md](../VERSIONS.md). Version 1 has [its own old guide](GUIDE_V1.md).
 
-**Contents:** [Which script](#which-script) · [Set it up](#set-it-up) · [Five-minute check](#five-minute-check) · [Create the alert](#create-the-alert) · [Alerts without a paid plan](#alerts-without-a-paid-plan) · [Main edition](#main-edition) · [Scalp edition](#scalp-edition) · [When something looks wrong](#when-something-looks-wrong)
+> **Before you use real money:** nobody has run these scripts on tradingview.com yet, so do the [five-minute check](#five-minute-check) first. Then follow a few signals on paper.
+
+**Contents:** [Which script](#which-script) · [Words](#words) · [Set it up](#set-it-up) · [Five-minute check](#five-minute-check) · [Create the alert](#create-the-alert) · [Alerts without a paid plan](#alerts-without-a-paid-plan) · [What each message means](#what-each-message-means) · [Main edition](#main-edition) · [Scalp edition](#scalp-edition) · [When something looks wrong](#when-something-looks-wrong)
 
 ## Which script
 
@@ -11,16 +13,30 @@ How to put the two scripts on a TradingView chart, read them, and act on them. F
 | Few decisions, trades that run for days, long and short | [`confluence_main.pine`](../pine/confluence_main.pine) | 5m, 15m or 1h | About 6 signals a week, almost no week without one |
 | Short trades of up to 4 hours after a crash, buys only | [`confluence_scalp.pine`](../pine/confluence_scalp.pine) | 5m | About 2 a week, but in bursts: 6 weeks in 10 had none, the busiest had 32, and in 2022 it was silent for 160 days |
 
-You can run both, each on its own chart. They rarely trade at the same time. If you want several scalps every day: nothing tested here made money at that pace.
+If you want several scalps every day: nothing tested here made money at that pace.
+
+## Words
+
+| Word | Meaning |
+| --- | --- |
+| R | The amount you risk on one trade. +2 R = twice that amount won, −1 R = the stop was hit |
+| Long, short | A long earns when the price rises, a short when it falls. A short needs a futures account |
+| ATR | The average size of a candle over the last 14 candles. The daily ATR is a normal day's range |
+| EMA 200 | A moving average over 200 candles |
+| Breakout | A price beyond the highest or lowest of the last 20 days |
+| Trailing stop | A stop that follows the price at a fixed distance and never moves back |
 
 ## Set it up
 
-1. Open **BINANCE:BTCUSDT**, 5-minute chart, normal candles (not Heikin Ashi).
-2. Open the **Pine Editor**, delete what is there, paste the whole script, press **Save**, then **Add to chart**.
-3. Open the script's **Settings**:
-   - **Inputs:** check *Risk per trade* against the [risk table](../README.md#how-much-to-risk) (the default fits 8 to 10 coins) and choose the eight watchlist coins.
-   - **Spot only?** Untick *Take shorts* in the main script. The account gets a little less steady without them.
-   - **Properties:** set *Initial capital* to your account and check *Commission* (0.07% per order fits futures including some slippage; use 0.10% or more on spot). Leave *On realtime bar tick* and *On order fill* unticked.
+1. Open **BINANCE:BTCUSDT** on a 5-minute chart with normal candles (not Heikin Ashi).
+2. Open the **Pine Editor**. Click the script's name at its top, then **Create new** and **Strategy**. Don't paste into a script that is already open, or you overwrite it.
+3. Delete the example, paste the whole file, press **Save** and name it *CE Main* or *CE Scalp*. Then press **Add to chart**.
+4. Open the script's **Settings**:
+   - **Inputs:** check *Risk per trade* against the [risk table](../README.md#how-much-to-risk) and choose the eight watchlist coins.
+   - **Spot account?** Untick *Take shorts* in the main script. SELL there means opening a short, not selling coins you own.
+   - **Properties:** set *Initial capital* to your account and check *Commission* (0.07% per order fits futures, including the small loss between the price you see and the price you get; use 0.10% or more on spot). Leave *On realtime bar tick* and *On order fill* unticked.
+
+Both scripts fit on one 5-minute chart. Their dashboards sit in different corners.
 
 The scripts only simulate trades on the chart. They never send an order. Your real order and your real stop have to be placed at your exchange.
 
@@ -29,38 +45,50 @@ The scripts only simulate trades on the chart. They never send an order. Your re
 1. The dashboard appears at once and there is no red mark next to the script's name.
 2. Every watchlist row shows a trend. "no data" means a wrong coin name.
 3. Switch to a 1-minute chart and wait for two candles to close. The numbers change at each close and the dashboard stays. Switch back to 5 minutes.
-4. The number of trades in the **Strategy Report** below the chart matches the dashboard. With fewer than 30 trades the win rate means nothing.
+4. Put the main script on a 1-hour chart. The number of trades in the **Strategy Report** below the chart matches the dashboard. (The scalp often shows no trade at all, because a free plan loads only 17 days of 5-minute candles.)
 
 ## Create the alert
 
-> Alerts from a script need a **paid** TradingView plan (Essential or higher, as of December 2026). On the free plan the script and dashboard work, but you have to look at the chart yourself, or use the [free program below](#alerts-without-a-paid-plan).
+> Alerts from a script need a **paid** TradingView plan (Essential or higher, as of December 2026). Without one, use the [free program below](#alerts-without-a-paid-plan) or look at the dashboard every few hours. That is enough for the main edition, not for the scalp.
 
 One alert per script covers the chart's coin and all eight watchlist coins.
 
 1. Finish all settings first. An alert keeps a copy of the script as it is at that moment.
 2. Press **Alt+A** (Option+A on a Mac).
 3. **Condition:** choose *CE Main* or *CE Scalp*, then **Order fills and alert() function calls**. The other two choices lose either the exits or the watchlist.
-4. **Message:** exactly `{{strategy.order.alert_message}}` and nothing else.
+4. **Message:** leave the text that is there, `{{strategy.order.alert_message}}`.
 5. **Expiration:** the latest date offered. On Essential and Plus that is two months; put a reminder in your calendar.
-6. **Notifications:** switch on the app notification. Press **Create**.
+6. **Notifications:** switch on the app notification (you need the TradingView app on your phone). Press **Create**.
 
 After any change to the script, its settings or its coins, delete the alert and create it again. TradingView stops an alert that fires more than 15 times in 3 minutes, so after a market crash check that it is still active.
 
 ## Alerts without a paid plan
 
-[`python/alerts.py`](../python/alerts.py) watches the coins itself, with the same rules as the scripts, and sends each signal, exit and a quiet daily note with the current stops. It needs Python and a computer that stays on, no exchange key and no TradingView account. Its main signals are those of the script on a **1-hour** chart, its scalps those on a **5-minute** chart.
+[`python/alerts.py`](../python/alerts.py) watches the coins itself, with the same rules as the scripts, and sends each signal, each exit, and once a day a silent note with the current stops. It needs Python 3.9 or newer and a computer that stays on, no exchange key and no TradingView account. Its main signals are those of the script on a **1-hour** chart, its scalps those on a **5-minute** chart.
+
+Open Terminal, type `cd `, drag the project folder into the window and press Enter. Then, line by line:
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 cd python
-python alerts.py --test                              # one test message
-python alerts.py                                     # the eight default coins, notifications on a Mac
-python alerts.py BTC ETH SOL --main-risk 0.3 --scalp-risk 0.6
-python alerts.py --max-main 3 --main-risk 0.2        # at most three main trades at once
-python alerts.py --longs-only                        # no shorts, for spot accounts
+python alerts.py --test
+python alerts.py
 ```
 
-If the test message does not appear on a Mac, allow notifications for *Script Editor* in System Settings.
+Next time, skip the first and the third line. If the test message does not appear on a Mac, allow notifications for *Script Editor* in System Settings.
+
+| Start it like this | To get |
+| --- | --- |
+| `python alerts.py` | The eight default coins, both editions, risk as in the [risk table](../README.md#how-much-to-risk) |
+| `python alerts.py BTC ETH SOL --main-risk 0.24 --scalp-risk 0.48` | Your own coins and risk |
+| `python alerts.py --max-main 3 --main-risk 0.16` | Never more than three main trades at once |
+| `python alerts.py --longs-only` | No shorts, for a spot account |
+| `python alerts.py --report` | What became of the signals so far |
+| `caffeinate -i python alerts.py` | The same, and the Mac does not fall asleep |
+
+After the first lines the program is silent, except for one line each full hour. That is normal. Ctrl+C stops it. If the computer slept, it tells you afterwards what it missed and that it is too late. Signals from a time when it was not running are not shown, but trades that were open are followed on.
 
 **On your phone, through Telegram**
 
@@ -69,7 +97,26 @@ If the test message does not appear on a Mac, allow notifications for *Script Ed
 3. Start `TELEGRAM_TOKEN=your-token python alerts.py` once. It prints your chat number.
 4. From then on, start it with both: `TELEGRAM_TOKEN=your-token TELEGRAM_CHAT=your-number python alerts.py`
 
-Put `caffeinate -i` in front of `python` to keep a Mac awake. After a break the program tells you what it missed and marks it as too late to take.
+## What each message means
+
+```
+ETHUSDT LONG 20-day breakout | entry about 1672.99 | stop 1640.57 (1.9%) | then trail by 86.44 | position 5.2% of the account
+```
+
+With an account of $2,000 this means: buy ETH for $104 at market, and at once place a stop order that sells all of it at 1640.57. If the stop is hit, you lose about $2. "Then trail" is the distance at which the stop follows later; the script does that sum for you.
+
+| Message | What to do |
+| --- | --- |
+| **LONG**, **SHORT** or **fast-fall BUY** with entry, stop and position | A new trade. Place the order and the stop. If you already hold this coin from the same script, skip it |
+| **GET READY** (scalp) | Nothing yet. A fall is three quarters done; open your exchange and wait for the BUY |
+| **stop hit: the trade is over** or **is over** | The script is out. If your position is still open, close it now |
+| **SHORT: price has crashed, close the short now** | Close the short at market |
+| **4 hours are over: sell now** (scalp) | Sell all of it at market |
+| **TP1 reached** | Close half. For the scalp also move the stop to your entry price |
+
+Whenever a trade is over, cancel its stop order too, or it may open a new position later.
+
+No alert? The dashboard shows the same: stop and size stand next to BUY NOW and SELL NOW. You can also hold the mouse over a BUY or SELL label on the chart.
 
 ## Main edition
 
@@ -81,26 +128,23 @@ Put `caffeinate -i` in front of `python` to keep a Mac awake. After a break the 
 
 ![The dashboard of the main edition: state, trends, prices that would trigger a trade, the open trade, the script's own results on this chart, and eight watchlist coins](images/dashboard-main.png)
 
-*The dashboard on 20 February 2024, filled by the script in a local Pine runtime. Your TradingView theme decides the background.*
+*The dashboard on 19 February 2024, filled by the script in a local Pine runtime. Your TradingView theme decides the background.*
 
-- **Top line:** WAIT, BUY NOW, SELL NOW, IN LONG or IN SHORT.
+- **Top line:** WAIT, BUY NOW, SELL NOW, or IN LONG / IN SHORT and for how long.
 - **Breakout rows:** the prices an hour has to close beyond, and how far away they are.
-- **Stop now:** where your stop belongs at the moment. −1.0 R means the full risk is still on. A plus sign means the stop has passed your entry price, so the trade can no longer lose, unless price jumps over the stop.
-- **Watchlist:** the nearest price that would make a trade, or the stop of a trade that is running. Orange means less than 1% away.
+- **Stop now:** where your stop belongs at the moment. −1.0 R means the full risk is still on; a plus sign means the stop has passed the entry price.
+- **Watchlist:** the nearest price that would make a trade, or the trade that is running. Orange means less than 1% away.
 
-**When an alert arrives**
+**Following a trade**
 
-1. Already in this coin? Ignore it.
-2. Place the order with the position size from the message. It already includes your risk setting and the half risk on shorts.
-3. Place the stop at the exchange at once.
-4. Move the stop to the red line once a day. In the tests that gave about the same result as every hour. Never move it away from the price.
-5. Do nothing else. No early profit. If you want some, choose *Steady* in the settings; it sells half at 1 R.
+1. Move your stop to *Stop now* once a day. In the tests that gave about the same result as every hour. Never move it away from the price.
+2. Between messages, do nothing. No early profit. If you want some, choose *Steady* in the settings; it sells half at 1 R.
 
-There is no hurry: entering a few hours late changed little in the tests.
+**Late?** You can join a trade for up to 6 hours after its signal, with the stop shown now. In the tests that cost nothing: +0.57 R at once, +0.57 R after 3 hours, +0.57 R after 6 hours (2020 to 2024; the other groups are alike). The dashboard shows a *size* only as long as a trade can still be joined. Looking at it every few hours is enough.
 
-**Too many signals?** Never skip by feeling; the one you leave out may be the one that pays for all the others. A fixed limit is fine: hold at most three main trades at once, take the first ones that come, and leave out the rest until one closes. In all four test groups that gave a higher average per trade and smaller falls, with a third fewer trades. It also allows twice the risk per trade, see the [risk table](../README.md#how-much-to-risk).
+**Too many signals?** Never skip by feeling; the one you leave out may be the one that pays for all the others. A fixed limit is fine: hold at most three main trades at once, take the first ones that come, and leave out the rest until one closes. In all four test groups that gave a higher average per trade and smaller falls, with about a third fewer trades. It also allows twice the risk per trade, see the [risk table](../README.md#how-much-to-risk).
 
-**What it feels like:** two losers for every winner, often ten in a row, and now and then a trade that pays for all of them.
+**What it feels like:** two losers for every winner. Ten losses in a row are normal; with eight coins the longest losing run was 15 to 26 trades in every year from 2020 to 2025. Then one trade pays for all of them.
 
 ## Scalp edition
 
@@ -112,26 +156,28 @@ There is no hurry: entering a few hours late changed little in the tests.
 
 **Lines:** blue = a candle that *closes* at or below it is a buy, grey = entry, red = stop, green = take-profits.
 
-![The dashboard of the scalp edition during a crash: ETH, SOL, XRP, ADA and LINK say BUY NOW, the others are close](images/dashboard-scalp.png)
+![The dashboard of the scalp edition during a crash: ETH, SOL, XRP, ADA and LINK say BUY NOW with stop and size, the others are close](images/dashboard-scalp.png)
 
 *The dashboard on 12 April 2024 at 18:40 UTC. Crashes hit all coins at once, so expect several signals together or none.*
 
 - **Fall in 4 hours:** *0.40 of 1.25 needed* means the coin has done a third of the way to a signal. Orange means it is getting close.
 - **STAND ASIDE:** the daily trend is fully down. Then there are no buys, sometimes for months.
 
-**GET READY** is a warning, not a buy: a fall is three quarters done. In the tests 4 in 10 warnings were followed by a buy within 4 hours, and 7 in 10 buys were announced this way, typically 15 minutes ahead. Open your exchange, then wait for the BUY alert.
+**GET READY** announces 7 in 10 buys, typically 15 minutes ahead. 4 in 10 warnings are followed by a buy within 4 hours.
 
-**When a BUY alert arrives, be quick**
+**When a BUY arrives, be quick**
 
 1. Is the price already below the stop in the message? Skip it.
-2. Buy at market with the position size from the message. Do not leave a limit order at the blue line; that is a different and weaker rule.
+2. Buy at market. Do not leave a limit order at the blue line; that is a different and weaker rule.
 3. Place the stop at the exchange at once. Keep the stop from the message even if you paid a little more.
-4. After 4 hours, sell. The script sends a message.
-5. Stopped out, and another alert comes for the same coin? That is part of the plan: the repeat buys earned the most in 2020 to 2025.
+4. Sell after 4 hours.
+5. Stopped out, and another BUY comes for the same coin? That is part of the plan: the repeat buys earned the most in 2020 to 2025.
 
-If you cannot act within about five minutes, skip the trade. Half of all signals came between 15:00 and 24:00 UTC (20:30 to 05:30 in India), so by hand you will miss some. That costs profit but does no harm.
+Two minutes late costs up to a third of the profit, five minutes almost half. If you cannot act within about five minutes, skip the trade. Half of all signals came between 15:00 and 24:00 UTC (20:30 to 05:30 in India), so by hand you will miss some.
 
-**Which exit?** *Hold 4 hours* wins about 6 in 10, earns more, and forgives a late order. *Two take-profits* wins about 7 in 10, but two minutes of delay cost half of its profit, so it only suits orders that go in within seconds.
+**Which exit?** *Hold 4 hours* wins about 6 in 10 and earns more. *Two take-profits* wins about 7 in 10, but it needs an order within seconds: two minutes of delay cost half of its profit.
+
+> **Know the worst day.** On 10 October 2025 the eight default coins gave 29 buys within half an hour and hit 24 stops that day. At 0.2% risk per trade the day ended at +3% of the account if every stop was filled at its price, −1% if stops were filled a quarter of the way down to the candle's low, −5% half way, −13% at the low. Nobody can follow 29 buys by hand. Decide beforehand how many you can handle, take them in order and skip the rest. Expect less then: with at most three at once, the average per trade fell by a third or more in the tests of 2020 to 2025.
 
 ## When something looks wrong
 
@@ -142,6 +188,8 @@ If you cannot act within about five minutes, skip the trade. Half of all signals
 | The watchlist and the coin's own chart differ slightly | The coin's own chart is the reference. The main watchlist speaks one candle later. |
 | "Use normal candles" | The chart is set to Heikin Ashi, Renko or similar. |
 | The Strategy Report shows a few trades with other results than the tables | TradingView guesses the order of prices inside a candle; the tests assume the worst case. |
-| Very few trades in the report | A free plan loads 5,000 candles: 17 days on a 5-minute chart. Use the 1-hour chart to see more of the main edition's history. |
+| Very few trades in the report | A free plan loads 5,000 candles: 17 days on a 5-minute chart, 7 months on a 1-hour chart. |
+| `No module named pandas` | The environment is not active. Run `source .venv/bin/activate` in the project folder first. |
+| `can't open file … alerts.py` | You are in the wrong folder. Go to the project folder, then `cd python`. |
 
 This is a research project, not financial advice.
