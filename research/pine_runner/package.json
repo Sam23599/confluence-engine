@@ -1,0 +1,7 @@
+{
+  "name": "pine-runner",
+  "private": true,
+  "description": "Runs the Pine scripts on local candles so their signals can be compared with the Python engine",
+  "type": "module",
+  "dependencies": { "pinets": "0.13.2" }
+}
