@@ -223,7 +223,9 @@ It reads your account size in rupees (or `--account 400` in USDT), takes 0.1% ri
 4. Sell after 4 hours.
 5. Stopped out, and another BUY comes for the same coin? That is part of the plan: the repeat buys earned the most in 2020 to 2025.
 
-Two minutes late costs up to a third of the profit, five minutes almost half. If you cannot act within about five minutes, skip the trade. Buy orders placed in advance are no way out: tested with four looks a day, they made +0.24 R in 2020 to 2024 but nothing in 2025. Half of all signals came between 15:00 and 24:00 UTC (20:30 to 05:30 in India), so by hand you will miss some.
+Two minutes late costs up to a third of the profit, five minutes almost half. If you cannot act within about five minutes, skip the trade. Buy orders placed in advance are no way out: tested with four looks a day, they made +0.24 R in 2020 to 2024 but nothing in 2025. Half of all signals came between 15:00 and 24:00 UTC (20:30 to 05:30 in India).
+
+**What is left when you act on phone alerts?** Orders 5 minutes late, only between 07:00 and 23:00 in India, at most three trades at once: +0.14 R instead of +0.50 R in 2020 to 2024, +0.06 R instead of +0.42 R in 2025 ([test](../research/experiments/scalp_phone.py)). By hand the scalp is hardly worth it. It is a job for a program that places the orders by itself.
 
 **Which exit?** *Hold 4 hours* wins about 6 in 10 and earns more. *Two take-profits* wins about 7 in 10, but it needs an order within seconds: two minutes of delay cost half of its profit.
 

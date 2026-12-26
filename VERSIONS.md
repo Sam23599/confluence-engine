@@ -348,7 +348,7 @@ Changes that leave every signal and exit as it was:
 
 ## Tried and rejected
 
-About 3,400 variants were run on discovery data and 430 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
+About 3,600 variants were run on discovery data and 450 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
 
 | Idea | Result |
 | --- | --- |
@@ -375,6 +375,8 @@ About 3,400 variants were run on discovery data and 430 on the two checks, plus 
 | A 30- or 40-day breakout range instead of 20 days | Same quality, fewer trades |
 | Buying only the strongest coins and selling only the weakest, ranked over 7, 30 or 90 days | +0.12, −0.14 and +0.18 R difference, all within chance |
 | Scalp with buy orders placed in advance (limit 0.75 to 2 daily ATRs lower, stop and target attached, four looks a day; 80 settings) | The best neighbourhood made +0.2 R with t just under 3 in 2020 to 2024, but about nothing in 2025 and +0.05 to +0.09 R on the seven other coins. Most of the edge is in buying after the fall, not in catching it |
+| Scalp by phone alert: 5 minutes late, only from 07:00 to 23:00 in India, at most three at once | +0.14, +0.06 and +0.08 R (2020 to 2024, 2025, 2018 to 2019) instead of +0.50, +0.42 and +0.18 R. It needs a program that places the orders |
+| Buying dips at one of four looks a day and holding them for 12 to 48 hours (54 settings) | No group of settings reaches the mark; most make 0 to +0.1 R |
 | Adding to winning trades | The additions earn as much as first entries, but the falls grow by the same factor. No better than a higher risk per trade |
 
 ## Known limits
