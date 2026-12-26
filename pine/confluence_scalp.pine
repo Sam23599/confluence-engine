@@ -41,7 +41,7 @@ float stopATR = input.float(1.5, "Stop (1-hour ATRs)", minval = 0.5, step = 0.25
 float tp1Part = input.float(25, "Take-profit 1 (% of the fall won back)", minval = 5, maxval = 100, step = 5, group = G2)
 float tp2Part = input.float(75, "Take-profit 2 (% of the fall won back)", minval = 10, maxval = 200, step = 5, group = G2)
 float holdH = input.float(4, "Close after (hours)", minval = 1, maxval = 24, step = 1, group = G2)
-float riskPct = input.float(0.25, "Risk per trade (% of equity)", minval = 0.05, step = 0.05, group = G2, tooltip = "In a crash all coins trigger and are stopped out together, some several times. Risk less the more coins you follow from one account: 1 coin 1.0, 3 coins 0.6, 5 coins 0.4, 10 coins 0.2. In simulations these sizes kept the deepest fall under 20% in 19 of 20 three-year periods.")
+float riskPct = input.float(0.2, "Risk per trade (% of equity)", minval = 0.05, step = 0.05, group = G2, tooltip = "0.2 fits 8 to 10 coins followed from one account. In a crash all coins trigger and are stopped out together, some several times, so only fewer coins allow more: 5 coins 0.4, 3 coins 0.6, 1 coin 1.0. In simulations these sizes kept the deepest fall under 20% in 19 of 20 three-year periods.")
 float maxLev = input.float(5.0, "Maximum leverage", minval = 0.5, maxval = 8, step = 0.5, group = G2)
 
 string G3 = "Watchlist (alerts for other coins; alerts need a paid TradingView plan)"
@@ -60,6 +60,9 @@ bool showDash = input.bool(true, "Dashboard", group = G4)
 bool compact = input.bool(false, "Small dashboard for phones", group = G4, tooltip = "Shows only the verdict, the next buy price, entry, stop and targets.")
 string dashPos = input.string("Bottom right", "Position", options = ["Top right", "Bottom right", "Top left", "Bottom left"], group = G4)
 string dashSize = input.string("Small", "Text size", options = ["Tiny", "Small", "Normal"], group = G4)
+
+f_signed(float x, string pattern) =>        // a number that always shows its sign
+    (x > 0 ? "+" : "") + str.tostring(x, pattern)
 
 // ───────────────────────────────────────────────────────────────────── readings
 int secs = timeframe.in_seconds()
@@ -126,7 +129,7 @@ if halfOff and stopNow < entry
 if ended
     float r = (strategy.netprofit - netBefore) / cashRisk
     results.push(r)
-    label.new(bar_index, high, str.tostring(r, "+0.0;-0.0") + " R", yloc = yloc.abovebar, style = label.style_none, textcolor = r > 0 ? #26a69a : #ef5350, size = size.small)
+    label.new(bar_index, high, f_signed(r, "0.0") + " R", yloc = yloc.abovebar, style = label.style_none, textcolor = r > 0 ? #26a69a : #ef5350, size = size.small)
     on := false
 
 // ───────────────────────────────────────────────────────────────────── orders
@@ -256,7 +259,7 @@ if showDash and (barstate.islastconfirmedhistory or barstate.isrealtime)      //
     table.cell(dash, 1, 0, verdict, text_color = color.white, text_size = ts, bgcolor = inPos or sig ? #26a69a : color.new(color.gray, 30))
     f_row(1, "Daily trend", f_word(dTrend), f_tone(dTrend))
     f_row(2, "Fall in 4 hours", str.tostring(math.max(fall, 0), "0.00") + (na(need) ? " daily ATRs" : " of " + str.tostring(need, "0.00") + " needed"), not na(need) and fall > 0.6 * need ? color.new(#f5a623, 50) : none)
-    f_row(3, "Buy if it closes below", na(trigger) ? "-" : f_px(trigger) + "  (" + str.tostring(100 * (trigger - close) / close, "+0.0;-0.0") + "%)", none)
+    f_row(3, "Buy if it closes below", na(trigger) ? "-" : f_px(trigger) + "  (" + f_signed(100 * (trigger - close) / close, "0.0") + "%)", none)
     bool plan = sig and not inPos               // ordered on this close: show the plan while it can still be taken
     f_row(4, "Entry / stop", inPos ? f_px(entry) + " / " + f_px(stopNow) : plan ? "about " + f_px(close) + " / " + f_px(stopNow) : "-", none)
     f_row(5, "TP1 / TP2", (inPos or plan) and marks ? (halfOff ? "done" : f_px(tp1)) + " / " + f_px(tp2) : "-", none)
@@ -270,7 +273,7 @@ if showDash and (barstate.islastconfirmedhistory or barstate.isrealtime)      //
             gain += math.max(r, 0)
             loss += math.max(-r, 0)
     f_row(6, "Trades since " + str.format_time(chartStart, "d MMM yyyy", "UTC"), str.tostring(n) + (n > 0 ? ", won " + str.tostring(100 * won / n, "0") + "%" + (n < 30 ? " (too few to judge)" : "") : ""), none)
-    f_row(7, "Average result", n > 0 ? str.tostring((gain - loss) / n, "+0.00;-0.00") + " R after costs" : "-", none)
+    f_row(7, "Average result", n > 0 ? f_signed((gain - loss) / n, "0.00") + " R after costs" : "-", none)
     if showWatch and not compact
         table.cell(dash, 0, 8, "Watchlist", text_color = color.new(fg, 35), text_size = ts, text_halign = text.align_left, bgcolor = bgc)
         table.cell(dash, 1, 8, "Daily", text_color = color.new(fg, 35), text_size = ts, bgcolor = bgc)
