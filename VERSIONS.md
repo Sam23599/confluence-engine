@@ -24,6 +24,16 @@ R = the amount risked on one trade. +0.10 R means: risking $100 per trade makes 
 
 The last line is deliberately far below the tables further down. Results always shrink on new data, and an independent review put these two numbers on it. For comparison, v1.0 lost 0.14 R per trade.
 
+**The same rules on each chart,** average per unit of risk (number of trades):
+
+| | 2018 to 2019, 8 coins | 2020 to 2024, 10 coins | 2025, the same 10 | 2020 to 2025, 7 other coins |
+| --- | --- | --- | --- | --- |
+| Main on 1h | +0.48 R (414) | +0.57 R (1,790) | +0.33 R (382) | +0.27 R (1,396) |
+| Main on 15m | +0.44 R (473) | +0.53 R (1,973) | +0.29 R (409) | +0.24 R (1,526) |
+| Main on 5m | +0.41 R (491) | +0.53 R (2,012) | +0.29 R (423) | +0.25 R (1,563) |
+| Scalp on 5m | +0.13 R (114) | +0.50 R (781) | +0.36 R (96) | +0.44 R (429) |
+| Scalp on 15m | +0.13 R (91) | +0.45 R (590) | +0.27 R (71) | +0.37 R (320) |
+
 ### The locked box
 
 *The box has not been opened yet.*
