@@ -41,6 +41,7 @@ For the main edition, as a share of the account per trade. Coins fall together, 
 | 8 to 10 | 0.1% (default) |
 
 - **What to expect:** a typical year brings 2 to 3% before tax. About 1 year in 3 ends with a loss.
+- **That is less than a bank pays.** A one-year deposit at India's largest bank [earns 6.5%](https://www.businessworld.in/article/sbi-raises-fd-rates-by-up-to-30-bps-from-december-15-638317) (December 2026), without work or risk. So see this as something next to a deposit, not instead of one. The positions are small enough for that: at the default risk and 3 times leverage, a fifth of the money at the exchange was always enough in [the tests](research/experiments/exposure.py). The rest can stay in the bank.
 - **Stop and review** when the account is 15% below its peak.
 - **Why not risk more?** At 2% per trade on ten coins, the typical worst fall within one year was 74% of the account.
 
@@ -72,8 +73,9 @@ Average result per unit of risk, after 0.14% costs for buying and selling togeth
 ![Running total on ten coins from 2020 to 2026: the main edition and the scalp climb until 2025; in 2026 the main edition gains 2 percent, the scalp nothing](docs/images/results.png)
 
 - Only the last column is a test. The rules were chosen with the others in view, so those flatter.
-- The main edition is mostly trend following. A few trades a year make the whole profit.
-- 2026 was a falling year: Bitcoin lost 44%, and the crashes did not bounce. The scalp lives on bounces.
+- **2026 was a falling year:** Bitcoin lost 44%, and the crashes did not bounce. The scalp lives on bounces.
+- **A second test on 2013 to 2017,** older years this project had never touched either, went well for both: main +0.91 R, scalp +0.25 R. Markets were easier then, so 2026 counts more.
+- **The main edition is mostly trend following, and that pays less and less.** Random entries with the trend made +0.74 R in 2013 to 2017 and next to nothing since 2025. A few trades a year make the whole profit.
 
 The whole story is in **[VERSIONS.md](VERSIONS.md)**: every version, what was wrong with the one before it, what changed, and the ideas that failed.
 
@@ -99,6 +101,6 @@ How to install and start the Python side is in the [guide](docs/GUIDE.md#alerts-
 ## Limits
 
 - **Taxes are not included.** Where every winning trade is taxed and losing trades cannot be subtracted, the careful estimate turns into a loss: at 30% about −0.09 R per trade. India taxes spot crypto [this way](https://www.incometaxindia.gov.in/w/section-115bbh). For futures CoinDCX says there is [no fixed 30%](https://support.coindcx.com/articles/tax-in-crypto/what-tax-rate-is-applicable-on-gains-from-crypto-futures-and-options/6a578c07733d5685554f01fb), but advisers disagree. Ask yours before you use real money.
-- Both scripts pass TradingView's own compiler and match the Python engine trade by trade in a local Pine runtime. That is not the same as having run on tradingview.com.
+- Both scripts pass TradingView's own compiler and match the Python engine trade by trade in a local Pine runtime. The averages and ATRs they are built from [agree with TradingView's own numbers](research/pine_runner/tv_values.py) for all eight coins. That is still not the same as having run on tradingview.com.
 - Only crypto was tested, and only coins that still exist.
 - This is a research project, not financial advice. Simulated results do not predict future ones, and trading with leverage can lose more than you planned.

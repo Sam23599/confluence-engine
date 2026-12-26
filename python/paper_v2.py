@@ -266,6 +266,11 @@ def report():
         op = sum("open" in s and "close" not in s for s in g)
         print(f"| {name} | {len(g)} | {sum('open' in s for s in g)} | {len(cl)} | {sum(x > 0 for x in cl)} | "
               + (f"{np.mean(cl):+.2f} R | {sum(s['close']['net_R'] * s.get('size', 1) for s in g if 'close' in s):+.1f} R" if cl else "- | -") + f" | {op} |")
+    g = [s for s in sig.values() if s["version"] == "s1.5" and "close" in s]
+    if any("s1.5" in e.get("versions", ()) for e in ev):
+        weeks = len({s["t"] // (7 * V.STEP["1d"]) for s in g}); avg = np.mean([s["close"]["net_R"] for s in g]) if g else np.nan
+        ok = len(g) >= 100 and weeks >= 25 and avg >= .1
+        print(f"\nScalp 1.5 stays on paper until 100 closed trades in 25 different weeks average +0.10 R or more. So far: {len(g)} trades, {weeks} weeks" + (f", {avg:+.2f} R." if g else ".") + (" REACHED: start with half the risk." if ok else ""))
     print("\n| Signal candle (UTC) | Version | Coin | Setup | Side | Price | Stop | Result |\n" + "| --- " * 8 + "|")
     for s in sorted(sig.values(), key=lambda s: s["t"]):
         c = s.get("close")

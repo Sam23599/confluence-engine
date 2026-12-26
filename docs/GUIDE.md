@@ -198,13 +198,15 @@ If you join late, the stop can be further away than it was at the signal. You th
 
 The stop has to rest at the exchange all the time. That is what makes this safe while you are away.
 
+**Between the looks,** the three price alerts of a [free TradingView plan](https://www.tradingview.com/pricing/) can help: put them on the breakout prices that are nearest (the orange rows). When one rings, wait until the hour has closed; only the close counts.
+
 **A to-do list for each look.** [`python/today.py`](../python/today.py) does the sums for you: what to join, the quantity CoinDCX accepts, where each stop belongs, and what is over.
 
 ```bash
 python today.py --inr 40000
 ```
 
-It reads your account size in rupees (or `--account 400` in USDT), takes 0.1% risk per trade unless you say `--risk 0.3`, and sends nothing to the exchange. It is [installed](#alerts-without-a-paid-plan) like `alerts.py`. On CoinDCX, attach the stop in the order form while you place the order.
+Give it all the money you set aside for this, in rupees (or `--account 400` in USDT), also the part that stays in the bank. It takes 0.1% risk per trade unless you say `--risk 0.3`, and sends nothing to the exchange. It is [installed](#alerts-without-a-paid-plan) like `alerts.py`. On CoinDCX, attach the stop in the order form while you place the order.
 
 **Too many signals?** Follow fewer coins, and take every signal of those. Never skip by feeling; the one you leave out may be the one that pays for all the others. A limit of three open trades is no way out either: it helped in the years up to 2025, but in 2026 it turned +0.13 R into −0.03 R.
 
@@ -212,7 +214,9 @@ It reads your account size in rupees (or `--account 400` in USDT), takes 0.1% ri
 
 ## Scalp edition
 
-> **Paper only.** In the final test the scalp lost: 102 trades in 2026, 37% won, −0.18 R on average. The crashes of that year did not bounce within four hours. Both exits and the easier trigger lost too. The numbers below from earlier years flatter, because the rules were chosen on those years. Watch it, keep a record, and use money only after it has earned its way back.
+> **Paper only.** In the final test the scalp lost: 102 trades in 2026, 37% won, −0.18 R on average. The crashes of that year did not bounce within four hours. Both exits and the easier trigger lost too. In a second test on 2013 to 2017 it did well (+0.25 R), so the bounce is real, but it does not come every year. The numbers below from 2020 to 2025 flatter, because the rules were chosen on those years.
+>
+> **When may it come back?** `python paper_v2.py report` keeps the record on 40 coins and says so: after 100 closed trades in 25 different weeks with an average of +0.10 R or more. Then start with half the risk.
 
 ![A SOL trade: price falls 1.9 normal days' range in four hours, closes below the blue trigger line, and rebounds to both take-profits within three hours](images/example-scalp.png)
 

@@ -19,6 +19,7 @@ There are two scripts. In the final test on new data the main edition earned a l
 | Signals | About 40 a year per coin | 10 to 20 a year per coin, none in a full downtrend |
 | Wins | About 1 in 3 | About 6 in 10 (5 in 10 in 2025) |
 | **Final test on 2026** | **In line, not proven:** +0.07 R | **Failed:** −0.18 R |
+| Second test, on 2013 to 2017 | Passed: +0.91 R | Passed: +0.25 R |
 | **Plan with, per trade** | **about +0.13 R** (could be 0 to +0.28) | **Nothing. Paper only** |
 
 R = the amount risked on one trade. +0.10 R means: risking $100 per trade makes $10 per trade on average, after costs.
@@ -69,6 +70,35 @@ Opened once, on 26 December 2026 at 09:53, after every rule, every mark and this
 4. No new version is built from these results. The next honest evidence can only come from live trades.
 
 *Two things did not go as rehearsed. Version 1 took far too long on one of the new coins, so its row was made after the others, with candles from July 2025 on. And the script for the four ideas stopped at a coin without any scalp in 2026 and was repaired. Neither touches the verdicts.*
+
+
+### A second exam: 2013 to 2017
+
+After the locked box one question was left: was 2026 just a bad year? So the same two scripts were run on years this project had never loaded, from before Binance existed: Bitfinex candles from April 2013 to December 2017, seven coins, with the fall of 2014 in them. The test and its marks were [committed](research/experiments/before_2018.py) before the first candle was read. The marks are those of the locked box, with +0.13 R expected for main.
+
+| | Trades | Weeks with a trade | Won | Average per unit of risk | 90% range | Random entries, same exits | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Main 2.3** | 539 | 183 | 34% | +0.91 R | +0.57 to +1.27 | +0.74 R | **Passed** |
+| **Scalp 1.5** | 380 | 78 | 58% | +0.25 R | +0.09 to +0.41 | −0.04 R | **Passed** |
+
+| By year | 2013 | 2014 | 2015 | 2016 | 2017 |
+| --- | --- | --- | --- | --- | --- |
+| Main 2.3 | +2.20 R (27) | +0.16 R (78) | +1.02 R (68) | +0.64 R (121) | +1.02 R (245) |
+| Scalp 1.5 | +0.34 R (27) | +1.07 R (20) | −0.24 R (48) | +0.33 R (58) | +0.24 R (227) |
+
+- With the fees of that time, 0.4% for buying and selling, main made +0.81 R and the scalp +0.17 R.
+- **The bounce after a crash is real, but it does not come every year.** The scalp lost in 2015 as it did in 2026.
+- **Main is trend following, and trend following pays less and less.** Random entries with the trend show it best:
+
+| | 2013 to 2017 | 2018 to 2019 | 2020 to 2024 | 2025 | 2026 |
+| --- | --- | --- | --- | --- | --- |
+| Main 2.3 | +0.91 R | +0.48 R | +0.57 R | +0.33 R | +0.07 R |
+| Random entries with the trend | +0.74 R | +0.39 R | +0.34 R | +0.03 R | +0.04 R |
+
+- **Nothing changes in the rules or the plan numbers.** Old markets were easier, and their candles thin: three in ten had no trade at all. What happened last counts most. The scalp stays on paper, as written down before the test.
+- **When may the scalp come back?** When the live record of 40 coins ([`paper_v2.py report`](python/paper_v2.py)) shows at least 100 scalps in at least 25 different weeks, with an average of +0.10 R or more. Then with half the risk.
+
+*Repaired after the first run: some random entries fell into hours without any trading, where the stop is almost zero, and gave nonsense. They now need a stop of at least 0.4%. The versions themselves were not affected.*
 
 
 
@@ -424,7 +454,7 @@ About 3,600 variants were run on discovery data and 500 on the two checks, plus 
 
 ## Known limits
 
-- **Not run on tradingview.com yet.** Adding a script to a chart needs a login. Both scripts pass TradingView's own compiler and match the engine in a local Pine runtime. The [five-minute check](docs/GUIDE.md#five-minute-check) covers the rest.
+- **Not run on tradingview.com yet.** Adding a script to a chart needs a login. Both scripts pass TradingView's own compiler and match the engine in a local Pine runtime, and the averages and ATRs they are built from [agree with TradingView's own numbers](research/pine_runner/tv_values.py). The [five-minute check](docs/GUIDE.md#five-minute-check) covers the rest.
 - **A stop is not a guaranteed price.** On 10 October 2025 some coins fell 40 to 60% below their stops within one 5-minute candle. The tables count 1 R for each; the real loss could have been many times that.
 - **All coins crash together.** That day, ten coins hit 25 scalp stops in 25 minutes. The risk per trade must be small when several coins are followed; see the [risk table](README.md#how-much-to-risk).
 - **The main edition lives on a few trades.** About 1 trade in 35 makes the whole profit. Picking signals by feeling or closing winners early is likely to turn it into a loss. With eight coins the longest losing run was 15 to 26 trades in every year from 2020 to 2025.
