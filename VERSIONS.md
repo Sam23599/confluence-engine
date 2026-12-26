@@ -3,23 +3,25 @@
 Each version says what was wrong with the one before it, what changed, and what the change did to the results.
 Ideas that failed are listed too, so nobody has to test them twice.
 
-**Contents:** [Where things stand](#where-things-stand) · [Test rules](#test-rules) · Main edition: [v1.0](#v10-the-starting-point) · [v1.1](#v11-same-setups-better-exits) · [v2.0](#v20-one-simple-entry) · [v2.1](#v21-a-second-setup) · [v2.2](#v22-rules-for-shorts) · [v2.3](#v23-trade-with-the-month) · Scalp edition: [s1.0](#s10-the-one-short-term-edge) · [s1.1](#s11-only-the-deep-falls) · [s1.2](#s12-take-profits-and-weekends) · [s1.3](#s13-risk-by-depth) · [s1.4](#s14-stricter-in-mixed-markets) · [s1.5](#s15-made-for-a-person) · [What the reviews found](#what-the-reviews-found) · [After the rules were frozen](#after-the-rules-were-frozen) · [Tried and rejected](#tried-and-rejected) · [Known limits](#known-limits)
+**Contents:** [Where things stand](#where-things-stand) · [Test rules](#test-rules) · Main edition: [v1.0](#v10-the-starting-point) · [v1.1](#v11-same-setups-better-exits) · [v2.0](#v20-one-simple-entry) · [v2.1](#v21-a-second-setup) · [v2.2](#v22-rules-for-shorts) · [v2.3](#v23-trade-with-the-month) · [v2.4](#v24-two-markets-that-are-not-coins) · Scalp edition: [s1.0](#s10-the-one-short-term-edge) · [s1.1](#s11-only-the-deep-falls) · [s1.2](#s12-take-profits-and-weekends) · [s1.3](#s13-risk-by-depth) · [s1.4](#s14-stricter-in-mixed-markets) · [s1.5](#s15-made-for-a-person) · [What the reviews found](#what-the-reviews-found) · [After the rules were frozen](#after-the-rules-were-frozen) · [Tried and rejected](#tried-and-rejected) · [Known limits](#known-limits)
 
 ## Where things stand
 
 There are two scripts. In the final test on new data the main edition earned a little without proving itself. The scalp edition failed:
 
-| | **Main edition 2.3** | **Scalp edition 1.5** |
+| | **Main edition 2.4** | **Scalp edition 1.5** |
 | --- | --- | --- |
 | Script to paste | [`pine/confluence_main.pine`](pine/confluence_main.pine) | [`pine/confluence_scalp.pine`](pine/confluence_scalp.pine) |
 | Idea | Follow a trend that is already days old and give it room | Buy a crash inside a healthy market, sell the rebound |
 | Chart | 1h; 5m and 15m work too, but not on a free TradingView plan | 5m (15m works, about a third less profit) |
+| Markets | Six coins, gold and silver | Eight coins |
 | Direction | Long and short | Buys only |
 | Time in a trade | About 2 days, big winners for weeks | Up to 4 hours |
-| Signals | About 40 a year per coin | 10 to 20 a year per coin, none in a full downtrend |
+| Signals | About 40 a year per coin, 30 on gold and silver | 10 to 20 a year per coin, none in a full downtrend |
 | Wins | About 1 in 3 | About 6 in 10 (5 in 10 in 2025) |
-| **Final test on 2026** | **In line, not proven:** +0.07 R | **Failed:** −0.18 R |
-| Second test, on 2013 to 2017 | Passed: +0.91 R | Passed: +0.25 R |
+| **Final test: coins in 2026** | **In line, not proven:** +0.07 R | **Failed:** −0.18 R |
+| Second test: coins from 2013 to 2017 | Passed: +0.91 R | Passed: +0.25 R |
+| Third test: gold, silver and oil, 2009 to 2025 | Passed, but only just: +0.11 R | Failed: −0.04 R |
 | **Plan with, per trade** | **about +0.13 R** (could be 0 to +0.28) | **Nothing. Paper only** |
 
 R = the amount risked on one trade. +0.10 R means: risking $100 per trade makes $10 per trade on average, after costs.
@@ -67,7 +69,7 @@ Opened once, on 26 December 2026 at 09:53, after every rule, every mark and this
 1. The numbers to plan with are lower: about +0.13 R for main (the old estimate and this year weighed together), nothing for the scalp.
 2. The limit of three open trades is no longer recommended.
 3. One year cannot tell version 1 and main 2.3 apart; the ranges overlap. The case for 2.3 rests on 2018 to 2025, where version 1 earned nothing or lost, while 2.3 had no losing year on the default coins.
-4. No new version is built from these results. The next honest evidence can only come from live trades.
+4. No new version is built from these results. The next honest evidence can only come from live trades, or from data this project has never touched.
 
 *Two things did not go as rehearsed. Version 1 took far too long on one of the new coins, so its row was made after the others, with candles from July 2025 on. And the script for the four ideas stopped at a coin without any scalp in 2026 and was repaired. Neither touches the verdicts.*
 
@@ -268,6 +270,45 @@ In strong years most of the profit is plain trend following; the entry rules mat
 
 **On perpetual futures** (ten coins, 2020 to 2025): +0.35 R per trade instead of +0.39 R on spot prices, and +0.32 R after the funding that was really paid.
 
+### v2.4: two markets that are not coins
+
+**Gap in 2.3:** all eight markets of the watchlist are coins. Coins rise and fall together, and in 2026 they offered little: +2.3% for the year with a fall of 7.4% on the way.
+
+**The way out:** CoinDCX also lists futures on gold (XAU), silver (XAG), oil, gas and copper, and takes 0.0118% per order for them instead of 0.059%. Buying and selling 500 USDT cost 0.02% on gold and 0.05% on silver, against 0.12 to 0.14% on coins.
+
+**The exam:** the rules of 2.3, untouched, on gold, silver, US oil and Brent, 2009 to 2025, at 0.06% costs. The [test and its marks](research/experiments/commodities.py) were committed before the first candle was read: +0.10 R or more, and the whole 90% range above zero.
+
+| | Trades | Won | Average per unit of risk | 90% range | Random entries, same exits |
+| --- | --- | --- | --- | --- | --- |
+| **All four, 2009 to 2025** | 1,836 | 33% | **+0.11 R: passed, just** | +0.02 to +0.21 | +0.10 R |
+| Gold | 492 | | +0.19 R | | |
+| Silver | 490 | | +0.19 R | | |
+| US oil (until 2023) | 410 | | +0.04 R | | |
+| Brent | 444 | | 0.00 R | | |
+| Gold, silver and Brent in 2026, until 13 November | 67 | 40% | +0.77 R | +0.13 to +1.55 | +0.12 R |
+| Scalp 1.5 on all four, 2009 to 2025 | 476 | 47% | −0.04 R: failed | −0.12 to +0.04 | −0.11 R |
+
+**Changed:** gold and silver take the watchlist places of ADA and LINK, read from the charts OANDA:XAUUSD and OANDA:XAGUSD. No rule changed. The age of a trade counts only the hours in which its market is open.
+
+| At 0.1% risk per trade, 2018 to 2026 | Per year | Deepest fall | 2026 |
+| --- | --- | --- | --- |
+| 2.3: eight coins | +11.0% | 7.5% | +2.3% |
+| **2.4: six coins, gold and silver** | **+10.6%** | **5.1%** | **+4.9%** |
+| Eight coins, gold and silver | +12.4% | 6.9% | +4.6% |
+| Gold and silver alone | +1.4% | 7.2% | +2.3% |
+
+**What it brings:** about the same profit with a third less fall. The yearly numbers flatter, because the rules were made on the coins' years up to 2025.
+
+**Read it with care**
+
+- Gold and silver were picked after seeing that they did best of the four, so part of their +0.19 R is luck.
+- On their own they are nothing to live on. They lost in 2021, 2022 and 2023.
+- **Funding is not in these numbers.** In the gold rush of early 2026 a gold long paid 0.25 R per trade on average. At the rates since June it would be about 0.05 R.
+- **Leave out the closed hours.** The futures trade at weekends too, but hardly move then; the average candle shrinks and with it every stop. On the gold token PAXG the same rules made +0.07 R with the weekends and +0.16 R without (June 2021 to 2025). That is why the charts are OANDA's.
+- Copper and gas are too new to judge. In their first nine months they lost.
+
+*Two faults in the data, found after the first run. The source's clock was first read an hour wrong from March to November; repaired, the average went from +0.12 to +0.11 R. And the oil candles jump whenever the source changes to the next contract month; without those jumps it is +0.12 R again (+0.02 to +0.22), with +0.08 R on Brent and −0.02 R on US oil. The verdict is the same each time.*
+
 ---
 
 ## Scalp edition
@@ -419,7 +460,7 @@ Changes that leave every signal and exit as it was:
 
 ## Tried and rejected
 
-About 3,600 variants were run on discovery data and 500 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
+About 3,600 variants were run on discovery data and 2060 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
 
 | Idea | Result |
 | --- | --- |
@@ -461,4 +502,4 @@ About 3,600 variants were run on discovery data and 500 on the two checks, plus 
 - **2025 and 2026 alone prove nothing for the main edition:** both ranges include zero.
 - **Taxes are not included.** A tax of 30% on every winning trade without subtracting the losing ones, as in India for spot crypto, turns the careful estimate for the main edition into about −0.09 R.
 - **Survivors only.** All coins tested still exist. A rule that buys crashes would have kept buying a coin that never came back.
-- **Only crypto.** Stocks, forex and commodities are untested.
+- **Stocks and currencies are untested.** Gold, silver and oil were tested for [2.4](#v24-two-markets-that-are-not-coins).

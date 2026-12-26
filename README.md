@@ -2,14 +2,15 @@
 
 Two crypto trading strategies for TradingView (Pine Script v6), and the Python engine they were tested with. A script shows on the chart when to buy or sell, how large the position should be, and where the stop goes. It never sends an order; you place that yourself.
 
-| | **Main edition 2.3** | **Scalp edition 1.5** |
+| | **Main edition 2.4** | **Scalp edition 1.5** |
 | --- | --- | --- |
-| **Final test, on 2026 prices it had never seen** | **+0.07 R per trade: in line, not proven** | **−0.18 R per trade: failed. Paper only** |
+| **Final test: 27 coins in 2026, prices it had never seen** | **+0.07 R per trade: in line, not proven** | **−0.18 R per trade: failed. Paper only** |
 | Paste this file | [`pine/confluence_main.pine`](pine/confluence_main.pine) | [`pine/confluence_scalp.pine`](pine/confluence_scalp.pine) |
 | Idea | Follow a trend that is already days old | Buy a crash in a healthy market, sell 4 hours later |
+| Markets | Six coins, gold and silver, all listed as futures on CoinDCX | Eight coins |
 | Chart | 1h (5m and 15m work too, but not on a free TradingView plan) | 5m; 15m works, with less profit in the tests |
 | Direction | Long and short (shorts need a futures account) | Buys only |
-| Signals per coin | About 40 a year | 4 to 20 a year, none in a falling market |
+| Signals per market | 30 to 40 a year | 4 to 20 a year, none in a falling market |
 | Wins | About 1 in 3; the winners are large | About 6 in 10 before 2026, 4 in 10 in 2026 |
 | Your time | [3 to 5 short looks a day](docs/GUIDE.md#main-in-a-few-looks-a-day) are enough | An order within minutes, at any hour: by hand hardly possible |
 | Plan with, per trade | About +0.13 R; it could be zero | Nothing |
@@ -31,9 +32,9 @@ Used version 1 before? Remove it from your charts and delete its alerts. It lost
 
 ## How much to risk
 
-For the main edition, as a share of the account per trade. Coins fall together, so the more of them you follow, the less you risk on each.
+For the main edition, as a share of the account per trade. Coins fall together, so the more markets you follow, the less you risk on each.
 
-| Coins you follow | Risk per trade |
+| Markets you follow | Risk per trade |
 | --- | --- |
 | 1 | 0.5% |
 | 3 | 0.3% |
@@ -47,16 +48,17 @@ For the main edition, as a share of the account per trade. Coins fall together, 
 
 These numbers come from [`research/risk_simulation.py`](research/risk_simulation.py), which reshuffles the real weeks of 2020 to 2025 with the careful estimate above instead of the backtest results. In the simulations the account stayed less than 20% below its peak in 19 of 20 three-year periods.
 
-**Real years,** eight default coins, 0.1% risk per trade:
+**Real years** at 0.1% risk per trade:
 
-| 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | **2026** |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| +3.4% | +8.7% | +24.8% | +21.7% | +3.7% | +11.8% | +11.7% | +10.3% | **+2.3%** |
+| | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | **2026** | Deepest fall |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Six coins, gold and silver** (2.4) | +1.6% | +11.1% | +22.7% | +17.2% | +3.3% | +6.3% | +12.8% | +14.7% | **+4.9%** | 5.1% |
+| Eight coins (2.3) | +3.4% | +8.7% | +24.8% | +21.7% | +3.7% | +11.8% | +11.7% | +10.3% | **+2.3%** | 7.5% |
 
-The rules were built on the years before 2026, so those flatter. 2026 is what to go by. Its deepest fall was 7.4%.
+The rules were built on the years before 2026, so those flatter. 2026 is what to go by.
 
 - **A stop is not a guaranteed price.** In a flash crash it can be filled far below.
-- **Small accounts:** CoinDCX futures takes no order below $60 for BTC, $24 for ETH and LINK, and $6 for the other default coins (Binance: 50, 20 and 5). For all eight coins at 0.1% you need about $3,300. With less than $1,000 follow only three of SOL, XRP, BNB, DOGE and ADA at 0.3%: about $250 is enough for that. Never round a position up.
+- **Small accounts:** CoinDCX futures takes no order below $60 for BTC, $24 for ETH and $6 for the other default markets. For all eight at 0.1% you need about $3,400. With less than $1,000 follow only three at 0.3%, for example SOL, BNB and gold: about $250 is enough for that. Never round a position up.
 
 ## Does it work?
 
@@ -75,6 +77,7 @@ Average result per unit of risk, after 0.14% costs for buying and selling togeth
 - Only the last column is a test. The rules were chosen with the others in view, so those flatter.
 - **2026 was a falling year:** Bitcoin lost 44%, and the crashes did not bounce. The scalp lives on bounces.
 - **A second test on 2013 to 2017,** older years this project had never touched either, went well for both: main +0.91 R, scalp +0.25 R. Markets were easier then, so 2026 counts more.
+- **A third test on gold, silver and oil,** 2009 to 2025, was passed by the main edition, but only just: +0.11 R. The scalp failed it.
 - **The main edition is mostly trend following, and that pays less and less.** Random entries with the trend made +0.74 R in 2013 to 2017 and next to nothing since 2025. A few trades a year make the whole profit.
 
 The whole story is in **[VERSIONS.md](VERSIONS.md)**: every version, what was wrong with the one before it, what changed, and the ideas that failed.
@@ -92,7 +95,7 @@ The whole story is in **[VERSIONS.md](VERSIONS.md)**: every version, what was wr
 | [`python/alerts.py`](python/alerts.py) | The scripts' alerts without a paid TradingView plan, on a Mac or through Telegram |
 | [`python/today.py`](python/today.py) | To-do list for one look at the market: what to join, how much, where the stops go, what is over. Knows CoinDCX's order sizes |
 | [`python/now.py`](python/now.py) | Prints what both dashboards should show right now, to check the scripts on your own chart |
-| [`python/paper_v2.py`](python/paper_v2.py) | Paper-trades every version on 40 coins and writes each signal to `live/ledger_v2.jsonl` before its outcome exists. `python paper_v2.py report` sums it up, `python check_live.py` tests it against candles downloaded again |
+| [`python/paper_v2.py`](python/paper_v2.py) | Paper-trades every version on 40 coins, gold and silver, and writes each signal to `live/ledger_v2.jsonl` before its outcome exists. `python paper_v2.py report` sums it up, `python check_live.py` tests it against candles downloaded again |
 | [`research/`](research/) | The test bench: data download, experiments, a log of every variant tried, and a runner that compares Pine with Python |
 | `python/engine.py`, `backtest.py`, `live_tracker.py` and the rest | Version 1, unchanged. Its guide is [`docs/GUIDE_V1.md`](docs/GUIDE_V1.md) |
 
@@ -102,5 +105,5 @@ How to install and start the Python side is in the [guide](docs/GUIDE.md#alerts-
 
 - **Taxes are not included.** Where every winning trade is taxed and losing trades cannot be subtracted, the careful estimate turns into a loss: at 30% about −0.09 R per trade. India taxes spot crypto [this way](https://www.incometaxindia.gov.in/w/section-115bbh). For futures CoinDCX says there is [no fixed 30%](https://support.coindcx.com/articles/tax-in-crypto/what-tax-rate-is-applicable-on-gains-from-crypto-futures-and-options/6a578c07733d5685554f01fb), but advisers disagree. Ask yours before you use real money.
 - Both scripts pass TradingView's own compiler and match the Python engine trade by trade in a local Pine runtime. The averages and ATRs they are built from [agree with TradingView's own numbers](research/pine_runner/tv_values.py) for all eight coins. That is still not the same as having run on tradingview.com.
-- Only crypto was tested, and only coins that still exist.
+- Only coins that still exist were tested, and besides them gold, silver and oil. No stocks, no currencies.
 - This is a research project, not financial advice. Simulated results do not predict future ones, and trading with leverage can lose more than you planned.

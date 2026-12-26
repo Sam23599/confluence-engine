@@ -4,7 +4,7 @@ before a buy.
     python test_paper_v2.py   (needs data/research/discovery)"""
 import json, os, sys, tempfile
 import numpy as np
-import alerts, engine_v2 as V, paper_v2 as T, today
+import alerts, engine_v2 as V, metals, paper_v2 as T, today
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COINS, START, DAYS = ("SOLUSDT", "ETHUSDT"), "2024-02-15", 60
@@ -102,7 +102,16 @@ def main():
             if p is not None and p.since == int(ch["t"][-1]) + V.HOUR: continue                       # a signal on the very last candle: the backtest needs one more
             ok = (p is not None) == is_open and (abs((p or last).ref - b.ref) < 1e-9 and (p or last).dir == b["dir"]); right += ok; wrong += not ok; open_ += is_open
     print(f"today.py: {right} moments as in the backtest ({open_} with an open trade), {wrong} different")
-    return bad + wrong
+    # 6. gold: made-up futures candles that never stop, around the American clock change of 8 March 2026; the closed hours must be gone
+    a, z = ms("2026-02-23T00:00"), ms("2026-03-23T00:00"); t = np.arange(a, z, V.HOUR); x = 100 + np.arange(len(t)) % 7
+    full = np.column_stack([t, x, x + 2, x - 1, x + 1]).astype(float); raw = lambda coin, tf, start: full[full[:, 0] >= start]
+    metals._hours.clear(); h, q, d = (metals.candles(raw, "XAUUSDT", tf, a, z) for tf in ("1h", "4h", "1d")); hour = lambda b: {str(np.datetime64(int(v), "ms"))[5:13] for v in b[:, 0]}
+    good = [len(h) == 4 * 5 * 23 - 1 + 2,                                                          # 20 days of 23 candles: the first hour is missing, two of the next Sunday night are in
+            {"02-27T21", "03-01T23", "03-06T21", "03-08T22", "03-13T20"} <= hour(h), not {"02-27T22", "03-01T22", "03-08T21", "03-13T21", "03-14T12"} & hour(h),
+            hour(d) == {f"{m}T{u}" for m, u in [(f"02-{k}", 23) for k in (23, 24, 25, 26)] + [(f"03-{k:02d}", 23) for k in (1, 2, 3, 4, 5)] + [(f"03-{k:02d}", 22) for k in (8, 9, 10, 11, 12, 15, 16, 17, 18, 19)]},
+            len(q) == 4 * 5 * 6 - 1, bool(np.isclose(d[:, 2].max(), x.max() + 2)), len(metals.candles(raw, "XAUUSDT", "1h", z, z)) == 0]
+    print("gold without its closed hours:", "right" if all(good) else f"WRONG {good}, {len(h)} hours, {len(q)} four-hour candles, days {sorted(hour(d))}")
+    return bad + wrong + (not all(good))
 
 
 if __name__ == "__main__":

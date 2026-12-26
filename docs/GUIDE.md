@@ -7,11 +7,11 @@ From pasting a script to placing the first trade. The exact rules are in [RULES.
 > - Nobody has run these scripts on tradingview.com yet. Do the [five-minute check](#five-minute-check) first.
 > - Then follow a few signals without money. TradingView's *Trading Panel* has a free *Paper Trading* account for that.
 
-**Contents:** [Which script](#which-script) · [Words](#words) · [Set it up](#set-it-up) · [Five-minute check](#five-minute-check) · [Create the alert](#create-the-alert) · [Alerts without a paid plan](#alerts-without-a-paid-plan) · [What each message means](#what-each-message-means) · [Main edition](#main-edition) · [Main in a few looks a day](#main-in-a-few-looks-a-day) · [Scalp edition](#scalp-edition) · [When something looks wrong](#when-something-looks-wrong)
+**Contents:** [Which script](#which-script) · [Words](#words) · [Set it up](#set-it-up) · [Five-minute check](#five-minute-check) · [Create the alert](#create-the-alert) · [Alerts without a paid plan](#alerts-without-a-paid-plan) · [What each message means](#what-each-message-means) · [Main edition](#main-edition) · [Main in a few looks a day](#main-in-a-few-looks-a-day) · [Gold and silver](#gold-and-silver) · [Scalp edition](#scalp-edition) · [When something looks wrong](#when-something-looks-wrong)
 
 ## Which script
 
-| You want | Use | Chart | How often it speaks, eight coins, 2021 to 2025 |
+| You want | Use | Chart | How often it speaks, eight markets, 2021 to 2025 |
 | --- | --- | --- | --- |
 | Few decisions, trades that run for days, long and short | [`confluence_main.pine`](../pine/confluence_main.pine) | **1h**. 5m and 15m work too, but not on a free plan | About 6 signals a week, almost no week without one |
 | Short trades of up to 4 hours after a crash, buys only. **On paper: it failed its final test** | [`confluence_scalp.pine`](../pine/confluence_scalp.pine) | 5m | About 2 a week, but in bursts: 6 weeks in 10 had none, the busiest had 32, and in 2022 it was silent for 160 days |
@@ -34,11 +34,11 @@ If you want several scalps every day: nothing tested here made money at that pac
 1. Open **BINANCE:BTCUSDT.P** (the futures chart, with `.P`) with normal candles, not Heikin Ashi: **1 hour for the main script, 5 minutes for the scalp**.
    - **Free plan:** it loads 5,000 candles. On a 5-minute chart that is 17 days, and the main script would forget a trade that runs longer. Only 6 of 2,165 trades did, but they made a fifth of the whole profit. On a 1-hour chart nothing is forgotten.
    - **CoinDCX futures** show the same prices as Binance futures: over a week, on five coins, every hourly candle was identical. One difference: a stop you attach there is [triggered by the mark price](https://support.coindcx.com/articles/order-placing-positions/how-can-i-set-take-profit-tp-and-stop-loss-sl-for-my-position/6a59d40f440a197f3d1c49ec) and filled at the market, so it can come a little earlier, later or worse than on the chart.
-   - On a spot account use `BINANCE:BTCUSDT` and take the `.P` off the eight watchlist coins too.
+   - On a spot account use `BINANCE:BTCUSDT`, take the `.P` off the watchlist coins too, and put two more coins in the places of gold and silver.
 2. Open the **Pine Editor** (the *Pine* icon in the toolbar on the right). Click the script's name at its top, then **Create new** and **Strategy**. Don't paste into a script that is already open, or you overwrite it.
 3. Delete the example, paste the whole file, press **Save** and name it *CE Main* or *CE Scalp*. Then press **Add to chart**.
 4. Open the script's **Settings**:
-   - **Inputs:** check *Risk per trade* against the [risk table](../README.md#how-much-to-risk) and choose the eight watchlist coins.
+   - **Inputs:** check *Risk per trade* against the [risk table](../README.md#how-much-to-risk) and choose the eight watchlist markets. The main script comes with six coins, [gold and silver](#gold-and-silver).
    - **Spot account?** Untick *Take shorts* in the main script. SELL there means opening a short, not selling coins you own.
    - **Properties:** set *Initial capital* to your account and check *Commission* (0.07% per order fits futures: CoinDCX takes 0.059% including GST, the rest is for the small loss between the price you see and the price you get; use 0.10% or more on spot). Leave *On realtime bar tick* and *On order fill* unticked.
 
@@ -60,7 +60,7 @@ The scripts only simulate trades on the chart. They never send an order. Your re
 
 > Alerts from a script need a **paid** TradingView plan (Essential or higher, as of December 2026). Without one, use the [free program below](#alerts-without-a-paid-plan) or [look at the dashboard a few times a day](#main-in-a-few-looks-a-day). That is enough for the main edition, not for the scalp.
 
-One alert per script covers the chart's coin and all eight watchlist coins.
+One alert per script covers the chart's coin and all eight watchlist markets.
 
 1. Finish all settings first. An alert keeps a copy of the script as it is at that moment.
 2. Press **Alt+A** (Option+A on a Mac).
@@ -90,7 +90,7 @@ Next time, skip the first and the third line. If the test message does not appea
 
 | Start it like this | To get |
 | --- | --- |
-| `python alerts.py` | The eight default coins, both editions. Scalp messages begin with **PAPER** |
+| `python alerts.py` | The script's six coins, gold (XAU) and silver (XAG). Main edition on all, scalp on the coins; its messages begin with **PAPER** |
 | `python alerts.py --no-scalp` | The main edition only |
 | `python alerts.py BTC ETH SOL --main-risk 0.3` | Your own coins and risk, see the [risk table](../README.md#how-much-to-risk) |
 | `python alerts.py --spot --longs-only` | Spot prices and no shorts, for a spot account |
@@ -200,7 +200,7 @@ The stop has to rest at the exchange all the time. That is what makes this safe 
 
 **Between the looks,** the three price alerts of a [free TradingView plan](https://www.tradingview.com/pricing/) can help: put them on the breakout prices that are nearest (the orange rows). When one rings, wait until the hour has closed; only the close counts.
 
-**A to-do list for each look.** [`python/today.py`](../python/today.py) does the sums for you: what to join, the quantity CoinDCX accepts, where each stop belongs, and what is over.
+**A to-do list for each look.** [`python/today.py`](../python/today.py) does the sums for the script's eight markets: what to join, the quantity CoinDCX accepts, where each stop belongs, and what is over.
 
 ```bash
 python today.py --inr 40000
@@ -211,6 +211,16 @@ Give it all the money you set aside for this, in rupees (or `--account 400` in U
 **Too many signals?** Follow fewer coins, and take every signal of those. Never skip by feeling; the one you leave out may be the one that pays for all the others. A limit of three open trades is no way out either: it helped in the years up to 2025, but in 2026 it turned +0.13 R into −0.03 R.
 
 **What it feels like:** two losers for every winner. Ten losses in a row are normal; with eight coins the longest losing run was 15 to 26 trades in every year from 2020 to 2025. Then one trade pays for all of them.
+
+### Gold and silver
+
+New in 2.4. They move on their own, not with the coins, and CoinDCX takes only 0.0118% per order for them, a fifth of the fee for coins. In the tests, putting them in the places of ADA and LINK kept the profit and made the deepest fall a third smaller.
+
+- **At the exchange** they are the futures **XAU** and **XAG**, in the same list as the coins.
+- **On TradingView** they are `OANDA:XAUUSD` and `OANDA:XAGUSD`, already set as watchlist markets 7 and 8. Don't use the futures chart (`BINANCE:XAUUSDT.P`): it also runs at weekends, when gold hardly moves. The average candle shrinks then, and the stops end up far too close.
+- **Prices differ a little.** The futures price is usually 0.1 to 0.3% above the chart. Place the stop at the same distance in % from the price you got. [`today.py`](#main-in-a-few-looks-a-day) does this for you, it reads the futures price.
+- **Hours:** gold trades from Monday 04:30 to Saturday 03:30 in India (an hour earlier in the American summer), with a break of one hour each night. New signals come only in these hours. Your stop at the exchange works at weekends too.
+- **Funding:** who holds a long often pays a little every four hours. In early 2026, when everybody wanted gold, that took a quarter of the planned risk per trade; since June about a twentieth.
 
 ## Scalp edition
 
@@ -259,6 +269,7 @@ Two minutes late costs up to a third of the profit, five minutes almost half. If
 | You want more scalps | Set *Daily trend up* to 1.0 in the script (`--fall 1.0` in `alerts.py`). That gives about 70% more signals, but each earned less: +0.35 R instead of +0.50 R in 2020 to 2024, +0.14 R instead of +0.36 R in 2025, and −0.09 R in 2026. Below 0.9 there was nothing in 2025 either. |
 | Different trades on 5m and 1h (main) | About 8 in 10 are the same. The average result was alike. Follow one chart per coin. |
 | The watchlist and the coin's own chart differ slightly | The coin's own chart is the reference. The main watchlist speaks one candle later. |
+| Gold or silver stands still at the weekend | Normal. Their market is closed from Friday night to Sunday night, New York time. |
 | "Use normal candles" | The chart is set to Heikin Ashi, Renko or similar. |
 | The Strategy Report shows a few trades with other results than the tables | TradingView guesses the order of prices inside a candle; the tests assume the worst case. |
 | Very few trades in the report | A free plan loads 5,000 candles: 17 days on a 5-minute chart, 7 months on a 1-hour chart. |
