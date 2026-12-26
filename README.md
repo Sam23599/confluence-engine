@@ -46,7 +46,7 @@ For the main edition, as a share of the account per trade. Coins fall together, 
 - **Stop and review** when the account is 15% below its peak.
 - **Why not risk more?** At 2% per trade on ten coins, the typical worst fall within one year was 74% of the account.
 
-These numbers come from [`research/risk_simulation.py`](research/risk_simulation.py), which reshuffles the real weeks of 2020 to 2025 with the careful estimate above instead of the backtest results. In the simulations the account stayed less than 20% below its peak in 19 of 20 three-year periods.
+These numbers come from [`research/risk_simulation.py`](research/risk_simulation.py), which reshuffles the real weeks of 2020 to 2025 with a careful estimate (+0.12 to +0.13 R) instead of the backtest results. In the simulations the account stayed less than 20% below its peak in 19 of 20 three-year periods; with the default eight markets the typical deepest fall in three years was 6%.
 
 **Real years** at 0.1% risk per trade:
 

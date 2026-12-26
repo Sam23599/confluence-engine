@@ -189,10 +189,11 @@ You don't have to sit at the chart. Look three to five times a day, for example 
 | 2020 to 2025, 7 other coins | +0.27 R | +0.26 R | +0.25 R | +0.25 R | +0.24 R |
 | 2018 to 2019, 8 coins | +0.48 R | +0.46 R | +0.45 R | +0.46 R | +0.41 R |
 | **2026, 27 coins: the final test** | **+0.07 R** | **+0.10 R** | **+0.09 R** | **+0.11 R** | **+0.10 R** |
+| 2009 to 2025, gold and silver | +0.19 R | +0.17 R | +0.17 R | +0.18 R | +0.12 R |
 
 On **futures prices** the picture is the same: four looks made +0.44 R instead of +0.49 R (2020 to 2024) and +0.28 R instead of +0.34 R (2025). Funding costs another 0.03 R.
 
-*Looks in Indian time: 08, 11:30, 15, 19, 23 / 08, 13, 18, 23 / 08, 14, 21. With one look a day, trades up to 24 hours old were joined; for that, set "Show the size of a running trade for" to 24. Between the looks only the stop order at the exchange was working. Test: [`looks_main.py`](../research/experiments/looks_main.py).*
+*Looks in Indian time: 08, 11:30, 15, 19, 23 / 08, 13, 18, 23 / 08, 14, 21. With one look a day, trades up to 24 hours old were joined; for that, set "Show the size of a running trade for" to 24. Between the looks only the stop order at the exchange was working. Tests: [`looks_main.py`](../research/experiments/looks_main.py), [`looks_metals.py`](../research/experiments/looks_metals.py).*
 
 If you join late, the stop can be further away than it was at the signal. You then lose more than the planned risk when it is hit. That is part of the numbers above.
 
