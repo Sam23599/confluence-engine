@@ -1,7 +1,8 @@
 """What both TradingView dashboards should show right now, worked out from Binance candles. For checking the scripts on your own chart.
 
-    python now.py                 the eight default coins
+    python now.py                 the eight default coins, futures prices (charts like BINANCE:BTCUSDT.P)
     python now.py BTC ETH SOL
+    python now.py --spot          spot prices (charts like BINANCE:BTCUSDT)
 
 Main: open the coin on a 1-hour chart. Scalp: on a 5-minute chart. The numbers change when a candle closes, so compare within the same hour (main)
 or the same five minutes (scalp). A difference of one price step is normal."""
@@ -30,7 +31,8 @@ def coin(name):
 
 
 if __name__ == "__main__":
-    names = [x.upper().removesuffix("USDT") for x in sys.argv[1:]] or "BTC ETH SOL XRP BNB DOGE ADA LINK".split(); rows = {n: coin(n + "USDT") for n in names}
+    T.SOURCE = T.SPOT if "--spot" in sys.argv else T.FUTURES
+    names = [x.upper().removesuffix("USDT") for x in sys.argv[1:] if x != "--spot"] or "BTC ETH SOL XRP BNB DOGE ADA LINK".split(); rows = {n: coin(n + "USDT") for n in names}
     stamp = lambda ms: f"{pd.to_datetime(ms, unit='ms'):%d %B %Y %H:%M} UTC"; pd.set_option("display.width", 200)
     print("MAIN, 1-hour chart, candle closed at", stamp(max(x[2] for x in rows.values()))); print(pd.DataFrame({n: x[0] for n, x in rows.items()}).T.to_string())
     print("\nSCALP, 5-minute chart, candle closed at", stamp(max(x[3] for x in rows.values()))); print(pd.DataFrame({n: x[1] for n, x in rows.items()}).T.to_string())

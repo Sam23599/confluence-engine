@@ -28,13 +28,15 @@ If you want several scalps every day: nothing tested here made money at that pac
 
 ## Set it up
 
-1. Open **BINANCE:BTCUSDT** on a 5-minute chart with normal candles (not Heikin Ashi).
+1. Open **BINANCE:BTCUSDT.P** (the futures chart, with `.P`) on a 5-minute chart with normal candles, not Heikin Ashi.
+   - **CoinDCX futures** show exactly the same prices as Binance futures: compared over a week on five coins, every hourly candle was identical. So the script's stops fit your exchange.
+   - On a spot account use `BINANCE:BTCUSDT` and take the `.P` off the eight watchlist coins too.
 2. Open the **Pine Editor** (the *Pine* icon in the toolbar on the right). Click the script's name at its top, then **Create new** and **Strategy**. Don't paste into a script that is already open, or you overwrite it.
 3. Delete the example, paste the whole file, press **Save** and name it *CE Main* or *CE Scalp*. Then press **Add to chart**.
 4. Open the script's **Settings**:
    - **Inputs:** check *Risk per trade* against the [risk table](../README.md#how-much-to-risk) and choose the eight watchlist coins.
    - **Spot account?** Untick *Take shorts* in the main script. SELL there means opening a short, not selling coins you own.
-   - **Properties:** set *Initial capital* to your account and check *Commission* (0.07% per order fits futures, including the small loss between the price you see and the price you get; use 0.10% or more on spot). Leave *On realtime bar tick* and *On order fill* unticked.
+   - **Properties:** set *Initial capital* to your account and check *Commission* (0.07% per order fits futures: CoinDCX takes 0.059% including GST, the rest is for the small loss between the price you see and the price you get; use 0.10% or more on spot). Leave *On realtime bar tick* and *On order fill* unticked.
 
 Both scripts fit on one 5-minute chart. Their dashboards sit in different corners. A free plan allows two indicators per chart, so remove *Volume* first if TradingView refuses the second script.
 
@@ -65,7 +67,7 @@ After any change to the script, its settings or its coins, delete the alert and 
 
 ## Alerts without a paid plan
 
-[`python/alerts.py`](../python/alerts.py) watches the coins itself, with the same rules as the scripts, and sends each signal, each exit, and once a day a silent note with the current stops. It needs Python 3.9 or newer and a computer that stays on, no exchange key and no TradingView account. Its main signals are those of the script on a **1-hour** chart, its scalps those on a **5-minute** chart.
+[`python/alerts.py`](../python/alerts.py) watches the coins itself, with the same rules as the scripts, and sends each signal, each exit, and once a day a silent note with the current stops. It needs Python 3.9 or newer and a computer that stays on, no exchange key and no TradingView account. It reads Binance futures prices, the same as CoinDCX futures. Its main signals are those of the script on a **1-hour** chart, its scalps those on a **5-minute** chart.
 
 Open Terminal, type `cd `, drag the project folder into the window and press Enter. Then, line by line:
 
@@ -85,7 +87,7 @@ Next time, skip the first and the third line. If the test message does not appea
 | `python alerts.py` | The eight default coins, both editions, risk as in the [risk table](../README.md#how-much-to-risk) |
 | `python alerts.py BTC ETH SOL --main-risk 0.24 --scalp-risk 0.48` | Your own coins and risk |
 | `python alerts.py --max-main 3 --main-risk 0.16` | Never more than three main trades at once |
-| `python alerts.py --longs-only` | No shorts, for a spot account |
+| `python alerts.py --spot --longs-only` | Spot prices and no shorts, for a spot account |
 | `python alerts.py --report` | What became of the signals so far |
 | `caffeinate -i python alerts.py` | The same, and the Mac does not fall asleep |
 
@@ -181,6 +183,14 @@ You don't have to sit at the chart. Look three to five times a day, for example 
 *Looks in Indian time: 08, 11:30, 15, 19, 23 / 08, 13, 18, 23 / 08, 14, 21. With one look a day, trades up to 24 hours old were joined; for that, set "Show the size of a running trade for" to 24. Between the looks only the stop order at the exchange was working. Test: [`looks_main.py`](../research/experiments/looks_main.py).*
 
 The stop has to rest at the exchange all the time. That is what makes this safe while you are away.
+
+**A to-do list for each look.** [`python/today.py`](../python/today.py) does the sums for you: what to join, the quantity CoinDCX accepts, where each stop belongs, and what is over.
+
+```bash
+python today.py --inr 40000
+```
+
+It reads your account size in rupees (or `--account 400` in USDT), takes 0.1% risk per trade unless you say `--risk 0.3`, and sends nothing to the exchange. It is [installed](#alerts-without-a-paid-plan) like `alerts.py`. On CoinDCX, attach the stop in the order form while you place the order.
 
 **Too many signals?** Never skip by feeling; the one you leave out may be the one that pays for all the others. A fixed limit is fine: hold at most three main trades at once, take the first ones that come, and leave out the rest until one closes. In all four test groups that gave a higher average per trade and smaller falls, with about a third fewer trades. It also allows twice the risk per trade, see the [risk table](../README.md#how-much-to-risk).
 

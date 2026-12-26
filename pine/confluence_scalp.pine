@@ -2,6 +2,7 @@
 // Confluence Engine Scalp 1.5 - buys a crash inside a healthy market and sells the rebound 4 hours later.
 //
 // Use it on a 5-minute chart with normal candles. 15 minutes works too, but earns about a third less in total.
+// Futures traders use the futures chart (BINANCE:BTCUSDT.P), so that the stops fit the prices of their exchange.
 //
 // WHEN IT BUYS
 //   Price has fallen at least 1.25 normal days' range (daily ATR) within the last 4 hours and the daily trend is fully up.
@@ -49,14 +50,14 @@ float maxLev = input.float(5.0, "Maximum leverage", minval = 0.5, maxval = 8, st
 
 string G3 = "Watchlist (alerts for other coins; alerts need a paid TradingView plan)"
 bool showWatch = input.bool(true, "Show the watchlist", group = G3)
-string w1 = input.symbol("BINANCE:BTCUSDT", "Coin 1", group = G3)
-string w2 = input.symbol("BINANCE:ETHUSDT", "Coin 2", group = G3)
-string w3 = input.symbol("BINANCE:SOLUSDT", "Coin 3", group = G3)
-string w4 = input.symbol("BINANCE:XRPUSDT", "Coin 4", group = G3)
-string w5 = input.symbol("BINANCE:BNBUSDT", "Coin 5", group = G3)
-string w6 = input.symbol("BINANCE:DOGEUSDT", "Coin 6", group = G3)
-string w7 = input.symbol("BINANCE:ADAUSDT", "Coin 7", group = G3)
-string w8 = input.symbol("BINANCE:LINKUSDT", "Coin 8", group = G3)
+string w1 = input.symbol("BINANCE:BTCUSDT.P", "Coin 1", group = G3)
+string w2 = input.symbol("BINANCE:ETHUSDT.P", "Coin 2", group = G3)
+string w3 = input.symbol("BINANCE:SOLUSDT.P", "Coin 3", group = G3)
+string w4 = input.symbol("BINANCE:XRPUSDT.P", "Coin 4", group = G3)
+string w5 = input.symbol("BINANCE:BNBUSDT.P", "Coin 5", group = G3)
+string w6 = input.symbol("BINANCE:DOGEUSDT.P", "Coin 6", group = G3)
+string w7 = input.symbol("BINANCE:ADAUSDT.P", "Coin 7", group = G3)
+string w8 = input.symbol("BINANCE:LINKUSDT.P", "Coin 8", group = G3)
 
 string G4 = "Display"
 bool showDash = input.bool(true, "Dashboard", group = G4)
@@ -158,7 +159,7 @@ f_readyText(string who, float size, float n, float px) =>
     who + " GET READY, no buy yet: " + str.tostring(size, "0.00") + " of the " + str.tostring(n, "0.00") + " daily ATRs needed | buy only if a candle closes at or below " + f_num(px)
 bool ready = f_ready(fall / need, inPos)
 if ready and barstate.isconfirmed and chartOk
-    alert(f_readyText(syminfo.ticker, fall, need, trigger), alert.freq_once_per_bar_close)
+    alert(f_readyText(syminfo.ticker, fall, need, trigger), alert.freq_all)
 
 if sig and not inPos
     on := true
@@ -171,7 +172,7 @@ if sig and not inPos
     cashRisk := qtyAll * risk
     string msg = f_plan(syminfo.ticker, close, atr1, drop, fall)
     strategy.entry("Buy", strategy.long, qty = qtyAll, comment = "F", alert_message = msg, disable_alert = true)     // alert() below already tells it, one candle earlier
-    alert(msg, alert.freq_once_per_bar_close)
+    alert(msg, alert.freq_all)
     label.new(bar_index, low, "BUY " + str.tostring(fall, "0.0"), yloc = yloc.belowbar, style = label.style_label_up, color = #26a69a, textcolor = color.white, size = size.small, tooltip = msg)
 if on
     string who = syminfo.ticker
@@ -194,6 +195,7 @@ plot(inPos and marks ? tp2 : na, "Take-profit 2", color = color.new(#26a69a, 0),
 // ───────────────────────────────────────────────────────────────────── watchlist
 // Each coin's trade is followed candle by candle with the same exits, one trade at a time. That way a second buy right after
 // a stop gives an alert too (those buys earned the most in testing), and a fall already bought is not reported again.
+// alert.freq_all: when several coins fire on the same candle, each of them sends its own alert.
 f_watch(string s) =>
     [t, a] = request.security(s, "D", f_day(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
     float h1 = request.security(s, "60", f_hourAtr(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
@@ -230,13 +232,13 @@ f_watch(string s) =>
         stp := c - stopATR * h1
         up1 := c + tp1Part / 100 * d
         up2 := c + tp2Part / 100 * d
-    if showWatch and barstate.isrealtime and syminfo.prefix(s) + ":" + syminfo.ticker(s) != syminfo.prefix + ":" + syminfo.ticker      // the chart's own coin has its own alerts
+    if showWatch and barstate.isconfirmed and barstate.isrealtime and syminfo.prefix(s) + ":" + syminfo.ticker(s) != syminfo.prefix + ":" + syminfo.ticker      // the chart's own coin has its own alerts
         if buy
-            alert(f_plan(syminfo.ticker(s), c, h1, d, size), alert.freq_once_per_bar_close)
+            alert(f_plan(syminfo.ticker(s), c, h1, d, size), alert.freq_all)
         else if leave and not leave[1]
-            alert(syminfo.ticker(s) + " " + str.tostring(holdH) + " hours are over: sell now", alert.freq_once_per_bar_close)
+            alert(syminfo.ticker(s) + " " + str.tostring(holdH) + " hours are over: sell now", alert.freq_all)
         else if near and chartOk
-            alert(f_readyText(syminfo.ticker(s), size, n, c0 - n * a), alert.freq_once_per_bar_close)
+            alert(f_readyText(syminfo.ticker(s), size, n, c0 - n * a), alert.freq_all)
     [t, size, buy, held >= 0, stp, f_size(c, h1)]
 
 [t1, s1, b1, o1, l1, z1] = f_watch(w1)

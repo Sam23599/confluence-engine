@@ -80,7 +80,7 @@ def dashboard(script, coin, tf, end, candles_, out, width, cols):
     chart's dark background is swapped for white."""
     tmp = tempfile.mkdtemp(); cut = pd.Timestamp(end, tz="UTC").timestamp() * 1000
     for c in "BTC ETH SOL XRP BNB DOGE ADA LINK".split():
-        d = lab.frame(lab.bars(c + "USDT", tf)); d[(d.time < cut) & (d.time >= cut - 420 * lab.STEP["1d"])].to_csv(os.path.join(tmp, c + "USDT.csv"), index=False)
+        d = lab.frame(lab.bars(c + "USDT", tf, "futures")); d[(d.time < cut) & (d.time >= cut - 420 * lab.STEP["1d"])].to_csv(os.path.join(tmp, c + "USDT.csv"), index=False)
     subprocess.run(["node", "--max-old-space-size=12000", os.path.join(lab.HERE, "pine_runner", "dashboard.mjs"), os.path.join(lab.HERE, "..", "pine", script), tmp, coin,
                     str(lab.STEP[tf] // 60_000), str(candles_), os.path.join(tmp, "out.json")], check=True)
     q = json.load(open(os.path.join(tmp, "out.json"))); assert not q["warnings"], q["warnings"]

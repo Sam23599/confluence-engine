@@ -3,6 +3,7 @@
 //
 // Use it on a 5-minute, 15-minute or 1-hour chart with normal candles. All decisions come from 1-hour, 4-hour and daily
 // candles: about 8 in 10 trades are the same on each chart and the average result was alike. Trade ONE chart per coin.
+// Futures traders use the futures chart (BINANCE:BTCUSDT.P), so that the stops fit the prices of their exchange.
 //
 // WHAT OPENS A TRADE
 //   B  20-day breakout   an hour closes above the highest high (below the lowest low) of the last 20 days
@@ -51,14 +52,14 @@ float maxLev = input.float(5.0, "Maximum leverage", minval = 0.5, maxval = 8, st
 
 string G4 = "Watchlist (alerts for other coins; alerts need a paid TradingView plan)"
 bool showWatch = input.bool(true, "Show the watchlist", group = G4)
-string w1 = input.symbol("BINANCE:BTCUSDT", "Coin 1", group = G4)
-string w2 = input.symbol("BINANCE:ETHUSDT", "Coin 2", group = G4)
-string w3 = input.symbol("BINANCE:SOLUSDT", "Coin 3", group = G4)
-string w4 = input.symbol("BINANCE:XRPUSDT", "Coin 4", group = G4)
-string w5 = input.symbol("BINANCE:BNBUSDT", "Coin 5", group = G4)
-string w6 = input.symbol("BINANCE:DOGEUSDT", "Coin 6", group = G4)
-string w7 = input.symbol("BINANCE:ADAUSDT", "Coin 7", group = G4)
-string w8 = input.symbol("BINANCE:LINKUSDT", "Coin 8", group = G4)
+string w1 = input.symbol("BINANCE:BTCUSDT.P", "Coin 1", group = G4)
+string w2 = input.symbol("BINANCE:ETHUSDT.P", "Coin 2", group = G4)
+string w3 = input.symbol("BINANCE:SOLUSDT.P", "Coin 3", group = G4)
+string w4 = input.symbol("BINANCE:XRPUSDT.P", "Coin 4", group = G4)
+string w5 = input.symbol("BINANCE:BNBUSDT.P", "Coin 5", group = G4)
+string w6 = input.symbol("BINANCE:DOGEUSDT.P", "Coin 6", group = G4)
+string w7 = input.symbol("BINANCE:ADAUSDT.P", "Coin 7", group = G4)
+string w8 = input.symbol("BINANCE:LINKUSDT.P", "Coin 8", group = G4)
 
 string G3 = "Display"
 bool showDash = input.bool(true, "Dashboard", group = G3)
@@ -183,7 +184,7 @@ if sig != 0 and not inPos
     string name = setup == "B" ? "20-day breakout" : "deep pullback"
     string msg = syminfo.ticker + (sig == 1 ? " LONG " : " SHORT ") + name + " | entry about " + str.tostring(close, format.mintick) + " | stop " + str.tostring(stopNow, format.mintick) + " (" + str.tostring(100 * risk / close, "0.0") + "%)" + (steady ? " | TP1 " + str.tostring(tp1, format.mintick) + " (half)" : "") + " | then trail by " + str.tostring(trailATR * atr1, format.mintick) + " | position " + str.tostring(sizePct, "0.0") + "% of the account" + (sig == -1 and shortSize < 100 ? " (reduced risk for shorts)" : "")
     strategy.entry(sig == 1 ? "Long" : "Short", sig == 1 ? strategy.long : strategy.short, qty = qtyAll, comment = setup, alert_message = msg, disable_alert = true)     // alert() below already tells it, one candle earlier
-    alert(msg, alert.freq_once_per_bar_close)
+    alert(msg, alert.freq_all)
     label.new(bar_index, sig == 1 ? low : high, (sig == 1 ? "BUY " : "SELL ") + setup, yloc = sig == 1 ? yloc.belowbar : yloc.abovebar, style = sig == 1 ? label.style_label_up : label.style_label_down, color = sig == 1 ? #26a69a : #ef5350, textcolor = color.white, size = size.small, tooltip = msg)
 if dir != 0                     // stop and target stand from the entry candle on and are refreshed at every close
     string id = dir == 1 ? "Long" : "Short"
@@ -205,6 +206,7 @@ plot(inPos and steady and not halfOff ? tp1 : na, "Take-profit 1", color = color
 // ───────────────────────────────────────────────────────────────────── watchlist
 // The same signals for other coins, read from their last closed hour. A signal is shown for the hour after it appeared.
 // Each coin's trade is followed hour by hour, so a signal is reported only when no trade is open on that coin.
+// alert.freq_all: when several coins fire on the same candle, each of them sends its own alert.
 f_hourWatch(int n) =>
     float hh = ta.highest(high, n)
     float ll = ta.lowest(low, n)
@@ -264,11 +266,11 @@ f_watch(string s) =>
                 stp := c - g * stopATR * a
                 since := tm + 3600000
                 sz := math.min(riskPct * (g == 1 ? 1.0 : shortSize / 100) / (stopATR * a / c), 100 * maxLev)
-    if showWatch and barstate.isrealtime and syminfo.prefix(s) + ":" + syminfo.ticker(s) != syminfo.prefix + ":" + syminfo.ticker      // the chart's own coin has its own alerts
+    if showWatch and barstate.isconfirmed and barstate.isrealtime and syminfo.prefix(s) + ":" + syminfo.ticker(s) != syminfo.prefix + ":" + syminfo.ticker      // the chart's own coin has its own alerts
         if done != 0
-            alert(syminfo.ticker(s) + (done == 1 ? " LONG" : " SHORT") + " is over (stop hit or short covered): close yours if it is still open", alert.freq_once_per_bar_close)
+            alert(syminfo.ticker(s) + (done == 1 ? " LONG" : " SHORT") + " is over (stop hit or short covered): close yours if it is still open", alert.freq_all)
         if g != 0
-            alert(syminfo.ticker(s) + (g == 1 ? " LONG " : " SHORT ") + (sB != 0 ? "20-day breakout" : "deep pullback") + " | entry about " + f_num(c) + " | stop " + f_num(stp) + " (" + str.tostring(100 * stopATR * a / c, "0.0") + "%) | then trail by " + f_num(trailATR * a) + " | position " + str.tostring(sz, "0.0") + "% of the account", alert.freq_once_per_bar_close)
+            alert(syminfo.ticker(s) + (g == 1 ? " LONG " : " SHORT ") + (sB != 0 ? "20-day breakout" : "deep pullback") + " | entry about " + f_num(c) + " | stop " + f_num(stp) + " (" + str.tostring(100 * stopATR * a / c, "0.0") + "%) | then trail by " + f_num(trailATR * a) + " | position " + str.tostring(sz, "0.0") + "% of the account", alert.freq_all)
     bool okS = shorts and not (shortRules and t > 0.9)
     bool pL = useP and longs and t > 0.9 and q < -0.3
     bool pS = useP and okS and t < -0.9 and q > 0.3

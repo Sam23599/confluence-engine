@@ -54,7 +54,7 @@ In the simulations the account stayed less than 20% below its peak in 19 of 20 t
 These numbers come from [`research/risk_simulation.py`](research/risk_simulation.py), which reshuffles the real weeks of 2020 to 2025 with the careful estimates above instead of the backtest results. It assumes badly filled scalp stops when it sets the sizes.
 
 - **A stop is not a guaranteed price.** In a flash crash it can be filled far below. On 10 October 2025 a single scalp could have lost up to 14 times the planned amount. The guide shows [that day](docs/GUIDE.md#scalp-edition).
-- **Small accounts:** Binance futures takes no order below $50 for BTC, $20 for ETH and LINK, and $5 for the other default coins. At the default risk that means about $3,000 for the main edition and $700 for the scalp. With less, leave out BTC first, then LINK and ETH; don't round up.
+- **Small accounts:** CoinDCX futures takes no order below $60 for BTC, $24 for ETH and LINK, and $6 for the other default coins (Binance: 50, 20 and 5). At the default risk that means about $3,000 for the main edition and $800 for the scalp. With less, leave out BTC first, then LINK and ETH; don't round up.
 
 ## Does it work?
 
@@ -85,6 +85,7 @@ The whole story is in **[VERSIONS.md](VERSIONS.md)**: every version, what was wr
 | [`docs/FORWARD_TEST.md`](docs/FORWARD_TEST.md) | Live paper runs |
 | [`python/engine_v2.py`](python/engine_v2.py) | The engine: main versions 2.0 to 2.3 and every scalp version |
 | [`python/alerts.py`](python/alerts.py) | The scripts' alerts without a paid TradingView plan, on a Mac or through Telegram |
+| [`python/today.py`](python/today.py) | To-do list for one look at the market: what to join, how much, where the stops go, what is over. Knows CoinDCX's order sizes |
 | [`python/now.py`](python/now.py) | Prints what both dashboards should show right now, to check the scripts on your own chart |
 | [`python/paper_v2.py`](python/paper_v2.py) | Paper-trades every version on 40 coins and writes each signal to `live/ledger_v2.jsonl` before its outcome exists. `python paper_v2.py report` sums it up, `python check_live.py` tests it against candles downloaded again |
 | [`research/`](research/) | The test bench: data download, experiments, a log of every variant tried, and a runner that compares Pine with Python |
@@ -94,7 +95,7 @@ How to install and start the Python side is in the [guide](docs/GUIDE.md#alerts-
 
 ## Limits
 
-- **Taxes are not included.** Where every winning trade is taxed and losing trades cannot be subtracted, the careful estimates turn into a loss: at 30% about −0.08 R per trade for the main edition and −0.03 R for the scalp. India taxes spot crypto [this way](https://www.incometaxindia.gov.in/w/section-115bbh). Ask a tax adviser before you use real money.
+- **Taxes are not included.** Where every winning trade is taxed and losing trades cannot be subtracted, the careful estimates turn into a loss: at 30% about −0.08 R per trade for the main edition and −0.03 R for the scalp. India taxes spot crypto [this way](https://www.incometaxindia.gov.in/w/section-115bbh). For futures CoinDCX says there is [no fixed 30%](https://support.coindcx.com/articles/tax-in-crypto/what-tax-rate-is-applicable-on-gains-from-crypto-futures-and-options/6a578c07733d5685554f01fb), but advisers disagree. Ask yours before you use real money.
 - Both scripts pass TradingView's own compiler and match the Python engine trade by trade in a local Pine runtime. That is not the same as having run on tradingview.com.
 - Only crypto was tested, and only coins that still exist.
 - This is a research project, not financial advice. Simulated results do not predict future ones, and trading with leverage can lose more than you planned.

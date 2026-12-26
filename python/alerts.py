@@ -94,6 +94,7 @@ def main():
     a.add_argument("coins", nargs="*", default="BTC ETH SOL XRP BNB DOGE ADA LINK".split())
     a.add_argument("--main-risk", type=float, help="%% of the account per main trade (0.08, or 0.1 without the scalp)")
     a.add_argument("--scalp-risk", type=float, help="%% of the account per scalp (0.16, or 0.2 without the main edition)")
+    a.add_argument("--spot", action="store_true", help="read Binance spot prices (default: perpetual futures, the same prices as CoinDCX futures)")
     a.add_argument("--fall", type=float, default=1.25, help="fall that makes a scalp in a daily uptrend, in daily ATRs (1.25; 1.0 gives more signals and less profit on each)")
     a.add_argument("--max-main", type=int, default=999, help="most main trades open at once (the scalp has no limit: its later buys earn the most)")
     for f, h in (("longs-only", "no shorts, for spot accounts"), ("steady", "main: sell half at a profit of 1 R"), ("marks", "scalp: two take-profits instead of 4 hours"),
@@ -109,12 +110,13 @@ def main():
     T.COINS = [c.upper().removesuffix("USDT") + "USDT" for c in a.coins]
     T.LEDGER, T.STATUS = (os.path.join(T.HERE, "..", "live", f) for f in ("alerts.jsonl", "status_alerts.json"))
     if a.report: return T.report() if os.path.exists(T.LEDGER) else print("Nothing recorded yet.")
+    T.SOURCE = T.SPOT if a.spot else T.FUTURES
     try:
-        info = {c: requests.get("https://api.binance.com/api/v3/exchangeInfo", params=dict(symbol=c), timeout=15).json() for c in T.COINS}
+        info = requests.get(T.SOURCE.replace("klines", "exchangeInfo"), timeout=30).json()["symbols"]
     except requests.RequestException:
         raise SystemExit("Binance cannot be reached. Check the internet connection and start again.")
-    wrong = [c.removesuffix("USDT") for c, x in info.items() if x.get("symbols", [{}])[0].get("status") != "TRADING"]
-    if wrong: raise SystemExit("Not traded against USDT on Binance: " + ", ".join(wrong))
+    trading = {x["symbol"] for x in info if x["status"] == "TRADING"}; wrong = [c.removesuffix("USDT") for c in T.COINS if c not in trading]
+    if wrong: raise SystemExit(f"Not traded against USDT on Binance {'spot' if a.spot else 'futures'}: " + ", ".join(wrong))
     old = [json.loads(x) for x in open(T.LEDGER)] if os.path.exists(T.LEDGER) else []
     share = .8 if len(use) == 2 else 1                                     # both editions on one account: a fifth less on each
     risk = dict(main=a.main_risk or .1 * share, scalp=a.scalp_risk or .2 * share)
@@ -135,7 +137,7 @@ def main():
 
     scalp, armed = [k for k in use if k[0] == "s"], {}
     rules = {k: replace(V.VERSIONS[k], fall_up=a.fall) if k in scalp else V.VERSIONS[k] for k in use}
-    send("Watching | " + ", ".join(c.removesuffix("USDT") for c in T.COINS) + " | risk per trade: " + ", ".join(f"{V.VERSIONS[k].edition} {risk[V.VERSIONS[k].edition]:.2g}%" for k in use)
+    send("Watching | " + ", ".join(c.removesuffix("USDT") for c in T.COINS) + f" ({'spot' if a.spot else 'futures'} prices) | risk per trade: " + ", ".join(f"{V.VERSIONS[k].edition} {risk[V.VERSIONS[k].edition]:.2g}%" for k in use)
          + " | silent until something happens; Ctrl+C stops it", quiet=True)
     try:
         T.main(rules, tell, after_scan, {k: a.max_main for k in use if k[0] == "v"}, a.longs_only)

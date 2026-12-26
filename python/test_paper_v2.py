@@ -4,7 +4,7 @@ before a buy.
     python test_paper_v2.py   (needs data/research/discovery)"""
 import json, os, sys, tempfile
 import numpy as np
-import alerts, engine_v2 as V, paper_v2 as T
+import alerts, engine_v2 as V, paper_v2 as T, today
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COINS, START, DAYS = ("SOLUSDT", "ETHUSDT"), "2024-02-15", 60
@@ -88,8 +88,21 @@ def main():
     for t in range(ms("2024-04-12T12:00"), ms("2024-04-12T18:41"), V.STEP["5m"]):
         T.now = lambda: t
         said += [(np.datetime64(t, "ms"), w) for w in alerts.ready(Then(), V.VERSIONS["s1.5"], armed)]
-    print("get ready:", *said)
-    return bad + (len(said) != 1)
+    print("get ready:", *said); bad += len(said) != 1
+    # 5. today.py: the trade it reports at any moment is the one of the backtest on the same candles
+    get = lambda coin, tf, a: (lambda d, k: np.column_stack([d[x][k] for x in "tohlc"]).astype(float))(data[coin, tf], (data[coin, tf]["t"] >= a) & (data[coin, tf]["t"] + V.STEP[tf] <= T.now()))
+    T.get = get; right = wrong = open_ = 0
+    for t in range(ms("2023-01-05T02:30"), ms("2024-12-20"), 53 * V.HOUR):
+        T.now = lambda: t
+        for c in COINS:
+            p, last, _ = today.state(c); a = {tf: get(c, tf, t - T.KEEP[tf] * V.STEP[tf]) for tf in ("1h",)}["1h"]; ch = dict(t=a[:, 0].astype("int64"), o=a[:, 1], h=a[:, 2], l=a[:, 3], c=a[:, 4], step=V.HOUR)
+            hi = {tf: (lambda x: dict(t=x[:, 0].astype("int64"), o=x[:, 1], h=x[:, 2], l=x[:, 3], c=x[:, 4], step=V.STEP[tf]))(get(c, tf, t - T.KEEP[tf] * V.STEP[tf])) for tf in ("1h", "4h", "1d")}
+            keep, V.readings = V.readings, (lambda q, step, higher=None, _r=V.readings: _r(q, step, higher or hi)); bt = V.backtest(V.VERSIONS["v2.3"], ch, first=V.MONTH + 1, keep_open=True); V.readings = keep
+            b = bt.iloc[-1]; is_open = b.why == "OPEN"
+            if p is not None and p.since == int(ch["t"][-1]) + V.HOUR: continue                       # a signal on the very last candle: the backtest needs one more
+            ok = (p is not None) == is_open and (abs((p or last).ref - b.ref) < 1e-9 and (p or last).dir == b["dir"]); right += ok; wrong += not ok; open_ += is_open
+    print(f"today.py: {right} moments as in the backtest ({open_} with an open trade), {wrong} different")
+    return bad + wrong
 
 
 if __name__ == "__main__":

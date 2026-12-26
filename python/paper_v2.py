@@ -31,6 +31,8 @@ COINS = [c + "USDT" for c in (
     "BTC ETH SOL XRP BNB DOGE ADA LINK LTC AVAX TRX NEAR SUI UNI ZEC BCH DOT PAXG SHIB PEPE APT ARB ATOM ETC XLM AAVE HBAR FIL "
     "ICP INJ WLD ENA TAO FET OP ALGO VET TIA CRV XAUT").split()]
 KEEP = {"5m": 1500, "1h": 3000, "4h": 1500, "1d": 700}       # candles held in memory per timeframe
+SPOT, FUTURES = "https://api.binance.com/api/v3/klines", "https://fapi.binance.com/fapi/v1/klines"
+SOURCE = SPOT                                               # alerts.py and now.py switch to futures prices
 _s = requests.Session()
 
 
@@ -44,7 +46,7 @@ def get(coin, tf, start):
     while start + V.STEP[tf] <= now():
         for k in range(7):
             try:
-                r = _s.get("https://api.binance.com/api/v3/klines", params=dict(symbol=coin, interval=tf, startTime=start, limit=1000), timeout=20)
+                r = _s.get(SOURCE, params=dict(symbol=coin, interval=tf, startTime=start, limit=1000), timeout=20)
                 if r.status_code in (418, 429):
                     time.sleep(int(r.headers.get("Retry-After", 30))); continue
                 r.raise_for_status(); break
