@@ -1,0 +1,338 @@
+# Versions
+
+Each version says what was wrong with the one before it, what changed, and what the change did to the results.
+Ideas that failed are listed too, so nobody has to test them twice.
+
+**Contents:** [Where things stand](#where-things-stand) · [Test rules](#test-rules) · Main edition: [v1.0](#v10-the-starting-point) · [v1.1](#v11-same-setups-better-exits) · [v2.0](#v20-one-simple-entry) · [v2.1](#v21-a-second-setup) · [v2.2](#v22-rules-for-shorts) · [v2.3](#v23-trade-with-the-month) · Scalp edition: [s1.0](#s10-the-one-short-term-edge) · [s1.1](#s11-only-the-deep-falls) · [s1.2](#s12-take-profits-and-weekends) · [s1.3](#s13-risk-by-depth) · [s1.4](#s14-stricter-in-mixed-markets) · [s1.5](#s15-made-for-a-person) · [What the reviews found](#what-the-reviews-found) · [Tried and rejected](#tried-and-rejected) · [Known limits](#known-limits)
+
+## Where things stand
+
+There are now two scripts, because two different things work:
+
+| | **Main edition 2.3** | **Scalp edition 1.5** |
+| --- | --- | --- |
+| Script to paste | [`pine/confluence_main.pine`](pine/confluence_main.pine) | [`pine/confluence_scalp.pine`](pine/confluence_scalp.pine) |
+| Idea | Follow a trend that is already days old and give it room | Buy a crash inside a healthy market, sell the rebound |
+| Chart | 5m, 15m or 1h | 5m (15m works, about a third less profit) |
+| Direction | Long and short | Buys only |
+| Time in a trade | About 2 days, big winners for weeks | Up to 4 hours |
+| Signals | About 40 a year per coin | 10 to 20 a year per coin, none in a full downtrend |
+| Wins | About 1 in 3 | About 6 in 10 |
+| **Plan with, per trade** | **about +0.15 R** (could be −0.05 to +0.35) | **about +0.10 R** (could be 0 to +0.20) |
+
+R = the amount risked on one trade. +0.10 R means: risking $100 per trade makes $10 per trade on average, after costs.
+
+The last line is deliberately far below the tables further down. Results always shrink on new data, and an independent review put these two numbers on it. For comparison, v1.0 lost 0.14 R per trade.
+
+### The locked box
+
+*The box has not been opened yet.*
+
+
+
+## Test rules
+
+Written on 26 December 2026, before any experiment. Testing many ideas on the same candles always "finds" something, so the data is split and part of it is kept out of reach.
+
+| Data | Coins | Dates | Used for |
+| --- | --- | --- | --- |
+| Discovery | BTC, ETH, SOL, XRP, BNB, DOGE, ADA, LINK, LTC, AVAX | 2020 to 2024 | Finding and tuning ideas |
+| Check 1 | The same ten | 2025 | Accepting or rejecting an idea that worked on discovery |
+| Check 2 | TRX, NEAR, SUI, UNI, ZEC, BCH, DOT | 2020 to 2025 | The same, on coins the idea was not built on |
+| Old years | The eight coins that existed | 2018 to 2019 | Added late; looked at once the rules were nearly final |
+| Locked box | All 17 above, plus SHIB, PEPE, APT, ARB, ATOM, ETC, XLM, AAVE, HBAR, FIL | 2026, and the ten new coins' older years | Opened once, at the end |
+| Live | 40 pairs | From 26 December 2026 | Signals written down before their outcome exists |
+
+1. **Charts:** 5m, 15m and 1h, because those are the ones to be traded.
+2. **Cost:** 0.14% of position value per round trip, the same as v1. All results are after costs.
+3. **Fills:** signals are read at candle close and filled from the next candle. If a stop and a target fall in the same candle, the stop counts first.
+4. **To be adopted,** a change must improve the average result per trade on discovery, and the improvement must repeat on both checks.
+5. **Random entries** with the same exits and costs are the yardstick. A rule that does not beat them has no edge.
+6. **Coins move together,** so ranges come from resampling whole weeks, not single trades. A range that includes zero means: not proven.
+7. **Every variant tried is counted** and reported.
+8. "Nothing passed" is an acceptable result.
+
+**A warning about all tables on this page.** The two checks were looked at many times while the versions were chosen, and the seven other coins crash on the same days as the ten majors. So everything before 2026 is *development data*: good for comparing versions, not proof of future profit.
+
+### The locked box: pass mark
+
+Written on 26 December 2026 before the box was opened (opening planned for 13:30 IST, after all other work).
+
+- **What is tested:** main 2.3 and scalp 1.5 with their default settings. For comparison only: v1.0, scalp 1.0 and random entries with the trend. If scalp 1.0 does better, the default stays 1.5 and the result is reported.
+- **What counts:** all 2026 candles, on the 17 known coins and the ten locked ones together. That is the only data that is new in time. The older years of the ten locked coins are shown separately, because those coins crash on the same days as the others.
+- **Trades still open on the last candle** are valued at that candle's close and counted. Leaving them out would drop mostly long winners.
+- **What to expect:** +0.15 R per unit of risk for the main edition and +0.10 R per scalp. That is far below the tables on this page, because results always shrink on new data.
+- **Not enough evidence:** fewer than 15 different weeks with a trade. Then the verdict is "not proven", whatever the average.
+- **Fail:** the average is below zero and its 90% range does not reach the expected value.
+- **Pass:** the average is at or above the expected value and the whole 90% range is above zero.
+- **Anything else** is "in line, not proven".
+- Whatever comes out, no new version is built from it.
+- **Already seen from 2026, before the box was opened:** v1's own results (its December paper trades and its check against the Pine script) and the trend of 40 coins on 26 December, which was down for 37 of them. Main 2.3 and scalp 1.5 had never been run on 2026.
+
+---
+
+## Main edition
+
+### v1.0: the starting point
+
+The published script: four smart-money and momentum setups, scored by 18 weighted pointers, traded at a score of 55 or more. On the 15m chart:
+
+| Data | Trades a year per coin | Won | Average per unit of risk | 90% range | Profit factor |
+| --- | --- | --- | --- | --- | --- |
+| 2018 to 2019, 8 coins | 18 | 36% | +0.01 R | −0.22 to +0.21 | 1.01 |
+| 2020 to 2024, 10 coins | 18 | 34% | −0.14 R | −0.23 to −0.04 | 0.82 |
+| 2025, the same 10 coins | 15 | 32% | −0.19 R | −0.41 to +0.03 | 0.76 |
+| 2020 to 2025, 7 other coins | 17 | 33% | −0.15 R | −0.25 to −0.06 | 0.80 |
+
+Its live paper run from 4 to 22 December 2026 agrees: 1,192 closed trades over all setups, 35% won, −0.17 R per trade.
+
+It was described as "roughly break-even". That came from three coins and 151 trades. On ten coins and 844 trades it loses.
+
+**What is wrong with it**
+
+1. **The setups do not predict anything.** After entry, price moved 1 R in favour before the stop in 50% of trades, 2 R in 32%, 3 R in 22%. A coin flip gives about the same.
+2. **The stops are so tight that costs eat everything.** A stop about 1% away makes the 0.14% cost worth 0.14 R per trade on 15m and 0.19 R on 5m. The setups earn 0.02 to 0.03 R before costs.
+3. **The score does not rank trades.** Above 50 points the result is no better than below zero. Ten of the 18 pointers (42 of 100 points) turned out useless or pointed the wrong way: FVG/order block, Fibonacci zone, premium/discount, MACD, RVGI, PVT, volume, DPO, Bollinger %B, power of 3.
+4. **Fixed targets and a 24-hour limit cut the winners.** Every target tested, up to 8 R, did worse than letting trades run.
+5. **The Pine script had never been run.** It has now, outside TradingView: 98 to 100% of its signals match the Python engine, and every difference is explained. Two were mistakes in the Python version: a candle that passes both targets was credited with only the first, and the time stop closed one candle too early.
+
+### v1.1: same setups, better exits
+
+**Changed:** trade the old setups only in the direction of the 4-hour trend, enter at market, put the stop 3 × the *1-hour* ATR away on every chart, then let it follow 8 ATR behind the best price. No targets, no time limit, no score.
+
+| Data | Trades a year per coin | Won | Average per unit of risk | 90% range | Profit factor |
+| --- | --- | --- | --- | --- | --- |
+| 2018 to 2019, 8 coins | 104 | 33% | +0.40 R | +0.18 to +0.65 | 1.70 |
+| 2020 to 2024, 10 coins | 86 | 30% | +0.20 R | +0.08 to +0.33 | 1.33 |
+| 2025, the same 10 coins | 90 | 27% | −0.02 R | −0.21 to +0.20 | 0.97 |
+| 2020 to 2025, 7 other coins | 92 | 30% | +0.06 R | −0.01 to +0.15 | 1.10 |
+
+Costs fall from 0.14 R to 0.05 R per trade. **Still wrong:** random entries in the trend direction with the same exits do almost as well, so the gain is the trend and the exit, not the setups. And it made nothing in 2025.
+
+### v2.0: one simple entry
+
+**Changed:** the four setups and the score are gone. Buy when an hour closes above the highest high of the last 20 days, sell short below the lowest low. Same exits as v1.1. From here on, main edition results are for the 1h chart.
+
+| Data | Trades a year per coin | Won | Average per unit of risk | 90% range | Profit factor |
+| --- | --- | --- | --- | --- | --- |
+| 2018 to 2019, 8 coins | 33 | 40% | +0.58 R | +0.24 to +0.93 | 2.07 |
+| 2020 to 2024, 10 coins | 27 | 33% | +0.52 R | +0.29 to +0.74 | 1.86 |
+| 2025, the same 10 coins | 26 | 32% | +0.21 R | −0.23 to +0.74 | 1.34 |
+| 2020 to 2025, 7 other coins | 29 | 32% | +0.14 R | +0.00 to +0.28 | 1.22 |
+
+**Still wrong:** few trades, and on coins that move sideways most breakouts fail.
+
+### v2.1: a second setup
+
+**Changed:** added the deep pullback: daily trend up, 4-hour trend turned down, then the first close back above the 1-hour EMA 200 (mirrored for shorts). It trades at other times than breakouts.
+
+| Data | Trades a year per coin | Won | Average per unit of risk | 90% range | Profit factor |
+| --- | --- | --- | --- | --- | --- |
+| 2018 to 2019, 8 coins | 49 | 37% | +0.56 R | +0.25 to +0.90 | 2.00 |
+| 2020 to 2024, 10 coins | 42 | 33% | +0.42 R | +0.25 to +0.60 | 1.71 |
+| 2025, the same 10 coins | 45 | 32% | +0.21 R | −0.08 to +0.54 | 1.34 |
+| 2020 to 2025, 7 other coins | 46 | 33% | +0.21 R | +0.10 to +0.33 | 1.34 |
+
+More trades at a similar quality, so more total profit. **Still wrong:** shorts earn little, because crypto falls end in sharp rebounds.
+
+### v2.2: rules for shorts
+
+**Changed:** no shorts while the daily trend is fully up; a short is closed once price has crashed 1.5 daily ATRs within 4 hours. New option "Steady" closes half the position at 1 R.
+
+| Data | Trades a year per coin | Won | Average per unit of risk | 90% range | Profit factor |
+| --- | --- | --- | --- | --- | --- |
+| 2018 to 2019, 8 coins | 51 | 36% | +0.48 R | +0.21 to +0.74 | 1.85 |
+| 2020 to 2024, 10 coins | 42 | 33% | +0.43 R | +0.26 to +0.61 | 1.73 |
+| 2025, the same 10 coins | 44 | 33% | +0.24 R | −0.06 to +0.58 | 1.40 |
+| 2020 to 2025, 7 other coins | 46 | 33% | +0.22 R | +0.11 to +0.34 | 1.37 |
+
+A small help in 2020 to 2025, a small cost in 2018 to 2019. Fifteen combinations of stop, trail and target were tried around it; all of them made money on discovery and on both checks, so the rule does not hang on exact settings. **Still wrong:** pullback trades against the 30-day move earned nothing, and shorts take the same risk as longs although they earned about a third as much in 2020 to 2024.
+
+### v2.3: trade with the month
+
+**Changed:** buy only above the price of 30 days ago, sell short only below it. Shorts risk half as much as longs.
+
+| Data | Trades a year per coin | Won | Average per unit of risk | 90% range | Profit factor |
+| --- | --- | --- | --- | --- | --- |
+| 2018 to 2019, 8 coins | 44 | 38% | +0.48 R | +0.22 to +0.76 | 1.92 |
+| 2020 to 2024, 10 coins | 38 | 34% | +0.57 R | +0.36 to +0.78 | 1.84 |
+| 2025, the same 10 coins | 38 | 33% | +0.33 R | −0.04 to +0.73 | 1.47 |
+| 2020 to 2025, 7 other coins | 41 | 33% | +0.27 R | +0.14 to +0.41 | 1.41 |
+
+With the option **Steady** (half off at 1 R): a calmer ride for about half the profit.
+
+| Data | Trades a year per coin | Won | Average per unit of risk | 90% range | Profit factor |
+| --- | --- | --- | --- | --- | --- |
+| 2018 to 2019, 8 coins | 44 | 50% | +0.30 R | +0.14 to +0.47 | 1.78 |
+| 2020 to 2024, 10 coins | 38 | 46% | +0.32 R | +0.20 to +0.43 | 1.62 |
+| 2025, the same 10 coins | 38 | 46% | +0.15 R | −0.08 to +0.39 | 1.28 |
+| 2020 to 2025, 7 other coins | 41 | 45% | +0.14 R | +0.05 to +0.22 | 1.28 |
+
+The 30-day test removes a tenth of the trades and almost none of the profit. Part of the higher average is only the smaller size on shorts, so call it a small gain that could be chance. On 5m and 15m charts the averages are alike.
+
+**Against random entries** in the trend direction with the same exits (20 draws each):
+
+| | 2018 to 2019 | 2020 to 2024 | 2025 | 7 other coins |
+| --- | --- | --- | --- | --- |
+| Random, with the trend | +0.39 R | +0.34 R | +0.03 R | +0.04 R |
+| Main 2.3 | +0.48 R | +0.57 R | +0.33 R | +0.27 R |
+
+In strong years most of the profit is plain trend following; the entry rules matter more when markets are difficult.
+
+**On perpetual futures** (ten coins, 2020 to 2025): +0.35 R per trade instead of +0.39 R on spot prices, and +0.32 R after the funding that was really paid.
+
+---
+
+## Scalp edition
+
+Made for the 5m and 15m charts. Eleven families of short-term ideas were tested; one worked.
+
+### s1.0: the one short-term edge
+
+**The gap it fills:** v1 lost on 5m and 15m, and the main edition holds for days.
+
+**The rule:** in a daily uptrend, when a coin has fallen at least one normal day's range (1.0 daily ATR) within 4 hours, buy. Get out 4 hours later, or at a stop 1.5 × the 1-hour ATR below.
+
+| Data | Trades a year per coin | Won | Average per unit of risk | 90% range | Profit factor |
+| --- | --- | --- | --- | --- | --- |
+| 2018 to 2019, 8 coins | 14 | 66% | +0.27 R | +0.13 to +0.46 | 1.91 |
+| 2020 to 2024, 10 coins | 26 | 61% | +0.31 R | +0.25 to +0.38 | 1.91 |
+| 2025, the same 10 coins | 16 | 51% | +0.09 R | −0.07 to +0.26 | 1.20 |
+| 2020 to 2025, 7 other coins | 18 | 56% | +0.25 R | +0.17 to +0.33 | 1.72 |
+
+Why it works: forced selling pushes price too far, and it snaps back within an hour or two. **Still wrong:** thin in 2025, and on the 15m chart it lost there.
+
+### s1.1: only the deep falls
+
+**Changed:** the fall must be 1.25 daily ATRs instead of 1.0, and a mixed daily market is allowed, not only a full uptrend.
+
+| Data | Trades a year per coin | Won | Average per unit of risk | 90% range | Profit factor |
+| --- | --- | --- | --- | --- | --- |
+| 2018 to 2019, 8 coins | 16 | 54% | +0.10 R | −0.11 to +0.37 | 1.24 |
+| 2020 to 2024, 10 coins | 20 | 62% | +0.43 R | +0.31 to +0.54 | 2.26 |
+| 2025, the same 10 coins | 11 | 48% | +0.28 R | +0.13 to +0.47 | 1.57 |
+| 2020 to 2025, 7 other coins | 15 | 58% | +0.40 R | +0.29 to +0.51 | 2.07 |
+
+**Still wrong:** nobody is told when to take profit, and somebody has to be there after 4 hours.
+
+### s1.2: take-profits and weekends
+
+**Changed:** half is sold when a quarter of the fall is won back, then the stop moves to the entry price; the rest is sold at three quarters. At weekends a fall of 0.75 is enough in a daily uptrend.
+
+| Data | Trades a year per coin | Won | Average per unit of risk | 90% range | Profit factor |
+| --- | --- | --- | --- | --- | --- |
+| 2018 to 2019, 8 coins | 25 | 68% | +0.07 R | −0.07 to +0.22 | 1.23 |
+| 2020 to 2024, 10 coins | 31 | 73% | +0.25 R | +0.20 to +0.31 | 2.00 |
+| 2025, the same 10 coins | 19 | 66% | +0.16 R | +0.09 to +0.29 | 1.48 |
+| 2020 to 2025, 7 other coins | 25 | 70% | +0.23 R | +0.17 to +0.29 | 1.84 |
+
+A trade-off, not a better edge: more wins, less profit per trade. By rule 4 it would not have passed. **Still wrong:** weekend buys win often and earn little, and every trade gets the same risk.
+
+### s1.3: risk by depth
+
+**Changed:** falls smaller than 1.6 daily ATRs get half the normal risk.
+
+| Data | Trades a year per coin | Won | Average per unit of risk | 90% range | Profit factor |
+| --- | --- | --- | --- | --- | --- |
+| 2018 to 2019, 8 coins | 25 | 68% | +0.05 R | −0.12 to +0.25 | 1.23 |
+| 2020 to 2024, 10 coins | 31 | 73% | +0.33 R | +0.26 to +0.41 | 2.00 |
+| 2025, the same 10 coins | 19 | 66% | +0.19 R | +0.11 to +0.29 | 1.48 |
+| 2020 to 2025, 7 other coins | 25 | 70% | +0.30 R | +0.23 to +0.37 | 1.84 |
+
+**Still wrong:** the idea "deeper falls pay more" held in 2020 to 2025 but not in 2018 to 2019, and the deepest falls are also the ones where orders are filled worst.
+
+### s1.4: stricter in mixed markets
+
+**Changed:** in a mixed daily market the fall must be 1.6 instead of 1.25, because falls between the two earned close to nothing on average.
+
+| Data | Trades a year per coin | Won | Average per unit of risk | 90% range | Profit factor |
+| --- | --- | --- | --- | --- | --- |
+| 2018 to 2019, 8 coins | 20 | 68% | +0.04 R | −0.14 to +0.26 | 1.18 |
+| 2020 to 2024, 10 coins | 28 | 75% | +0.35 R | +0.28 to +0.44 | 2.17 |
+| 2025, the same 10 coins | 18 | 67% | +0.21 R | +0.10 to +0.32 | 1.59 |
+| 2020 to 2025, 7 other coins | 22 | 70% | +0.32 R | +0.24 to +0.40 | 1.92 |
+
+**Still wrong:** five versions in, the rules were getting more complicated without a provable gain, and an independent replay on 1-minute candles showed a bigger problem: a person who acts two minutes after the signal keeps only half of the take-profit version's result.
+
+### s1.5: made for a person
+
+**Changed:** simpler. No weekend rule, the same risk on every trade, and "hold 4 hours" is the default exit again because it forgives a late order. What stays: 1.25 in a daily uptrend, 1.6 in a mixed market.
+
+| Data | Trades a year per coin | Won | Average per unit of risk | 90% range | Profit factor |
+| --- | --- | --- | --- | --- | --- |
+| 2018 to 2019, 8 coins | 12 | 56% | +0.13 R | −0.11 to +0.46 | 1.31 |
+| 2020 to 2024, 10 coins | 16 | 63% | +0.50 R | +0.39 to +0.62 | 2.55 |
+| 2025, the same 10 coins | 10 | 49% | +0.36 R | +0.18 to +0.52 | 1.70 |
+| 2020 to 2025, 7 other coins | 13 | 58% | +0.44 R | +0.32 to +0.56 | 2.20 |
+
+With the option **Two take-profits**:
+
+| Data | Trades a year per coin | Won | Average per unit of risk | 90% range | Profit factor |
+| --- | --- | --- | --- | --- | --- |
+| 2018 to 2019, 8 coins | 15 | 67% | +0.08 R | −0.11 to +0.31 | 1.24 |
+| 2020 to 2024, 10 coins | 19 | 74% | +0.36 R | +0.29 to +0.44 | 2.54 |
+| 2025, the same 10 coins | 11 | 60% | +0.24 R | +0.12 to +0.40 | 1.59 |
+| 2020 to 2025, 7 other coins | 15 | 67% | +0.31 R | +0.23 to +0.39 | 2.04 |
+
+Random buys in an uptrend with the same exits lose 0.04 to 0.11 R on all four groups.
+
+**How late can you be?** Average per signal, on 1-minute candles:
+
+| You buy | Hold 4 hours: 10 coins, 2020 to 2024 | Hold 4 hours: 7 other coins | Two take-profits: 10 coins | Two take-profits: 7 other coins |
+| --- | --- | --- | --- | --- |
+| At once | +0.50 R | +0.44 R | +0.37 R | +0.33 R |
+| 1 minute late | +0.40 R | +0.41 R | +0.26 R | +0.28 R |
+| 2 minutes late | +0.34 R | +0.44 R | +0.19 R | +0.25 R |
+| 5 minutes late | +0.28 R | +0.40 R | +0.13 R | +0.19 R |
+
+If stops are filled a quarter of the way down to the candle's low instead of at the stop price, "hold 4 hours" keeps +0.46 R and +0.41 R. On futures prices it is about the same as on spot.
+
+---
+
+## What the reviews found
+
+Before the final versions were frozen, four independent reviews tried to break them.
+
+| Review | Result | What was fixed |
+| --- | --- | --- |
+| Rebuild from the written rules alone | Every trade of all four lists reproduced, to the last digit | Unclear sentences in [`docs/RULES.md`](docs/RULES.md) |
+| Look-ahead, outages, fills on 1-minute and 1-second candles | No use of future data; outages do not matter; the scalp needs speed; stops did not hold on 10 October 2025 | Default exit, warnings, late-entry table |
+| Statistics | The scalp edge is not a product of searching (chance about 0.3%); the main edition is mostly trend following; tables here overstate the future | The "plan with" numbers, much lower default risk, honest labels, repaired yearly rates |
+| TradingView behaviour | The scalp watchlist missed 29% of the buys, the ones that earned the most; the dashboard would have been empty until the first live candle closed; exit alerts would have been lost | Both watchlists rebuilt (they now announce every engine trade and nothing else), dashboard, alerts, position size in every alert |
+
+The final Pine scripts were then compared with the Python engine again, trade by trade: about 2,000 trades on ten coins, all the same except a few from 2020, when DOGE and SOL cost so little that one price step mattered.
+
+## Tried and rejected
+
+About 2,900 variants were run on discovery data and 230 on the two checks, plus seven side studies that were not logged line by line. Results are after costs, average per trade.
+
+| Idea | Result |
+| --- | --- |
+| Making the smart-money setups work: sweep depth, volume, gap size, order blocks, session, which level was swept | No qualifier separates good from bad setups |
+| Refitting the weights of the 18 pointers, or a new score as entry filter | No better than random entries with the trend |
+| Machine learning (boosted trees, ridge) on up to 57 readings | Picks crashes no better than the plain size of the fall |
+| Leaving a trade when a trend score turns, instead of a trailing stop | Best of all on discovery, worse on both checks |
+| Tight trailing stops, break-even stops, fixed targets for trend trades | All earn less; the few big winners pay for everything |
+| Following breakouts or strong candles on 5m and 15m | Loses at every level of volatility |
+| Short scalps: selling rebounds, failed rallies, spikes, range breaks (71 versions) | Average −0.07 R; six were slightly positive, none convincingly |
+| Scalps in a full daily downtrend | Good on some coins, nothing in 2025, carried by a few weeks. Off by default |
+| Opening-range breakouts (Asia, London, New York), day's average price, "noise area" | −0.02 to −0.08 R |
+| Buying strong weekdays at 21:00 UTC | +0.10 R on discovery, −0.04 R in 2025 |
+| Limit orders to save fees | The orders that never fill are the best trades; slightly worse than market orders |
+| Fading candle shapes, RSI, Bollinger bands, sweeps of the previous day | No edge unless price has also crashed |
+| Following Bitcoin's moves in other coins; hour of the day | At most 0.03% and 0.06% per trade against a cost of 0.14% |
+| Waiting for a volatility squeeze, ADX, weekday or session filters for trend trades | Do nothing, or help in one half of the data only |
+| Filtering crashes by what the rest of the market does | No better than asking for a deeper fall |
+| Trend trades only when Bitcoin's own trend agrees | Better on discovery, nothing on the other coins |
+| Breakouts only from calm markets | Better on both checks, but a third less profit on discovery. Worth another look with new data |
+| A 30- or 40-day breakout range instead of 20 days | Same quality, fewer trades |
+
+## Known limits
+
+- **Not run on tradingview.com yet.** Adding a script to a chart needs a login. Both scripts pass TradingView's own compiler and match the engine in a local Pine runtime. The [five-minute check](docs/GUIDE.md#five-minute-check) covers the rest.
+- **A stop is not a guaranteed price.** On 10 October 2025 some coins fell 40 to 60% below their stops within one 5-minute candle. The tables count 1 R for each; the real loss could have been many times that.
+- **All coins crash together.** That day, ten coins hit 28 scalp stops in 25 minutes. The risk per trade must be small when several coins are followed; see the [risk table](README.md#how-much-to-risk).
+- **The main edition lives on a few trades.** About 1 trade in 35 makes the whole profit. Skipping signals or closing winners early is likely to turn it into a loss. More than 20 losses in a row have happened.
+- **2025 alone proves nothing for the main edition:** its range includes zero.
+- **Survivors only.** All coins tested still exist. A rule that buys crashes would have kept buying a coin that never came back.
+- **Only crypto.** Stocks, forex and commodities are untested.

@@ -1,8 +1,10 @@
-# Confluence Engine Guide
+# Guide to version 1
+
+> **Kept for reference only.** Version 1 loses money: tested later on ten coins from 2020 to 2024 it made −0.14 R per trade, no better than random entries. What was wrong with it is in [VERSIONS.md](../VERSIONS.md#v10-the-starting-point). The current scripts have [their own guide](GUIDE.md). The text below is as it was written for version 1.
 
 Confluence Engine turns popular smart-money setups and momentum indicators into one score from −100 to +100, and from that score into a clear call: buy, sell or no trade, with an entry, a stop loss and two targets. Tested on 15-minute BTC, ETH and SOL from January 2022 to November 2026, it came out roughly break-even after trading costs. The score does rank trades — better scores won more often — but it does not predict the market closely.
 
-This guide explains every strategy and indicator in the engine, what each means, how the Pine Script v6 strategy works, what it shows on a TradingView chart, and how accurate it was. For setup and file layout, see the [README](../README.md).
+This guide explains every strategy and indicator in the engine, what each means, how the Pine Script v6 strategy works, what it shows on a TradingView chart, and how accurate it was. Setup is in the [last section](#setting-it-up-and-its-limits).
 
 **Contents**
 
@@ -162,6 +164,18 @@ The score does sort trades: the higher the band, the better the average, on both
 Nearly all the gain came in mid-2022. Since then the default setting has drifted sideways to down, including the unseen period.
 
 Costs decide the result. On the unseen data the default setting made +0.15 R per trade with no costs, +0.05 R at 0.07% per round trip, and −0.07 R at 0.14%. Each setup taken on its own, with no score filter, won 34–37% of the time, about the same as random entries.
+
+### Tested but not adopted
+
+Three more rules were tested on 2022–2024 only. A change was to be kept only if it improved the result per trade at both score thresholds (55 and 35). None did.
+
+| Rule | Every setup, before costs | After costs | Compared with |
+| --- | --- | --- | --- |
+| **E:** limit at the 0.618 retracement of the impulse leg while the 0.618–0.786 band overlaps the FVG; stop just past 0.786 | −0.02 R (866 trades) | −0.25 R | Setup A: +0.09 R / −0.09 R |
+| **F:** buy the first retest of an inverse FVG | −0.03 R (2,057 trades) | −0.26 R | Setup D: +0.01 R / −0.15 R |
+| Swing highs count only after a close below the low of the highest-closing bullish candle in the leg | Setup A fell from +0.09 R to +0.01 R | | |
+
+They remain in `python/engine.py` as switches, off by default: `useE`, `useF`, `structure="close"`. They are not in the Pine script.
 
 ## Setting it up and its limits
 
