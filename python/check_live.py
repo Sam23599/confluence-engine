@@ -12,11 +12,12 @@ def main(names):
         if e["ev"] == "start":
             for n in e["versions"]: first.setdefault(n, int(pd.Timestamp(e["at"], tz="UTC").timestamp() * 1000))
     live = {e["id"]: dict(e) for e in ev if e["ev"] == "signal"}; done = {e["id"]: e["net_R"] for e in ev if e["ev"] == "close"}
-    data = {(c, tf): T.get(c, tf, now - T.KEEP[tf] * V.STEP[tf]) for c in T.COINS for tf in T.KEEP}
+    data = {(c, tf): T.get(c, tf, T.first(c, tf)) for c in T.COINS for tf in T.KEEP}
     arr = lambda c, tf: dict(t=data[c, tf][:, 0].astype("int64"), o=data[c, tf][:, 1], h=data[c, tf][:, 2], l=data[c, tf][:, 3], c=data[c, tf][:, 4], step=V.STEP[tf])
     for n in names:
         v = V.VERSIONS[n]; want, got = {}, {k: e for k, e in live.items() if e["version"] == n}
         for c in T.COINS:
+            if v.edition == "scalp" and c in T.metals.COINS: continue
             ch = arr(c, v.chart); r = V.readings(ch, ch["step"], {tf: arr(c, tf) for tf in ("1h", "4h", "1d")}); s = V.signals(v, r); k = int(np.searchsorted(ch["t"] + ch["step"], first[n], side="right")); p = None; i = k
             while i < len(ch["c"]):                                     # one trade at a time, from the first candle that closed after the start
                 if p is None and s["dir"][i]:

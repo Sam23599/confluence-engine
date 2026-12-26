@@ -17,6 +17,12 @@ PAIRS = {"XAUUSD": "gold", "XAGUSD": "silver", "WTIUSD": "US crude oil", "BCOUSD
 STEP = 300_000
 
 
+def apart(y):
+    """The weeks in March and in autumn in which only one side of the Atlantic has changed its clocks."""
+    sunday = lambda d, back: d - pd.Timedelta(days=(d.dayofweek + 1) % 7) if back else d + pd.Timedelta(days=(6 - d.dayofweek) % 7); T = pd.Timestamp
+    return (sunday(T(y, 3, 8), False), sunday(T(y, 3, 31), True)), (sunday(T(y, 10, 31), True), sunday(T(y, 11, 1), False))
+
+
 def year(job):
     pair, y = job; url = f"https://www.histdata.com/download-free-forex-historical-data/?/ascii/1-minute-bar-quotes/{pair.lower()}/{y}"
     for k in range(5):
@@ -30,8 +36,11 @@ def year(job):
         except (requests.RequestException, zipfile.BadZipFile, StopIteration):
             time.sleep(5 + 10 * k)
     else: return None
-    # The quotes come in New York time, summer time included: gold is closed from 17:00 to 18:00 all year. (The source calls it "EST without summer time".)
-    d["t"] = (pd.to_datetime(d.t, format="%Y%m%d %H%M%S") + pd.Timedelta(hours=7)).astype("datetime64[ms]").astype("int64")
+    # The source calls its clock "EST without summer time", but it does follow summer time: gold is closed from 17:00 to 18:00 all year. Until 2018 it changes
+    # with New York, since 2019 with Europe, so for some weeks a year it is an hour behind New York. Checked with the closed hour and Binance's gold futures.
+    t = pd.to_datetime(d.t, format="%Y%m%d %H%M%S"); y0 = int(str(y)[:4])
+    if y0 >= 2019: t = t + pd.to_timedelta(sum(((t >= a) & (t < b)).astype(int) for a, b in apart(y0)), unit="h")
+    d["t"] = (t + pd.Timedelta(hours=7)).astype("datetime64[ms]").astype("int64")
     return d
 
 

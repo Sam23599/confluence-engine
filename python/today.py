@@ -1,10 +1,11 @@
 """Your to-do list for one look at the market, main edition: what can still be joined, where the stops belong, what is over.
 
-    python today.py --account 500                       account size in USDT, the eight default coins
+    python today.py --account 500                       account size in USDT, the eight default markets: six coins, gold (XAU) and silver (XAG)
     python today.py --inr 40000 BTC ETH SOL --risk 0.3  account size in rupees, own coins, 0.3% risk per trade
     python today.py --hours 24                          for one look a day: also join trades up to 24 hours old
 
-Prices are Binance perpetual futures; CoinDCX futures show the same prices. Quantities are rounded down to what CoinDCX accepts. Nothing is sent
+Prices are Binance perpetual futures; CoinDCX futures show the same prices. Gold and silver are read without the hours in which the real market is
+closed, like the TradingView charts OANDA:XAUUSD and OANDA:XAGUSD, but the prices are those of the futures you trade. Quantities are rounded down to what CoinDCX accepts. Nothing is sent
 to an exchange. The list does not know what you really hold: it says what the rules hold."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -27,7 +28,7 @@ def state(coin):
     """The rules' trade on this coin: the open one, or the last one that ended. One trade at a time over the last four months."""
     now = T.now(); arr = {}
     for tf in ("1h", "4h", "1d"):
-        a = T.get(coin, tf, now - T.KEEP[tf] * V.STEP[tf]); arr[tf] = dict(t=a[:, 0].astype("int64"), o=a[:, 1], h=a[:, 2], l=a[:, 3], c=a[:, 4], step=V.STEP[tf])
+        a = T.get(coin, tf, T.first(coin, tf)); arr[tf] = dict(t=a[:, 0].astype("int64"), o=a[:, 1], h=a[:, 2], l=a[:, 3], c=a[:, 4], step=V.STEP[tf])
     h = arr["1h"]; r = V.readings(h, V.HOUR, arr); s = V.signals(v, r); p = last = None; T1, i, n = h["t"], V.MONTH + 1, len(h["c"])
     while i < n:
         if p is None and s["dir"][i]:
@@ -38,14 +39,14 @@ def state(coin):
             p.on_candle(int(T1[i]), h["o"][i], h["h"][i], h["l"][i], h["c"][i], r["a1"][i], s["cover"][i])
             if p.why: last, p = p, None; last.ended = int(T1[i]) + V.HOUR; continue                   # a new signal at the close of the same candle counts
         i += 1
-    f = T.get(coin, "5m", now - 6 * V.STEP["5m"]); return p, last, float(f[-1, 4])
+    f = T.download(T.FUTURES, coin, "5m", now - 6 * V.STEP["5m"]) if coin in T.metals.COINS else T.get(coin, "5m", now - 6 * V.STEP["5m"]); return p, last, float(f[-1, 4])
 
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("coins", nargs="*", default="BTC ETH SOL XRP BNB DOGE ADA LINK".split()); a.add_argument("--account", type=float, help="account in USDT"); a.add_argument("--inr", type=float, help="account in rupees")
-    a.add_argument("--risk", type=float, default=.1, help="%% of the account per trade (0.1 for 8 to 10 coins, see the README)"); a.add_argument("--hours", type=float, default=12, help="how old a trade may be to join it (12)")
-    a.add_argument("--spot", action="store_true", help="Binance spot prices, no CoinDCX quantities"); a = a.parse_args(); T.SOURCE = T.SPOT if a.spot else T.FUTURES; coins = [c.upper().removesuffix("USDT") for c in a.coins]
+    a.add_argument("coins", nargs="*", default="BTC ETH SOL XRP BNB DOGE XAU XAG".split()); a.add_argument("--account", type=float, help="account in USDT"); a.add_argument("--inr", type=float, help="account in rupees")
+    a.add_argument("--risk", type=float, default=.1, help="%% of the account per trade (0.1 for 8 to 10 markets, see the README)"); a.add_argument("--hours", type=float, default=12, help="how old a trade may be to join it (12)")
+    a.add_argument("--spot", action="store_true", help="Binance spot prices, no CoinDCX quantities"); a = a.parse_args(); T.SOURCE = T.SPOT if a.spot else T.FUTURES; coins = [T.symbol(c).removesuffix("USDT") for c in a.coins]
     money = a.account
     if a.inr:
         rate = [x.get("conversion_price") for x in ask("/api/v1/derivatives/futures/data/conversions") if x.get("symbol") == "USDTINR"]

@@ -14,13 +14,14 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..
 import engine_v2 as V, paper_v2 as T
 
 LEDGER = os.path.join(ROOT, "live", "ledger_pine.jsonl"); COINS = [c + "USDT" for c in "BTC ETH SOL XRP BNB DOGE ADA LINK".split()]
+METALS = {"XAUUSDT": "XAUUSD", "XAGUSDT": "XAGUSD"}                                    # watchlist markets 7 and 8 of the main edition, from their futures without the closed hours
 T.SOURCE = T.FUTURES; KEEP = {"5m": 1500, "1h": 3000, "4h": 1500, "1d": 700}; NAME = {"1h": "60", "4h": "240", "1d": "D"}; store = {}
 
 
 def refresh(tf):
     """Bring the closed candles of one timeframe up to date for all coins."""
-    for c in COINS:
-        old = store.get((c, tf)); start = int(old[-1, 0]) + V.STEP[tf] if old is not None else T.now() - KEEP[tf] * V.STEP[tf]
+    for c in COINS + list(METALS):
+        old = store.get((c, tf)); start = int(old[-1, 0]) + V.STEP[tf] if old is not None else T.first(c, tf)
         if old is not None and T.now() < old[-1, 0] + 2 * V.STEP[tf]: continue
         new = T.get(c, tf, start); store[c, tf] = new if old is None else np.concatenate([old, new])[-KEEP[tf] - 300:]
 
@@ -30,13 +31,13 @@ def run(script, chart, tf, last):
     tmp = tempfile.mkdtemp(); src = open(os.path.join(ROOT, "pine", script), encoding="utf-8").read()
     src, n = re.subn(r"if showWatch and barstate\.isconfirmed and barstate\.isrealtime and ", "if showWatch and ", src); assert n == 1       # the runtime treats every candle as history
     open(os.path.join(tmp, script), "w", encoding="utf-8").write(src); out = os.path.join(tmp, "out.json")
-    for c in COINS:
+    for c in COINS + list(METALS) * (tf == "1h"):
         for f in dict.fromkeys((tf, "1h", "4h", "1d")):
             d = pd.DataFrame(store[c, f], columns=["time", "open", "high", "low", "close"]); d["time"] = d.time.astype("int64"); d["volume"] = 0
-            if f == tf: d.to_csv(os.path.join(tmp, f"{c}.csv"), index=False)
+            if f == tf: d.to_csv(os.path.join(tmp, f"{METALS.get(c, c)}.csv"), index=False)
             if f != tf:                                                       # TradingView also has the candle that is still running; the scripts only read the one before it
                 z = d.iloc[-1]; d.loc[len(d)] = [int(z.time) + V.STEP[f], z.close, z.close, z.close, z.close, 0]; d["time"] = d.time.astype("int64")
-                d.to_csv(os.path.join(tmp, f"{c}_{NAME[f]}.csv"), index=False)
+                d.to_csv(os.path.join(tmp, f"{METALS.get(c, c)}_{NAME[f]}.csv"), index=False)
     p = subprocess.run(["node", "--max-old-space-size=8000", os.path.join(HERE, "dashboard.mjs"), os.path.join(tmp, script), tmp, chart + ".P", str(V.STEP[tf] // 60_000), str(last), out], capture_output=True, text=True)
     if p.returncode: raise RuntimeError(p.stderr[-600:])
     q = json.load(open(out)); t = int(store[chart, tf][-1, 0]); rows = [[c["text"] for c in r if c and not c["_merged"] and c["text"]] for r in q["cells"]]
@@ -66,6 +67,8 @@ def compare(python_ledger=os.path.join(ROOT, "live", "alerts.jsonl")):
     lo = max(ms([e for e in x if e["ev"] == "start"][0]["at"]) for x in (pine, ours)); rounds = [e for e in pine if e["ev"] == "run"]; last = {s: max((ms(e["candle"]) for e in rounds if e["script"] == s), default=0) for s in ("main", "scalp")}; a, b = {}, {}
     for e in pine:
         m = e["ev"] == "alert" and re.match(r"(\w+?USDT)\.P (LONG|SHORT|fast-fall BUY) .*?stop ([\d.]+)", e["message"])
+        g = e["ev"] == "alert" and e["chart"] == "BTCUSDT" and re.match(r"(XA[UG]USD) (LONG|SHORT) .*?stop ([\d.]+)", e["message"])
+        if g: a["main", g[1] + "T", ms(e["candle"]) - V.HOUR, g[2]] = float(g[3])                                        # the watchlist speaks one hour late
         if m and (e["script"] == "scalp" or e["chart"] == m[1]): a[e["script"], m[1], ms(e["candle"]), "SHORT" if m[2] == "SHORT" else "LONG"] = float(m[3])      # main: each coin on its own chart
     for e in ours:
         if e["ev"] == "signal": b["main" if e["version"][0] == "v" else "scalp", e["coin"], e["t"], e["side"]] = e["stop"]

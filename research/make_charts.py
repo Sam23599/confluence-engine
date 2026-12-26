@@ -81,6 +81,12 @@ def dashboard(script, coin, tf, end, candles_, out, width, cols):
     tmp = tempfile.mkdtemp(); cut = pd.Timestamp(end, tz="UTC").timestamp() * 1000
     for c in "BTC ETH SOL XRP BNB DOGE ADA LINK".split():
         d = lab.frame(lab.bars(c + "USDT", tf, "futures")); d[(d.time < cut) & (d.time >= cut - 420 * lab.STEP["1d"])].to_csv(os.path.join(tmp, c + "USDT.csv"), index=False)
+    if tf == "1h":                                                                         # gold and silver, watchlist markets 7 and 8 of the main edition
+        sys.path.insert(0, os.path.join(lab.HERE, "pine_runner")); import check_metals as K
+        for s in ("XAUUSD", "XAGUSD"):
+            b, up = K.metal(s, 0, int(cut) + 7 * lab.STEP["1h"])
+            for name, a in (("", b), ("_240", up["240"]), ("_D", up["D"])):
+                u = K.utc(a["t"]); k = u < cut; K.write(os.path.join(tmp, s + name + ".csv"), {x: a[x][k] for x in "tohlc"}, u[k])
     subprocess.run(["node", "--max-old-space-size=12000", os.path.join(lab.HERE, "pine_runner", "dashboard.mjs"), os.path.join(lab.HERE, "..", "pine", script), tmp, coin,
                     str(lab.STEP[tf] // 60_000), str(candles_), os.path.join(tmp, "out.json")], check=True)
     q = json.load(open(os.path.join(tmp, "out.json"))); assert not q["warnings"], q["warnings"]

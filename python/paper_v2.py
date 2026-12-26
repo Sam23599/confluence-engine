@@ -22,14 +22,14 @@ import json, os, sys, time, traceback
 import numpy as np
 import pandas as pd
 import requests
-import engine_v2 as V
+import engine_v2 as V, metals
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LEDGER = os.path.join(HERE, "..", "live", "ledger_v2.jsonl")
 STATUS = os.path.join(HERE, "..", "live", "status_v2.json")
 COINS = [c + "USDT" for c in (
     "BTC ETH SOL XRP BNB DOGE ADA LINK LTC AVAX TRX NEAR SUI UNI ZEC BCH DOT PAXG SHIB PEPE APT ARB ATOM ETC XLM AAVE HBAR FIL "
-    "ICP INJ WLD ENA TAO FET OP ALGO VET TIA CRV XAUT").split()]
+    "ICP INJ WLD ENA TAO FET OP ALGO VET TIA CRV XAUT XAU XAG").split()]                      # XAU and XAG: gold and silver futures, main edition only
 KEEP = {"5m": 1500, "1h": 3000, "4h": 1500, "1d": 700}       # candles held in memory per timeframe
 SPOT, FUTURES = "https://api.binance.com/api/v3/klines", "https://fapi.binance.com/fapi/v1/klines"
 SOURCE = SPOT                                               # alerts.py and now.py switch to futures prices
@@ -40,11 +40,19 @@ _s = requests.Session()
 
 
 def now(): return int(time.time() * 1000)
+def first(coin, tf): return now() - int(KEEP[tf] * V.STEP[tf] * (1.5 if coin in metals.COINS else 1))      # how far back to load; gold and silver have gaps
+def symbol(x): x = x.upper().removesuffix("USDT"); return metals.ALIAS.get(x, x) + "USDT"
 def ts(ms): return pd.to_datetime(ms, unit="ms").strftime("%Y-%m-%d %H:%M")
 
 
 def get(coin, tf, start):
-    """Closed candles from `start` (ms) on. An answer has to end with the candle that is still running: until Binance shows that one, the candle
+    """Closed candles from `start` (ms) on: time, open, high, low, close."""
+    if coin in metals.COINS: return metals.candles(lambda c, f, s: download(FUTURES, c, f, s), coin, tf, start, now())
+    return download(SOURCE, coin, tf, start)
+
+
+def download(source, coin, tf, start):
+    """Closed candles from Binance. An answer has to end with the candle that is still running: until Binance shows that one, the candle
     before it can still change (on futures up to 5 seconds after its close), or this computer's clock is fast."""
     global PAUSE
     out = []
@@ -52,7 +60,7 @@ def get(coin, tf, start):
         for k in range(TRIES):
             try:
                 if now() < PAUSE: raise requests.RequestException("Binance asked for a pause")
-                r = _s.get(SOURCE, params=dict(symbol=coin, interval=tf, startTime=start, limit=1000), timeout=20)
+                r = _s.get(source, params=dict(symbol=coin, interval=tf, startTime=start, limit=1000), timeout=20)
                 if r.status_code in (418, 429): PAUSE = now() + 1000 * int(r.headers.get("Retry-After", 30))
                 r.raise_for_status(); raw, t = r.json(), now()
                 if not raw or len(raw) < 1000 and int(raw[-1][0]) + V.STEP[tf] <= t: raise requests.RequestException("the newest candle is not final yet")
@@ -115,7 +123,7 @@ class Tracker:
     # ---- candles
     def fetch(self, coin, tf):
         old = self.c.get((coin, tf))
-        start = int(old[-1, 0]) + V.STEP[tf] if old is not None and len(old) else now() - KEEP[tf] * V.STEP[tf]
+        start = int(old[-1, 0]) + V.STEP[tf] if old is not None and len(old) else first(coin, tf)
         new = get(coin, tf, start)
         self.c[coin, tf] = new if old is None else np.concatenate([old, new])[-KEEP[tf] - 500:]
         return len(new)
@@ -126,6 +134,7 @@ class Tracker:
 
     # ---- one version on one coin
     def run(self, v: V.Version, coin):
+        if v.edition == "scalp" and coin in metals.COINS: return                # the scalp failed on gold, silver and oil
         key, step = (v.name, coin), V.STEP[v.chart]
         chart = self.arr(coin, v.chart)
         t = chart["t"]

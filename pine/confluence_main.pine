@@ -1,10 +1,14 @@
 //@version=6
-// Confluence Engine 2.3 - MAIN edition. Trend trades, long and short, held for days.
+// Confluence Engine 2.4 - MAIN edition. Trend trades, long and short, held for days. Six coins, gold and silver.
 //
 // Use it on a 1-hour chart with normal candles. 5 and 15 minutes work too: all decisions come from 1-hour, 4-hour and daily
 // candles, about 8 in 10 trades are the same and the average result was alike. But on a free plan a 5-minute chart holds only
 // 17 days, and the script forgets trades that run longer, which are the best ones. Trade ONE chart per coin.
 // Futures traders use the futures chart (BINANCE:BTCUSDT.P), so that the stops fit the prices of their exchange.
+//
+// GOLD AND SILVER are watchlist markets 7 and 8. Their own charts are OANDA:XAUUSD and OANDA:XAGUSD. Do not use the futures charts
+// (BINANCE:XAUUSDT.P): those also trade at weekends, hardly move then, and the stops would end up far too close. The futures price is
+// usually 0.1 to 0.3% above the chart, so place the stop at the same distance in % from your own price.
 //
 // WHAT OPENS A TRADE
 //   B  20-day breakout   an hour closes above the highest high (below the lowest low) of the last 20 days
@@ -20,19 +24,21 @@
 //
 // WHAT TO EXPECT
 //   Final test on 2026, a year these rules had never seen: +0.07 R per trade on 27 coins (R = the amount risked). That is a
-//   profit, but far less than in the years the rules were made on, and too little to prove them. Plan with 2 to 3% a year at
-//   the default risk, before tax, and with a loss in 1 year out of 3.
+//   profit, but far less than in the years the rules were made on, and too little to prove them. On gold, silver and oil, never
+//   looked at before, the same rules made +0.11 R per trade from 2009 to 2025. Plan with 2 to 3% a year at the default risk,
+//   before tax, and with a loss in 1 year out of 3.
 //   This is trend following: about 2 trades in 3 lose, and about 1 trade in 35 makes the whole profit. Picking signals by
-//   feeling or closing winners early is likely to turn it into a loss. If the signals are too many, follow fewer coins.
+//   feeling or closing winners early is likely to turn it into a loss. If the signals are too many, follow fewer markets.
 //   There is no hurry: looking at the chart four times a day, joining what is up to 12 hours old and moving the stops then,
 //   kept about 90% of the profit in tests.
 //
 // NO REPAINTING: signals are read when a candle closes and filled at the next open. Higher-timeframe values always come
 // from the last candle that has fully closed.
 //
-// Commission is 0.07% per order (0.14% per round trip). Change it in the Properties tab if your costs differ.
+// Commission is 0.07% per order (0.14% per round trip). Change it in the Properties tab if your costs differ; on the gold and
+// silver charts 0.03 fits, because CoinDCX takes a fifth of the coins' fee there.
 //@strategy_alert_message {{strategy.order.alert_message}}
-strategy("Confluence Engine 2.3 Main", shorttitle = "CE Main", overlay = true, initial_capital = 10000, pyramiding = 0, default_qty_type = strategy.fixed, default_qty_value = 1, commission_type = strategy.commission.percent, commission_value = 0.07, slippage = 0, margin_long = 10, margin_short = 10, calc_on_every_tick = false, process_orders_on_close = false, max_labels_count = 400)
+strategy("Confluence Engine 2.4 Main", shorttitle = "CE Main", overlay = true, initial_capital = 10000, pyramiding = 0, default_qty_type = strategy.fixed, default_qty_value = 1, commission_type = strategy.commission.percent, commission_value = 0.07, slippage = 0, margin_long = 10, margin_short = 10, calc_on_every_tick = false, process_orders_on_close = false, max_labels_count = 400)
 
 // ───────────────────────────────────────────────────────────────────── inputs
 string G1 = "What to trade"
@@ -50,7 +56,7 @@ string STEADY = "Steady (half off at 1 R)"
 string style = input.string(FULL, "Exit style", options = [FULL, STEADY], group = G2, tooltip = "Full trend: about 1 trade in 3 wins, most profit. Steady: almost 1 in 2 wins, smaller falls, but only about half the profit.")
 float stopATR = input.float(3.0, "First stop (1-hour ATRs)", minval = 0.5, step = 0.5, group = G2)
 float trailATR = input.float(8.0, "Trailing distance (1-hour ATRs)", minval = 1, step = 0.5, group = G2, tooltip = "Tighter trails look safer but earned much less in testing: the profit comes from the few trades that run.")
-float riskPct = input.float(0.1, "Risk per trade (% of equity)", minval = 0.05, step = 0.05, group = G2, tooltip = "0.1 fits 8 to 10 coins followed from one account. Coins fall together, so only fewer coins allow more: 5 coins 0.2, 3 coins 0.3, 1 coin 0.5. In simulations these sizes kept the deepest fall under 20% in 19 of 20 three-year periods.")
+float riskPct = input.float(0.1, "Risk per trade (% of equity)", minval = 0.05, step = 0.05, group = G2, tooltip = "0.1 fits 8 to 10 markets followed from one account. Coins fall together, so only fewer of them allow more: 5 markets 0.2, 3 markets 0.3, 1 market 0.5. In simulations these sizes kept the deepest fall under 20% in 19 of 20 three-year periods.")
 float shortSize = input.float(50, "Risk on shorts (% of the normal risk)", minval = 5, maxval = 100, step = 5, group = G2, tooltip = "Shorts earned much less than longs in testing. They are mainly insurance for falling markets.")
 float maxLev = input.float(5.0, "Maximum leverage", minval = 0.5, maxval = 8, step = 0.5, group = G2)
 
@@ -62,8 +68,8 @@ string w3 = input.symbol("BINANCE:SOLUSDT.P", "Coin 3", group = G4)
 string w4 = input.symbol("BINANCE:XRPUSDT.P", "Coin 4", group = G4)
 string w5 = input.symbol("BINANCE:BNBUSDT.P", "Coin 5", group = G4)
 string w6 = input.symbol("BINANCE:DOGEUSDT.P", "Coin 6", group = G4)
-string w7 = input.symbol("BINANCE:ADAUSDT.P", "Coin 7", group = G4)
-string w8 = input.symbol("BINANCE:LINKUSDT.P", "Coin 8", group = G4)
+string w7 = input.symbol("OANDA:XAUUSD", "Coin 7 (gold)", group = G4, tooltip = "Gold: on CoinDCX the futures contract XAU. Any coin can stand here instead.")
+string w8 = input.symbol("OANDA:XAGUSD", "Coin 8 (silver)", group = G4, tooltip = "Silver: on CoinDCX the futures contract XAG. Any coin can stand here instead.")
 
 string G3 = "Display"
 bool showDash = input.bool(true, "Dashboard", group = G3)
@@ -148,7 +154,7 @@ var float best = na
 var float qtyAll = na
 var float cashRisk = na
 var float sizePct = na          // position in % of the account
-var int born = na               // when the signal candle closed
+var int born = na               // the signal candle
 var float netBefore = 0.0
 var array<float> results = array.new_float()
 var int chartStart = time
@@ -184,7 +190,7 @@ if sig != 0 and not inPos
     qtyAll := math.min(strategy.equity * riskPct / 100 * (sig == 1 ? 1.0 : shortSize / 100) / risk, strategy.equity * maxLev / close)
     cashRisk := qtyAll * risk
     sizePct := 100 * qtyAll * close / strategy.equity
-    born := time_close
+    born := bar_index
     string name = setup == "B" ? "20-day breakout" : "deep pullback"
     string msg = syminfo.ticker + (sig == 1 ? " LONG " : " SHORT ") + name + " | entry about " + str.tostring(close, format.mintick) + " | stop " + str.tostring(stopNow, format.mintick) + " (" + str.tostring(100 * risk / close, "0.0") + "%)" + (steady ? " | TP1 " + str.tostring(tp1, format.mintick) + " (half)" : "") + " | then trail by " + str.tostring(trailATR * atr1, format.mintick) + " | position " + str.tostring(sizePct, "0.0") + "% of the account" + (sig == -1 and shortSize < 100 ? " (reduced risk for shorts)" : "")
     strategy.entry(sig == 1 ? "Long" : "Short", sig == 1 ? strategy.long : strategy.short, qty = qtyAll, comment = setup, alert_message = msg, disable_alert = true)     // alert() below already tells it, one candle earlier
@@ -243,11 +249,12 @@ f_watch(string s) =>
     var float bst = na
     var bool fresh = false
     var bool cover = false
-    var int since = na              // when its signal candle closed
+    var int hrs = 0                 // hours since its signal, counted only while its market is open
     var float sz = na               // its position in % of the account
     int g = 0                       // +1 or -1 on the chart candle that reports a new trade
     int done = 0                    // direction of a trade that has just ended
     if newHour and chartOk
+        hrs += 1
         if held != 0
             if cover or (held == 1 ? l <= stp : h >= stp)
                 done := cover ? 0 : held        // a cover was already reported at the last close
@@ -268,7 +275,7 @@ f_watch(string s) =>
                 fresh := true
                 cover := false
                 stp := c - g * stopATR * a
-                since := tm + 3600000
+                hrs := 0
                 sz := math.min(riskPct * (g == 1 ? 1.0 : shortSize / 100) / (stopATR * a / c), 100 * maxLev)
     if showWatch and barstate.isconfirmed and barstate.isrealtime and syminfo.prefix(s) + ":" + syminfo.ticker(s) != syminfo.prefix + ":" + syminfo.ticker      // the chart's own coin has its own alerts
         if done != 0
@@ -282,7 +289,7 @@ f_watch(string s) =>
     float dn = pS and c > e and (not monthRule or e < ago) ? e : useB and okS ? (monthRule ? math.min(ll, nz(ago, ll)) : ll) : na
     bool upNear = na(dn) or (not na(up) and up - c < c - dn)
     float level = held != 0 ? stp : upNear ? up : dn
-    [t, q, g, held, level, 100 * (level / c - 1), int((time_close - since) / 3600000), sz]
+    [t, q, g, held, level, 100 * (level / c - 1), hrs + (secs == 3600 ? 1 : 0), sz]
 
 [t1, q1, g1, h1, l1, d1, a1, z1] = f_watch(w1)
 [t2, q2, g2, h2, l2, d2, a2, z2] = f_watch(w2)
@@ -327,10 +334,10 @@ f_coin(int row, string s, float t, float q, int g, int held, float level, float 
     table.cell(dash, 3, row, na(level) ? "no data" : held != 0 ? (g == 1 ? "BUY NOW" : g == -1 ? "SELL NOW" : (held == 1 ? "long " : "short ") + str.tostring(age) + " h") + ", stop " + f_num(level) + f_size(age, z) : (dist > 0 ? "buy above " : "sell below ") + f_num(level) + " (" + f_signed(dist, "0.0") + "%)", text_color = g != 0 ? color.white : fg, text_size = ts, bgcolor = g == 1 ? #26a69a : g == -1 ? #ef5350 : held == 0 and math.abs(dist) < 1 ? color.new(#f5a623, 50) : none)
 
 if showDash and (barstate.islastconfirmedhistory or barstate.isrealtime)      // a strategy does not run on the open candle, so barstate.islast alone would leave the table empty until the first close
-    int age = int((time_close - born) / 3600000)
+    int age = int((bar_index - born) * secs / 3600)       // hours in which the market was open
     string verdict = not chart.is_standard ? "Use normal candles" : not chartOk ? "Use a chart of 1 hour or less" : inPos ? (dir == 1 ? "IN LONG" : "IN SHORT") + " for " + str.tostring(age) + " h" : sig != 0 ? (sig == 1 ? "BUY NOW" : "SELL NOW") + " (signal " + str.format_time(time_close, "HH:mm", "UTC") + " UTC)" : "WAIT"
     color vc = inPos or sig != 0 ? (dir == 1 ? #26a69a : #ef5350) : color.new(color.gray, 30)
-    table.cell(dash, 0, 0, "Confluence Engine 2.3 Main", text_color = fg, text_size = ts, text_halign = text.align_left, bgcolor = bgc)
+    table.cell(dash, 0, 0, "Confluence Engine 2.4 Main", text_color = fg, text_size = ts, text_halign = text.align_left, bgcolor = bgc)
     table.cell(dash, 1, 0, verdict, text_color = color.white, text_size = ts, bgcolor = vc)
     f_row(1, "Daily trend", f_word(dTrend) + (shortRules and dTrend > 0.9 ? " (no shorts)" : ""), f_tone(dTrend))
     f_row(2, "4-hour trend", f_word(qTrend), f_tone(qTrend))

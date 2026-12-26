@@ -11,7 +11,7 @@ import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HERE, "..", "..", "python"), os.path.join(HERE, "..")]
 import engine_v2 as V, lab
 
-H, SCRIPT = 3_600_000, os.path.join(HERE, "..", "..", "pine", "confluence_main.pine")
+WHERE = os.environ.get("METALS", "commodities"); H, SCRIPT = 3_600_000, os.path.join(HERE, "..", "..", "pine", "confluence_main.pine")
 
 
 def utc(t):
@@ -22,7 +22,7 @@ def utc(t):
 
 def metal(sym, lo, hi):
     """Hourly candles as on an OANDA chart (no candle for 17:00-18:00 New York), and the 4-hour and daily ones made from them."""
-    b = lab.bars(sym, "1h", os.environ.get("METALS", "commodities")); k = ((b["t"] // H) % 24 != 0) & (b["t"] >= lo) & (b["t"] < hi); b = {x: b[x][k] for x in ("t", "o", "h", "l", "c", "v", "qv", "n", "tb")}
+    b = lab.bars(sym, "1h", WHERE); k = ((b["t"] // H) % 24 != 0) & (b["t"] >= lo) & (b["t"] < hi); b = {x: b[x][k] for x in ("t", "o", "h", "l", "c", "v", "qv", "n", "tb")}
     return b, {tf: lab.resample(b, s) for tf, s in (("240", 4 * H), ("D", 24 * H))}
 
 

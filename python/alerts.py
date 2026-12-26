@@ -1,6 +1,6 @@
 """The alerts of the two TradingView scripts without a paid TradingView plan: this program watches the coins itself.
 
-    python alerts.py                                      the eight default coins, notifications on this Mac
+    python alerts.py                                      six coins, gold (XAU) and silver (XAG); notifications on this Mac
     python alerts.py BTC ETH SOL --main-risk 0.3          your own coins and risk
     python alerts.py --no-scalp                           the main edition only
     python alerts.py --longs-only                         no shorts, for spot accounts
@@ -13,7 +13,7 @@ it gave you. The first start prints your chat number; after that use both.
     TELEGRAM_TOKEN=123:abc TELEGRAM_CHAT=4567 python alerts.py
 
 Messages of the scalp edition begin with PAPER: it lost money in its final test on 2026, so follow it without real money.
-Risk per trade: see the table in the README. The default fits 8 to 10 coins.
+Risk per trade: see the table in the README. The default fits 8 to 10 markets.
 
 It never sends an order and needs no exchange key. It only works while the computer is on (macOS: caffeinate -i python alerts.py).
 Signals, exits and stops come from engine_v2, the same rules as the scripts. They are kept in ../live/alerts.jsonl.
@@ -107,7 +107,7 @@ def ready(tr, v, armed):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("coins", nargs="*", default="BTC ETH SOL XRP BNB DOGE ADA LINK".split())
+    a.add_argument("coins", nargs="*", default="BTC ETH SOL XRP BNB DOGE XAU XAG".split())
     a.add_argument("--main-risk", type=float, default=.1, help="%% of the account per main trade (0.1)")
     a.add_argument("--scalp-risk", type=float, default=.2, help="%% of the account per scalp (0.2), on paper")
     a.add_argument("--spot", action="store_true", help="read Binance spot prices (default: perpetual futures, the same prices as CoinDCX futures)")
@@ -124,7 +124,7 @@ def main():
     if TOKEN and CHAT: threading.Thread(target=phone, daemon=True).start()
     if a.test: send("Test | alerts from Confluence Engine arrive here"); return OUT.join()
     use = ([] if a.no_main else ["v2.3 steady" if a.steady else "v2.3"]) + ([] if a.no_scalp else ["s1.5 marks" if a.marks else "s1.5"])
-    T.COINS = [c.upper().removesuffix("USDT") + "USDT" for c in a.coins]
+    T.COINS = [T.symbol(c) for c in a.coins if not (a.spot and T.symbol(c) in T.metals.COINS)]                     # gold and silver: futures only
     T.LEDGER, T.STATUS = (os.path.join(T.HERE, "..", "live", f) for f in ("alerts.jsonl", "status_alerts.json"))
     if a.report: return T.report() if os.path.exists(T.LEDGER) else print("Nothing recorded yet.")
     if not use: raise SystemExit("--no-main and --no-scalp together leave nothing to watch.")
@@ -154,6 +154,7 @@ def main():
     def after_scan(tr):
         t = T.now()
         for c in T.COINS:                                                  # no new candles: say so once, the user has to look after his trades himself
+            if c in T.metals.COINS and not T.metals.is_open([t - 900_000, t]).all(): continue                       # gold and silver are closed now
             if t - tr.c[c, "5m"][-1, 0] < 3 * V.STEP["5m"]:
                 if blind.pop(c, t) == 0: send(f"{c} | prices are back")
             elif blind.setdefault(c, t) and t - blind[c] > 600_000: blind[c] = 0; send(f"{c} NO PRICES | since {T.ts(tr.c[c, '5m'][-1, 0] + V.STEP['5m'])} UTC | nothing comes for this coin until they are back, look after an open trade yourself")
@@ -165,14 +166,14 @@ def main():
         # plan: signalled in the hour that is still running, so the user may hold it already
         held = [(k, x["dir"], x["setup"], x["stop"], x["id"]) if isinstance(x, dict) else (k, x.dir, x.s.key, x.stop, x.id) for k, x in (*tr.pos.items(), *tr.plan.items())]
         open_ = [f"{PAPER if rules[k[0]].edition == 'scalp' else ''}{k[1]} {'LONG' if d == 1 else 'SHORT'} {V.SETUP_NAMES[su]}: stop now {num(stop)}" for k, d, su, stop, i in held if i not in T.MISSED]
-        send("Daily note | still watching " + str(len(T.COINS) - len(blind)) + " coins | " + (" | ".join(open_) or "no open trades"), quiet=True)
+        send("Daily note | still watching " + str(len(T.COINS) - len(blind)) + " markets | " + (" | ".join(open_) or "no open trades"), quiet=True)
 
     scalp, armed, blind = [k for k in use if k[0] == "s"], {}, {}         # blind: coin -> since when it has no prices, 0 once the user knows
     rules = {k: replace(V.VERSIONS[k], fall_up=a.fall) if k in scalp else V.VERSIONS[k] for k in use}
     send("Watching | " + ", ".join(c.removesuffix("USDT") for c in T.COINS) + f" ({'spot' if a.spot else 'futures'} prices) | risk per trade: " + ", ".join(f"{V.VERSIONS[k].edition} {risk[V.VERSIONS[k].edition]:.2g}%" + " on paper" * (k in scalp) for k in use)
          + " | silent until something happens; Ctrl+C stops it", quiet=True)
     # trades that were open at the last start are followed to their end, whatever the coins and options are now
-    T.ONLY, ended = {(k, c) for k in use for c in T.COINS}, {e["id"] for e in old if e["ev"] in ("close", "void")}
+    T.ONLY, ended = {(k, c) for k in use for c in T.COINS if k not in scalp or c not in T.metals.COINS}, {e["id"] for e in old if e["ev"] in ("close", "void")}
     for e in old:
         if e["ev"] == "signal" and e["id"] not in ended and e["version"] in V.VERSIONS and (e["version"], e["coin"]) not in T.ONLY:
             what = f"{e['coin']} {e['side']} {V.SETUP_NAMES[e['setup']]}"
