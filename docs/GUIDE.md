@@ -99,6 +99,21 @@ After the first lines the program is silent, except for one line each full hour.
 
 ## What each message means
 
+```mermaid
+flowchart LR
+    A[Message: a new trade] --> B[Buy or sell short at market]
+    B --> C[Place the stop order at once]
+    C --> D{Which script?}
+    D -- Main --> E[Once a day: move the stop to Stop now]
+    D -- Scalp --> F[After 4 hours: sell]
+    E --> G[Stop hit, or a message says the trade is over]
+    C --> G
+    F --> H[Cancel the orders that are left]
+    G --> H
+```
+
+An example:
+
 ```
 ETHUSDT LONG 20-day breakout | entry about 1672.99 | stop 1640.57 (1.9%) | then trail by 86.44 | position 5.2% of the account
 ```
