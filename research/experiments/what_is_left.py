@@ -11,7 +11,11 @@ Not included: tax, outages, a stop that is filled worse than its price.
 
 The six coins were chosen in 2026, so all years before look better than they were. What counts is the share that is left, and the year 2026.
 Expected: about two thirds of the ideal result. Nothing is decided here. If clearly less is left, "2 to 3% in a typical year" in the README is too high for this trader.
-    python -m experiments.what_is_left"""
+
+Added after the first run, which showed that funding takes half of the profit on gold and silver: does version 2.4 still hold? It put them in the places of ADA and LINK,
+and that comparison had no funding in it. So both lists, and the six coins alone, with everything included. `gold=0.005` halves the funding assumed for gold and silver
+before 2026 (their real funding was about 0.01% per 8 hours on average in 2026, and half of that since July).
+    python -m experiments.what_is_left [gold=0.005]"""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import numpy as np, pandas as pd
@@ -21,21 +25,22 @@ from experiments.looks_metals import conv
 from experiments.turnover_futures import pages
 
 H, M5, DAY, IST = 3_600_000, 300_000, 86_400_000, 19_800_000; LOOKS, AGE, FROM = (8, 13, 18, 23), 12, MS("2021-01-01"); METALS = {"XAUUSD": "XAUUSDT", "XAGUSD": "XAGUSDT"}
-COST = dict(BTCUSDT=.00118, ETHUSDT=.00119, SOLUSDT=.00135, XRPUSDT=.0013, BNBUSDT=.0012, DOGEUSDT=.00138); STEPS = ("as tested", "with funding", "CoinDCX costs", "four looks")
-SETS = {"six coins, gold, silver": (.1, [*COST, *METALS]), "BTC, ETH, gold": (.3, ["BTCUSDT", "ETHUSDT", "XAUUSD"]), "SOL, BNB, gold": (.3, ["SOLUSDT", "BNBUSDT", "XAUUSD"])}
+COST = dict(BTCUSDT=.00118, ETHUSDT=.00119, SOLUSDT=.00135, XRPUSDT=.0013, BNBUSDT=.0012, DOGEUSDT=.00138); OLD = dict(ADAUSDT=.00196, LINKUSDT=.00131); STEPS = ("as tested", "with funding", "CoinDCX costs", "four looks")
+GOLD = next((float(x[5:]) / 100 for x in sys.argv if x.startswith("gold=")), 1e-4)                 # assumed funding of gold and silver per 8 hours before 2026, paid by longs
+SETS = {"six coins, gold, silver (2.4 and 2.5)": (.1, [*COST, *METALS]), "eight coins (2.3)": (.1, [*COST, *OLD]), "the six coins alone": (.1, [*COST]), "BTC, ETH, gold": (.3, ["BTCUSDT", "ETHUSDT", "XAUUSD"]), "SOL, BNB, gold": (.3, ["SOLUSDT", "BNBUSDT", "XAUUSD"])}
 
 
 def funding(sym):
     """Funding times on the clock of the candles, and the rates."""
     if sym not in METALS:
-        a, b = np.load(os.path.join(lab.ROOT, "funding", f"{sym}.npz")), np.load(os.path.join(lab.ROOT, "turnover-futures", f"{sym}_2026.npz")); t, r = np.r_[a["t"], b["ft"]], np.r_[a["r"], b["fr"]]; k = np.unique(t // H, return_index=True)[1]; return t[k], r[k], None
+        a = np.load(os.path.join(lab.ROOT, "funding", f"{sym}.npz")); u = pages("fundingRate", "fundingTime", 1, MS("2026-01-01"), MS("2026-12-26"), 1000, symbol=sym); return np.r_[a["t"], np.array([x["fundingTime"] for x in u], "int64")], np.r_[a["r"], [float(x["fundingRate"]) for x in u]], None
     real = pages("fundingRate", "fundingTime", 1, MS("2025-12-01"), MS("2026-12-26"), 1000, symbol=METALS[sym]); t1, r1 = np.array([x["fundingTime"] for x in real], "int64"), np.array([float(x["fundingRate"]) for x in real])
-    t0 = np.arange(FROM - 30 * DAY, t1[0], 8 * H); return conv(np.r_[t0, t1]), np.r_[np.full(len(t0), 1e-4), r1], len(t0)
+    t0 = np.arange(FROM - 30 * DAY, t1[0], 8 * H); return conv(np.r_[t0, t1]), np.r_[np.full(len(t0), GOLD), r1], len(t0)
 
 
 def job(sym):
     metal = sym in METALS; where = "commodities-2026" if metal else "futures"; b, f = lab.bars(sym, "1h", where), lab.bars(sym, "5m", where); ch = {k: b[k] for k in "tohlc"} | dict(step=H); v = V.VERSIONS["v2.3"]; r = V.readings(ch, H); s = V.signals(v, r)
-    T, ft = b["t"], f["t"]; cost = .0006 if metal else COST[sym]; test = .0006 if metal else .0014; when_paid, rate, made_up = funding(sym); at = f["c"][np.clip(np.searchsorted(ft, when_paid, side="right") - 1, 0, None)]
+    T, ft = b["t"], f["t"]; cost = .0006 if metal else (COST | OLD)[sym]; test = .0006 if metal else .0014; when_paid, rate, made_up = funding(sym); at = f["c"][np.clip(np.searchsorted(ft, when_paid, side="right") - 1, 0, None)]
     looks = np.array([d * DAY - IST + h * H for d in range(FROM // DAY - 3, int(T[-1] // DAY) + 30) for h in LOOKS]); looks = np.sort(conv(looks)) if metal else looks
     def paid(t_in, t_out, d, risk):
         a, z = np.searchsorted(when_paid, [t_in, t_out], side="right"); x = rate[a:z] * at[a:z] * d / risk
@@ -80,10 +85,11 @@ def job(sym):
 
 
 if __name__ == "__main__":
-    runs = lab.pmap(job, [*COST, *METALS], 6); a = pd.concat([x[0] for x in runs], ignore_index=True); a["year"] = pd.to_datetime(a.t, unit="ms").dt.year; curves = {x[2]: x[1] for x in runs}
+    runs = lab.pmap(job, [*COST, *METALS, *OLD], 6); everything = pd.concat([x[0] for x in runs], ignore_index=True); a = everything[~everything.sym.isin(OLD)].copy(); a["year"] = pd.to_datetime(a.t, unit="ms").dt.year; curves = {x[2]: x[1] for x in runs}
     per = lambda x, k: (x["size"] * x[k]).sum() / x["size"].sum(); years = sorted(a.year.unique()); print(f"{len(a)} signals, {100 * a.joined.mean():.0f}% of them joined with four looks\n\nR per unit of risk     all   " + "".join(f"{y:>8d}" for y in years))
     for k in STEPS: print(f"{k:18s}{per(a, k):+8.3f}   " + "".join(f"{per(x, k):+8.2f}" for _, x in a.groupby("year")))
     for name, g in (("coins", a[~a.sym.isin(METALS)]), ("gold and silver", a[a.sym.isin(METALS)])): print(f"{name}: " + ", ".join(f"{k} {per(g, k):+.3f} (2026 {per(g[g.year == 2026], k):+.2f})" for k in STEPS))
+    print("ADA and LINK: " + ", ".join(f"{k} {per(everything[everything.sym.isin(OLD)], k):+.3f} (2026 {per(everything[everything.sym.isin(OLD) & (everything.t >= MS('2026-01-01'))], k):+.2f})" for k in STEPS))
     lo, hi = FROM // H, MS("2027-01-01") // H; hour_year = pd.to_datetime(np.arange(lo, hi) * H, unit="ms").year.to_numpy()
     for name, (risk, markets) in SETS.items():
         print(f"\n{name}, {risk}% risk per trade: result per year in %, deepest fall")
