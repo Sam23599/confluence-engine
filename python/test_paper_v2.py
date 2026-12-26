@@ -14,7 +14,7 @@ def load(coin):
     return dict(t=z["t"], o=z["o"], h=z["h"], l=z["l"], c=z["c"], step=V.STEP["5m"])
 
 
-def replay(data, t0, t1, versions=None, limit=None, hop=45 * 60_000):
+def replay(data, t0, t1, versions=None, limit=None, longs_only=False, hop=45 * 60_000):
     """Run the tracker over old candles with a clock that jumps 45 minutes at a time. Returns the ledger."""
     clock, versions = [t0], versions or V.VERSIONS
     T.now = lambda: clock[0]
@@ -24,7 +24,7 @@ def replay(data, t0, t1, versions=None, limit=None, hop=45 * 60_000):
     T.get, T.COINS = get, list(COINS)
     T.LEDGER = os.path.join(tempfile.mkdtemp(), "ledger.jsonl")
     def fresh():
-        tr = T.Tracker(versions, limit=limit)
+        tr = T.Tracker(versions, limit=limit, longs_only=longs_only)
         for c in COINS:
             for tf in T.KEEP: tr.fetch(c, tf)
         tr.restore()
@@ -73,6 +73,8 @@ def main():
         if e["ev"] == "signal": held.add(e["id"]); n += 1
         if e["ev"] in ("close", "void"): held.discard(e["id"])
         most = max(most, len(held))
+    longs = [e["side"] for e in replay(data, t0, t1, {"v2.3": V.VERSIONS["v2.3"]}, longs_only=True) if e["ev"] == "signal"]
+    print("longs only:", len(longs), "trades,", longs.count("SHORT"), "shorts"); bad += "SHORT" in longs or not longs
     print("limit of one:", n, "trades, most at once", most, "| without it:", sum(e["ev"] == "signal" and e["version"] == "v2.3" for e in ev))
     return bad + (most != 1) + (n == 0)
 

@@ -60,9 +60,10 @@ def get(coin, tf, start):
 
 
 class Tracker:
-    def __init__(self, versions=None, tell=None, limit=None):
+    def __init__(self, versions=None, tell=None, limit=None, longs_only=False):
         self.versions = versions or V.VERSIONS
         self.limit = limit or {}                # optional: version -> most trades open at once; signals beyond that are skipped
+        self.longs_only = longs_only
         self.tell = tell                        # optional: called with every new ledger line (alerts.py)
         self.c: dict = {}                       # (coin, timeframe) -> array of candles: t o h l c
         self.pos: dict = {}                     # (version, coin) -> Position
@@ -132,7 +133,8 @@ class Tracker:
                 elif p.leave:
                     self.log("leave", close_t, version=v.name, coin=coin, id=p.id, why=p.leave)
             busy = sum(k[0] == v.name for k in (*self.pos, *self.plan))
-            if key not in self.pos and s["dir"][j] and busy < self.limit.get(v.name, 999):
+            wanted = s["dir"][j] > 0 if self.longs_only else s["dir"][j] != 0
+            if key not in self.pos and wanted and busy < self.limit.get(v.name, 999):
                 d, ref, stop = int(s["dir"][j]), float(chart["c"][j]), float(s["stop"][j])
                 su = v.setups[s["which"][j]]; fall = V.fall_price(r, j)
                 sid = f"{v.name}|{coin}|{int(t[j])}|{su.key}"
@@ -174,8 +176,8 @@ class Tracker:
                                                                  since=ts(p.t_in)) for k, p in self.pos.items()]), f, indent=1)
 
 
-def main(versions=None, tell=None, after_scan=None, limit=None):
-    tr, started = Tracker(versions, tell, limit), pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M:%S")
+def main(versions=None, tell=None, after_scan=None, limit=None, longs_only=False):
+    tr, started = Tracker(versions, tell, limit, longs_only), pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M:%S")
     for coin in COINS:
         for tf in KEEP:
             tr.fetch(coin, tf)

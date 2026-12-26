@@ -3,6 +3,7 @@
     python alerts.py                                      the eight default coins, notifications on this Mac
     python alerts.py BTC ETH SOL --main-risk 0.3 --scalp-risk 0.6
     python alerts.py --max-main 3 --main-risk 0.2         never more than three main trades at once, later signals are left out
+    python alerts.py --longs-only                         no shorts, for spot accounts
     python alerts.py --steady --marks                     the other exit styles; --no-main or --no-scalp to leave one out
     python alerts.py --test                               send one test message and stop
     python alerts.py --report                             what became of the signals so far
@@ -72,7 +73,7 @@ def main():
     a.add_argument("--main-risk", type=float, default=.1, help="%% of the account per trade, main edition")
     a.add_argument("--scalp-risk", type=float, default=.2, help="%% of the account per trade, scalp edition")
     a.add_argument("--max-main", type=int, default=999, help="most main trades open at once (the scalp has no limit: its later buys earn the most)")
-    for f in ("steady", "marks", "no-main", "no-scalp", "test", "report"): a.add_argument("--" + f, action="store_true")
+    for f in ("longs-only", "steady", "marks", "no-main", "no-scalp", "test", "report"): a.add_argument("--" + f, action="store_true")
     a = a.parse_args()
     if TOKEN and not CHAT:
         got = requests.get(API % (TOKEN, "getUpdates"), timeout=15).json().get("result", [])
@@ -104,7 +105,7 @@ def main():
         send("Daily note | still watching " + str(len(T.COINS)) + " coins | " + (" | ".join(open_) or "no open trades"), quiet=True)
 
     send("Watching | " + ", ".join(c.removesuffix("USDT") for c in T.COINS) + " | rules " + " and ".join(use), quiet=True)
-    T.main({k: V.VERSIONS[k] for k in use}, tell, daily, {k: a.max_main for k in use if k[0] == "v"})
+    T.main({k: V.VERSIONS[k] for k in use}, tell, daily, {k: a.max_main for k in use if k[0] == "v"}, a.longs_only)
 
 
 if __name__ == "__main__":

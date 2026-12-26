@@ -57,6 +57,7 @@ python alerts.py --test                              # one test message
 python alerts.py                                     # the eight default coins, notifications on a Mac
 python alerts.py BTC ETH SOL --main-risk 0.3 --scalp-risk 0.6
 python alerts.py --max-main 3 --main-risk 0.2        # at most three main trades at once
+python alerts.py --longs-only                        # no shorts, for spot accounts
 ```
 
 If the test message does not appear on a Mac, allow notifications for *Script Editor* in System Settings.
