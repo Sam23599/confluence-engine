@@ -359,7 +359,7 @@ In strong years most of the profit is plain trend following; the entry rules mat
 
 **Changed:** a rule for choosing coins. Follow only coins that were among the ten with the largest turnover in the last December, and look again once a year. [`python largest.py`](python/largest.py) lists them. The six coins of the script are on the list, so nothing changes in the script itself.
 
-**Read it with care:** the choice of coins is free of hindsight here, the rules are not. They were made on 2020 to 2025 and partly on the same coins. Only 2026 is new to the rules, but it is the year that suggested the idea. So the number to plan with stays at +0.13 R, and it is meant for the ten largest coins only. On small coins plan with nothing.
+**Read it with care:** the choice of coins is free of hindsight here, the rules are not. They were made on 2020 to 2025 and partly on the same coins. Only 2026 is new to the rules, but it is the year that suggested the idea. So the number to plan with stays at +0.13 R, and it is meant for the ten largest coins only. On small coins plan with nothing. Before the final test it was promised that no version would be built from its results. The idea for this one did come from 2026; the signals and exits are untouched, and the rule was tested on the seven years before.
 
 ### Little time? Breakouts only
 
