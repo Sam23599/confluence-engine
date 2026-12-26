@@ -50,7 +50,7 @@ The scripts only simulate trades on the chart. They never send an order. Your re
 
 ## Create the alert
 
-> Alerts from a script need a **paid** TradingView plan (Essential or higher, as of December 2026). Without one, use the [free program below](#alerts-without-a-paid-plan) or look at the dashboard every few hours. That is enough for the main edition, not for the scalp.
+> Alerts from a script need a **paid** TradingView plan (Essential or higher, as of December 2026). Without one, use the [free program below](#alerts-without-a-paid-plan) or [look at the dashboard a few times a day](#main-in-a-few-looks-a-day). That is enough for the main edition, not for the scalp.
 
 One alert per script covers the chart's coin and all eight watchlist coins.
 
@@ -163,7 +163,24 @@ No alert? The dashboard shows the same: stop and size stand next to BUY NOW and 
 1. Move your stop to *Stop now* once a day. In the tests that gave about the same result as every hour. Never move it away from the price.
 2. Between messages, do nothing. No early profit. If you want some, choose *Steady* in the settings; it sells half at 1 R.
 
-**Late?** You can join a trade for up to 6 hours after its signal, with the stop shown now. In the tests that cost about a tenth of the profit: +0.57 R at once, +0.54 R after 3 hours, +0.52 R after 6 hours (2020 to 2024; the other groups are alike). The dashboard shows a *size* only as long as a trade can still be joined. Looking at it every few hours is enough.
+### Main in a few looks a day
+
+You don't have to sit at the chart. Look three to five times a day, for example at 08:00, 13:00, 18:00 and 23:00. At each look:
+
+1. **Join** every trade whose row shows a *size*. It began since your last look (up to 12 hours ago). Use the price of now, the size and the stop shown.
+2. **Move the stop** of every trade you hold to the stop shown.
+3. **Close** what the script has closed: a coin you still hold whose row no longer shows a trade in your direction.
+
+| Average per signal | Always there | 5 looks | 4 looks | 3 looks | 1 look, 21:00 |
+| --- | --- | --- | --- | --- | --- |
+| 2020 to 2024, ten coins | +0.57 R | +0.53 R | +0.52 R | +0.52 R | +0.48 R |
+| 2025, the same ten | +0.33 R | +0.29 R | +0.29 R | +0.29 R | +0.30 R |
+| 2020 to 2025, 7 other coins | +0.27 R | +0.26 R | +0.25 R | +0.25 R | +0.24 R |
+| 2018 to 2019, 8 coins | +0.48 R | +0.46 R | +0.45 R | +0.46 R | +0.41 R |
+
+*Looks in Indian time: 08, 11:30, 15, 19, 23 / 08, 13, 18, 23 / 08, 14, 21. With one look a day, trades up to 24 hours old were joined; for that, set "Show the size of a running trade for" to 24. Between the looks only the stop order at the exchange was working. Test: [`looks_main.py`](../research/experiments/looks_main.py).*
+
+The stop has to rest at the exchange all the time. That is what makes this safe while you are away.
 
 **Too many signals?** Never skip by feeling; the one you leave out may be the one that pays for all the others. A fixed limit is fine: hold at most three main trades at once, take the first ones that come, and leave out the rest until one closes. In all four test groups that gave a higher average per trade and smaller falls, with about a third fewer trades. It also allows twice the risk per trade, see the [risk table](../README.md#how-much-to-risk).
 
@@ -196,7 +213,7 @@ No alert? The dashboard shows the same: stop and size stand next to BUY NOW and 
 4. Sell after 4 hours.
 5. Stopped out, and another BUY comes for the same coin? That is part of the plan: the repeat buys earned the most in 2020 to 2025.
 
-Two minutes late costs up to a third of the profit, five minutes almost half. If you cannot act within about five minutes, skip the trade. Half of all signals came between 15:00 and 24:00 UTC (20:30 to 05:30 in India), so by hand you will miss some.
+Two minutes late costs up to a third of the profit, five minutes almost half. If you cannot act within about five minutes, skip the trade. Buy orders placed in advance are no way out: tested with four looks a day, they made +0.24 R in 2020 to 2024 but nothing in 2025. Half of all signals came between 15:00 and 24:00 UTC (20:30 to 05:30 in India), so by hand you will miss some.
 
 **Which exit?** *Hold 4 hours* wins about 6 in 10 and earns more. *Two take-profits* wins about 7 in 10, but it needs an order within seconds: two minutes of delay cost half of its profit.
 

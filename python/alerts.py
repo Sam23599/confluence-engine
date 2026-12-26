@@ -26,7 +26,7 @@ import engine_v2 as V, paper_v2 as T
 
 TOKEN, CHAT = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT")
 API = "https://api.telegram.org/bot%s/%s"
-LATE = {"main": 6 * 3600, "scalp": 300}                    # seconds after which a new trade is no longer worth taking
+LATE = {"main": 12 * 3600, "scalp": 300}                    # seconds after which a new trade is no longer worth taking
 READY = .75                                                # share of the needed fall at which "get ready" is sent; again only after it was below half
 
 

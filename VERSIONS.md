@@ -333,7 +333,8 @@ Changes that leave every signal and exit as it was:
 | The main watchlist said "mixed" where the rows above said "mostly up" | Same words everywhere |
 | Without a paid TradingView plan there are no alerts at all | [`python/alerts.py`](python/alerts.py) sends the same alerts to a Mac or to Telegram |
 | Ten coins give more main signals than a person can handle | A limit of three open trades, first come first served, kept the profit per unit of fall in all four test groups with a third fewer trades: +0.57, +0.40, +0.31 and +0.58 R per trade instead of +0.49, +0.28, +0.25 and +0.49 R (2020 to 2024, 2025, 7 other coins, 2018 to 2019). It is advice in the guide and an option in `alerts.py`, not a new rule. For the scalp a limit hurts |
-| The dashboards said BUY NOW, but not how much, and not how old a running trade was. Position sizes in the alerts were rounded to whole percent | Stop and size stand next to every BUY and SELL. A main trade shows its size as long as it can still be joined: up to 6 hours after the signal, which cost about a tenth of the profit in the tests |
+| The dashboards said BUY NOW, but not how much, and not how old a running trade was. Position sizes in the alerts were rounded to whole percent | Stop and size stand next to every BUY and SELL. A main trade shows its size as long as it can still be joined |
+| Nobody sits at the chart all day | Tested for somebody who looks at the main script 1 to 5 times a day, joins what is up to 12 hours old and moves the stops then: four looks kept about 90% of the profit (+0.52 instead of +0.57 R, +0.29 instead of +0.33 R, +0.25 instead of +0.27 R, +0.45 instead of +0.48 R). The dashboard shows sizes for 12 hours, and the guide has the [routine](docs/GUIDE.md#main-in-a-few-looks-a-day) |
 | Exit alerts read like news ("trade closed") and could be overlooked | They now say what to do: "4 hours are over: sell now" |
 | Both editions on one account add up to too much risk | `alerts.py` takes a fifth less on each by itself; the risk table says so |
 | The scalp needs quick hands, but its alert came without warning | A GET READY alert when a fall is three quarters done. It announces 7 in 10 buys, typically 15 minutes ahead; 4 in 10 warnings are followed by a buy within 4 hours |
@@ -344,7 +345,7 @@ Changes that leave every signal and exit as it was:
 
 ## Tried and rejected
 
-About 3,200 variants were run on discovery data and 350 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
+About 3,400 variants were run on discovery data and 430 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
 
 | Idea | Result |
 | --- | --- |
@@ -370,6 +371,7 @@ About 3,200 variants were run on discovery data and 350 on the two checks, plus 
 | Breakouts only from calm markets | Better on both checks, but a third less profit on discovery. Worth another look with new data |
 | A 30- or 40-day breakout range instead of 20 days | Same quality, fewer trades |
 | Buying only the strongest coins and selling only the weakest, ranked over 7, 30 or 90 days | +0.12, −0.14 and +0.18 R difference, all within chance |
+| Scalp with buy orders placed in advance (limit 0.75 to 2 daily ATRs lower, stop and target attached, four looks a day; 80 settings) | The best neighbourhood made +0.2 R with t just under 3 in 2020 to 2024, but about nothing in 2025 and +0.05 to +0.09 R on the seven other coins. Most of the edge is in buying after the fall, not in catching it |
 | Adding to winning trades | The additions earn as much as first entries, but the falls grow by the same factor. No better than a higher risk per trade |
 
 ## Known limits
@@ -377,7 +379,7 @@ About 3,200 variants were run on discovery data and 350 on the two checks, plus 
 - **Not run on tradingview.com yet.** Adding a script to a chart needs a login. Both scripts pass TradingView's own compiler and match the engine in a local Pine runtime. The [five-minute check](docs/GUIDE.md#five-minute-check) covers the rest.
 - **A stop is not a guaranteed price.** On 10 October 2025 some coins fell 40 to 60% below their stops within one 5-minute candle. The tables count 1 R for each; the real loss could have been many times that.
 - **All coins crash together.** That day, ten coins hit 25 scalp stops in 25 minutes. The risk per trade must be small when several coins are followed; see the [risk table](README.md#how-much-to-risk).
-- **The main edition lives on a few trades.** About 1 trade in 35 makes the whole profit. Skipping signals or closing winners early is likely to turn it into a loss. With eight coins the longest losing run was 15 to 26 trades in every year from 2020 to 2025.
+- **The main edition lives on a few trades.** About 1 trade in 35 makes the whole profit. Picking signals by feeling or closing winners early is likely to turn it into a loss. With eight coins the longest losing run was 15 to 26 trades in every year from 2020 to 2025.
 - **2025 alone proves nothing for the main edition:** its range includes zero.
 - **Taxes are not included.** A tax of 30% on every winning trade without subtracting the losing ones, as in India for spot crypto, turns the careful estimates into −0.08 R (main) and −0.03 R (scalp).
 - **Survivors only.** All coins tested still exist. A rule that buys crashes would have kept buying a coin that never came back.

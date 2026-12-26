@@ -19,7 +19,8 @@
 // WHAT TO EXPECT
 //   This is trend following: about 2 trades in 3 lose, and about 1 trade in 35 makes the whole profit. Picking signals by
 //   feeling or closing winners early is likely to turn it into a loss. A fixed limit is fine: three open trades at most,
-//   first come first served. There is no hurry: joining up to 6 hours late cost about a tenth of the profit in tests.
+//   first come first served. There is no hurry: looking at the chart four times a day, joining what is up to 12 hours old and
+//   moving the stops then, kept about 90% of the profit in tests.
 //
 // NO REPAINTING: signals are read when a candle closes and filled at the next open. Higher-timeframe values always come
 // from the last candle that has fully closed.
@@ -65,6 +66,7 @@ bool compact = input.bool(false, "Small dashboard for phones", group = G3, toolt
 string dashPos = input.string("Top right", "Position", options = ["Top right", "Bottom right", "Top left", "Bottom left"], group = G3)
 string dashSize = input.string("Small", "Text size", options = ["Tiny", "Small", "Normal"], group = G3)
 bool showRange = input.bool(true, "20-day range and 1-hour EMA 200", group = G3)
+float joinH = input.float(12, "Show the size of a running trade for (hours)", minval = 0, maxval = 48, step = 1, group = G3, tooltip = "As long as a size is shown, a trade can still be joined with the stop shown now. In testing, somebody who looked at the chart four times a day and joined everything up to 12 hours old kept about 90% of the profit.")
 
 f_signed(float x, string pattern) =>        // a number that always shows its sign
     (x > 0 ? "+" : "") + str.tostring(x, pattern)
@@ -310,8 +312,8 @@ if barstate.isfirst                 // merge once only: the manual says merging 
     table.merge_cells(dash, 0, 21, 3, 21)
 f_arrow(float t) =>
     na(t) ? "-" : f_word(t)
-f_size(int age, float z) =>              // shown while a trade can still be joined: up to 6 hours late cost about a tenth of the profit in testing
-    age <= 6 ? ", size " + str.tostring(z, "0.0") + "%" : ""
+f_size(int age, float z) =>              // shown while a trade can still be joined
+    age <= joinH ? ", size " + str.tostring(z, "0.0") + "%" : ""
 f_coin(int row, string s, float t, float q, int g, int held, float level, float dist, int age, float z) =>
     table.cell(dash, 0, row, syminfo.ticker(s), text_color = fg, text_size = ts, text_halign = text.align_left, bgcolor = bgc)
     table.cell(dash, 1, row, f_arrow(t), text_color = fg, text_size = ts, bgcolor = f_tone(t))
