@@ -1,7 +1,8 @@
 """Pictures for the guide, drawn from real candles and the engine's own trades.
     python make_charts.py examples            one ordinary winning trade per edition
+    python make_charts.py dashboards          the two dashboards, filled by the Pine scripts themselves in the local runtime
     python make_charts.py results             running totals and results per version (after the locked box was opened)"""
-import json, os, sys
+import json, os, subprocess, sys, tempfile
 import numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt, matplotlib.dates as md
@@ -74,5 +75,32 @@ def main_example(coin="ETHUSDT", version="v2.3"):
     fig.savefig(os.path.join(OUT, "example-main.png"), dpi=150); plt.close(fig); print("main", d, dict(q[["setup", "net", "hold_h"]]))
 
 
+def dashboard(script, coin, tf, end, candles_, out, width, cols):
+    """Run the whole Pine script on candles up to `end` and draw the table it fills. Text and colours come from the script; only the
+    chart's dark background is swapped for white."""
+    tmp = tempfile.mkdtemp(); cut = pd.Timestamp(end, tz="UTC").timestamp() * 1000
+    for c in "BTC ETH SOL XRP BNB DOGE ADA LINK".split():
+        d = lab.frame(lab.bars(c + "USDT", tf)); d[(d.time < cut) & (d.time >= cut - 420 * lab.STEP["1d"])].to_csv(os.path.join(tmp, c + "USDT.csv"), index=False)
+    subprocess.run(["node", "--max-old-space-size=12000", os.path.join(lab.HERE, "pine_runner", "dashboard.mjs"), os.path.join(lab.HERE, "..", "pine", script), tmp, coin,
+                    str(lab.STEP[tf] // 60_000), str(candles_), os.path.join(tmp, "out.json")], check=True)
+    q = json.load(open(os.path.join(tmp, "out.json"))); assert not q["warnings"], q["warnings"]
+    span = {(m["startRow"], m["startCol"]): m["endCol"] for m in q["merges"]}; rows = [(r, x) for r, x in enumerate(q["cells"]) if any(c and c["text"] for c in x)]
+    x0 = np.r_[0, np.cumsum(cols)]; h = .3; fig = plt.figure(figsize=(width, h * len(rows))); ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, x0[-1]); ax.set_ylim(len(rows), 0); ax.axis("off")
+    def paint(col):                                                                        # Pine's colour over white
+        if not col or col.upper().startswith("#1E293B"): return "white"
+        v = [int(col[k:k + 2], 16) for k in range(1, len(col), 2)]; a = v[3] / 255 if len(v) > 3 else 1
+        return "#" + "".join(f"{round(a * y + (1 - a) * 255):02x}" for y in v[:3])
+    for n, (r, cells) in enumerate(rows):
+        for k, c in enumerate(cells):
+            if not c or c["_merged"] and (r, k) not in span: continue
+            a, z = x0[k], x0[span.get((r, k), k) + 1]; ax.add_patch(plt.Rectangle((a, n), z - a, 1, facecolor=paint(c["bgcolor"]), edgecolor=GRID, lw=1))
+            ink = "white" if c["text_color"].upper() == "#FFFFFF" else SOFT if len(c["text_color"]) > 7 else INK; left = c["text_halign"] == "left"
+            ax.text(a + .08 if left else (a + z) / 2, n + .54, c["text"], ha="left" if left else "center", va="center", fontsize=8.5 if c["text_size"] == "tiny" else 10.5, color=ink)
+    fig.savefig(os.path.join(OUT, out), dpi=150); plt.close(fig); print(out, len(rows), "rows")
+
+
 if __name__ == "__main__":
     if "examples" in sys.argv: scalp_example(); main_example()
+    if "dashboards" in sys.argv:
+        dashboard("confluence_main.pine", "ETHUSDT", "1h", "2024-02-20T12:00", 2500, "dashboard-main.png", 6.6, [1.95, 1.0, 1.0, 2.65])
+        dashboard("confluence_scalp.pine", "ETHUSDT", "5m", "2024-04-12T18:40", 3000, "dashboard-scalp.png", 4.6, [2.0, .8, 1.8])
