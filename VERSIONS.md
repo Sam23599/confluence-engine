@@ -79,10 +79,11 @@ Written on 26 December 2026 before 07:00 (first commit at 07:04), before the box
 - Whatever comes out, no new version is built from it.
 - **The verdict is code:** [`research/verdict.py`](research/verdict.py), written before the opening. The whole procedure was rehearsed on 2025 candles moved forward by a year and gave back the known 2025 results.
 - **Added at 07:38, still before the opening, for comparison only:** main 2.3 on the eight default coins with and without the limit of three open trades.
-- **Added at 08:27, still before the opening: three ideas for a later version get their first honest test in the same go.** Their rules are fixed in [`next_ideas.py`](research/experiments/next_ideas.py). Nothing changes in 2.3 or 1.5; an idea that reaches its mark is worth building and following live.
+- **Added at 08:27, still before the opening: ideas for a later version get their first honest test in the same go.** Their rules are fixed in [`next_ideas.py`](research/experiments/next_ideas.py). Nothing changes in 2.3 or 1.5; an idea that reaches its mark is worth building and following live.
   1. Scalp 1.5 with a trigger of 1.0 instead of 1.25. Mark: at least +0.10 R and the 90% range above zero.
   2. Main 2.3 with breakouts from calm markets only. Mark: at least 0.05 R better than without that filter.
   3. Trading against the crowd (Binance's account ratio) on the 17 known coins. Mark: at least +0.05 R with t of 2 or more, and better than price alone.
+  4. Added at 09:41: buying in a full downtrend when Deribit's volatility index is at a 30-day high, held for 24 hours. Mark: at least +0.10 R with t of 2 or more, and better than the same buy at a high of the coin's own ATR.
 - **Added at 09:27, still before the opening, for comparison only:** the way these scripts are really going to be used, by hand on a futures exchange.
   1. Main 2.3 with four looks a day (08, 13, 18 and 23 h in India), joining trades up to 12 hours old ([`looks_main.py`](research/experiments/looks_main.py)).
   2. Scalp 1.5 by phone alert: 5 minutes late, 07 to 23 h, at most three trades at once, on the eight default coins ([`scalp_phone.py`](research/experiments/scalp_phone.py)).
@@ -353,7 +354,7 @@ Changes that leave every signal and exit as it was:
 
 ## Tried and rejected
 
-About 3,600 variants were run on discovery data and 490 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
+About 3,600 variants were run on discovery data and 500 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
 
 | Idea | Result |
 | --- | --- |
@@ -372,9 +373,11 @@ About 3,600 variants were run on discovery data and 490 on the two checks, plus 
 | Following Bitcoin's moves in other coins; hour of the day | At most 0.03% and 0.06% per trade against a cost of 0.14% |
 | Waiting for a volatility squeeze, ADX, weekday or session filters for trend trades | Do nothing, or help in one half of the data only |
 | Filtering crashes by what the rest of the market does | No better than asking for a deeper fall |
-| The gap between futures and spot price as a sign of forced selling | Carries real information, but again picks crashes no better than asking for a deeper fall |
+| The gap between futures and spot price as a sign of forced selling | Picks crashes no better than asking for a deeper fall |
 | Open interest, 2020 to 2025 (195 versions): crash buys after it drops, the same in a full downtrend, fading squeezes, trading against sharp drops, breakouts while it rises | Crash buys: no better than a deeper fall. Downtrend: +0.25 R up to 2024, then −0.3 to −0.6 R in 2025. The rest does not pay its costs |
 | Trading against the crowd: long when Binance's long/short account ratio is at a 30-day low, short at a 30-day high, for 24 hours | Two trades a week per coin and the only new idea that was positive everywhere, but small: +0.12 R on discovery, +0.05 and +0.04 R on the checks. Worth another look with new data |
+| The Coinbase premium (US demand) as a filter or trigger | Real information about the next 4 hours, but no larger than the costs: +0.12 R up to 2024, −0.04 R in 2025. As a filter for crash buys worse than a deeper fall |
+| Implied volatility (Deribit's DVOL) as a filter or trigger | Nothing for crash buys or trend trades. Buying at its 30-day high for 24 hours beats random entries, but not the same buy at a high of the ordinary ATR. In full downtrends it made +0.33, +0.16 and +0.27 R (discovery, 2025, 7 other coins) from few separate episodes: a lead, not a result |
 | Trend trades only when Bitcoin's own trend agrees | Better on discovery, nothing on the other coins |
 | Breakouts only from calm markets | Better on both checks, but a third less profit on discovery. Worth another look with new data |
 | A 30- or 40-day breakout range instead of 20 days | Same quality, fewer trades |

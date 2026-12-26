@@ -1,4 +1,6 @@
-"""Second look at the futures gap: does it add anything once the size of the fall is known?  python -m experiments.flush_basis2"""
+"""Second look at the futures gap: does it add anything once the size of the fall is known?  python -m experiments.flush_basis2
+Found later: the weights (1 / candles in the same 4 hours) are only known afterwards, so the t values here are not reliable. The conclusion rests on
+flush_rules.py and flush_mix.py, which use no weights."""
 import sys, os
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

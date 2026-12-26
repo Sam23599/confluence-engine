@@ -63,9 +63,11 @@ OUTCOME (added at 09:30, after 120 variants on discovery and one look at the che
   Premium as trigger: real information, too small to trade. From its 10% to its 90% point the next 4 hours move 0.03 daily ATRs further with it, on discovery (t 5.2) and again in 2025 (t 3.1), about
     the size of the costs. Following its 30-day extremes for 24 hours made +0.12 R up to 2024 (0.15 better than random entries, t 4.4, but only 0.05 better than price alone), then -0.04 R on the majors
     and -0.07 R on the other coins in 2025. The good average of the seven other coins (+0.08) comes from the same weeks of 2020 to 2024.
-  Full downtrend: no. The same rule made +0.11 R there up to 2024 and -0.03 R in 2025.
-  DVOL at its 30-day high as a buy: +0.20 R on discovery, +0.04 and +0.12 R on the checks. Buying at a 30-day high of the ordinary ATR does the same: 0.08 R less
-    on discovery (t 1.2), 0.07 and 0.02 R more on the checks."""
+  DVOL at its 30-day high as a buy for 24 hours: +0.20 R on discovery, 0.23 better than random entries (t 3.2), and still positive on the checks (+0.04 and +0.12 R). But buying at a 30-day high of the
+    ordinary ATR does the same: 0.08 R less on discovery (t 1.2), 0.07 and 0.02 R more on the checks. So it is volatility, not news from the option market.
+  Full downtrend: the premium rule made +0.11 R there up to 2024 and -0.03 R in 2025. One lead is left, the DVOL buy only in a downtrend: +0.33 R on discovery (planned, but not
+    frozen; t 1.9, 555 trades in 41 weeks). Split out of the frozen rule it made +0.16 R in 2025 (207 trades) and +0.27 R on the other coins (507). There a high ATR is no substitute (0.34 worse on
+    discovery, t 2.9, computed after the look). Few separate episodes, not proven."""
 from __future__ import annotations
 import functools, os, sys
 import numpy as np, pandas as pd
