@@ -36,7 +36,7 @@ If you want several scalps every day: nothing tested here made money at that pac
    - **Spot account?** Untick *Take shorts* in the main script. SELL there means opening a short, not selling coins you own.
    - **Properties:** set *Initial capital* to your account and check *Commission* (0.07% per order fits futures, including the small loss between the price you see and the price you get; use 0.10% or more on spot). Leave *On realtime bar tick* and *On order fill* unticked.
 
-Both scripts fit on one 5-minute chart. Their dashboards sit in different corners.
+Both scripts fit on one 5-minute chart. Their dashboards sit in different corners. A free plan allows two indicators per chart, so remove *Volume* first if TradingView refuses the second script.
 
 The scripts only simulate trades on the chart. They never send an order. Your real order and your real stop have to be placed at your exchange.
 
