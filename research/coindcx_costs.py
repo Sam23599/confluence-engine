@@ -3,7 +3,7 @@
     python coindcx_costs.py sample [minutes between samples, 5]     adds lines to data/research/coindcx_costs.csv until stopped
     python coindcx_costs.py report                                  table per coin
     python coindcx_costs.py shadow                                  at each new signal of the live tracker (paper_v2.py): the price a 500 USDT market order would
-                                                                    get on CoinDCX at that moment, next to the signal's price, written to live/shadow_coindcx.jsonl
+                                                                    get on CoinDCX at that moment, next to the futures price at the close of the signal candle, written to live/shadow_coindcx.jsonl
 
 Cost of an order = average price paid against the middle of the best bid and ask, in %. A round trip = buying and selling, plus twice the fee of 0.059%
 (taker, GST included, read from CoinDCX's contract data)."""
@@ -35,7 +35,8 @@ def shadow(versions=("v2.3", "s1.5")):
         d = 1 if e["side"] == "LONG" else -1; r = dict(at=pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M:%S"), id=e["id"], side=e["side"], signal=e["price"], stop=e["stop"], after_close_s=round(time.time() - e["t"] / 1000))
         try:
             b = requests.get(f"https://public.coindcx.com/market_data/v3/orderbook/B-{e['coin'].removesuffix('USDT')}_USDT-futures/50", timeout=15).json(); mid, spread, c = cost(b, 500)
-            r |= dict(mid=mid, price=mid * (1 + d * c / 100), worse_R=round((mid * (1 + d * c / 100) - e["price"]) * d / abs(e["price"] - e["stop"]), 3))
+            k = requests.get("https://fapi.binance.com/fapi/v1/klines", params=dict(symbol=e["coin"], interval="1m", startTime=e["t"] - 60_000, limit=1), timeout=15).json(); fut = float(k[0][4])
+            r |= dict(futures_close=fut, mid=mid, price=mid * (1 + d * c / 100), worse_R=round((mid * (1 + d * c / 100) - fut) * d / abs(e["price"] - e["stop"]), 3))
         except Exception as x: r["error"] = type(x).__name__
         with open(out, "a") as g: g.write(json.dumps(r) + "\n")
         print(r, flush=True)
