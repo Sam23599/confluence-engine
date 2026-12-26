@@ -23,7 +23,7 @@ def light_watchlist(src):
     """The script with watchlist coins 2 to 8 switched off, for the local runner."""
     first = next(x for x in src.splitlines() if x.endswith("= f_watch(w1)"))
     n = first.count(",") + 1
-    kinds = {4: "float(na), float(na), false, false", 6: "float(na), float(na), 0, 0, float(na), float(na)"}[n]
+    kinds = {6: "float(na), float(na), false, false, float(na), float(na)", 8: "float(na), float(na), 0, 0, float(na), float(na), 0, float(na)"}[n]
     for k in range(2, 9):
         src = src.replace(f"= f_watch(w{k})", "= f_none()")
     return src.replace(first, f"f_none() =>\n    [{kinds}]\n{first}")

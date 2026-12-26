@@ -122,5 +122,5 @@ if __name__ == "__main__":
     if "examples" in sys.argv: scalp_example(); main_example()
     if "results" in sys.argv: results()
     if "dashboards" in sys.argv:
-        dashboard("confluence_main.pine", "ETHUSDT", "1h", "2024-02-20T12:00", 2500, "dashboard-main.png", 6.6, [1.95, 1.0, 1.0, 2.65])
-        dashboard("confluence_scalp.pine", "ETHUSDT", "5m", "2024-04-12T18:40", 3000, "dashboard-scalp.png", 4.6, [2.0, .8, 1.8])
+        dashboard("confluence_main.pine", "ETHUSDT", "1h", "2024-02-19T02:00", 2500, "dashboard-main.png", 6.9, [1.95, 1.0, 1.0, 2.95])
+        dashboard("confluence_scalp.pine", "ETHUSDT", "5m", "2024-04-12T18:40", 3000, "dashboard-scalp.png", 6.0, [2.0, .8, 3.2])
