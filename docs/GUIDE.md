@@ -71,9 +71,19 @@ You don't have to sit at the chart. Look three to five times a day, for example 
 
 Between the looks do nothing. No early profit.
 
-**The stop has to rest at the exchange all the time.** That is what makes this safe while you are away. On CoinDCX, attach it in the order form while you place the order. It is [triggered by the mark price](https://support.coindcx.com/articles/order-placing-positions/how-can-i-set-take-profit-tp-and-stop-loss-sl-for-my-position/6a59d40f440a197f3d1c49ec) and filled at the market, so the price you get can be a little worse than the stop.
+**The stop has to rest at the exchange all the time.** That is what makes this safe while you are away. On CoinDCX, attach it in the order form while you place the order. It is [triggered by the last traded price](https://support.coindcx.com/articles/order-placing-active-positions/how-can-i-set-take-profit-tp-and-stop-loss-sl-for-my-position/6a621a631916c514c708928d), the one your chart shows, and filled at the market, so the price you get can be a little worse than the stop. Its order form has no stop that follows the price by itself: you move it at your looks.
 
-**The script says a trade is over, but your position is still open?** That is normal. The mark price is an average over several exchanges and skips short spikes that the chart shows. In [the test](../research/experiments/mark_price.py) this happened in 9 of 100 trades, and never the other way round. Close the position at that look. On average that came out 0.04 R per trade better than the script's own result.
+**Can the exchange do more while you are away?** It also takes waiting orders that open a trade (*Stop Market*) and take-profits. Both were [tested](../research/experiments/marks_main.py) on the script's six coins from 2021 to 2026, with every cost paid and four looks a day:
+
+| Left at the exchange | Compared with joining by hand | Use it? |
+| --- | --- | --- |
+| **Stop loss** | Part of the rules | **Always** |
+| Waiting orders at the prices where the script would buy or sell | +8.8% instead of +6.8% a year, but a deepest fall of 6.3% instead of 4.9% and 60% more trades, because every false break fills them. For the same fall it is no better | No. Set a price alert there and join at the next look |
+| Take-profit at 2, 3 or 5 times the risk | +1.1%, +2.2% or +3.7% instead of +6.8% a year | **No.** A few big winners pay for all the losers |
+
+(These yearly numbers are far too good, because most of these years shaped the rules. Compare them only with each other.)
+
+**The script says a trade is over, but your position is still open?** The script moves its stop every hour, you only at your looks, so yours can be further away. Close the position now.
 
 **Joined late?** Then the stop can be further away than at the signal, and a hit costs more than planned: in 1 of 20 joins more than twice as much, at worst three to four times. Making such positions smaller did not help in the tests: trades that had already run were the better ones.
 

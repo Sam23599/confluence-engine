@@ -1,4 +1,9 @@
-"""On CoinDCX a stop order is triggered by the mark price, on the chart and in all tests by the last price. How often does that matter?
+"""Stops triggered by the mark price instead of the last price: how often does that matter?
+
+NOT NEEDED FOR COINS ON COINDCX. This was written because of a help page that turned out to describe CoinDCX's "Global Futures" (foreign shares). The page for coin futures says
+that stop loss and take-profit follow the last traded price, as the chart and all tests here do. Kept as a record. The text below is as it was written.
+
+On CoinDCX a stop order is triggered by the mark price, on the chart and in all tests by the last price. How often does that matter?
 
 Written on 26 December 2026 before the mark prices were loaded. The mark price is an average over several exchanges, so it has shorter spikes than the last price of one
 exchange. Two things can happen to a trade of main 2.3 on the script's six coins, futures prices, 2021 to 2026:

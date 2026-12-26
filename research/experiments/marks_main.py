@@ -20,7 +20,13 @@ Decided beforehand. Marks become an allowed way to enter in the guide only if, o
   - 2026 is not more than one percentage point worse.
 Otherwise the guide says: leave the stop loss at the exchange, but no order to open. The take-profits: the guide keeps "no target" unless one of them makes more than no target
 in the account at the same deepest fall, in 2021 to 2025 and in 2026.
-Expected: about the same as joining; targets worse.      python -m experiments.marks_main"""
+Expected: about the same as joining; targets worse.
+
+Repaired after the first run, because an independent check found three errors. (1) In the 5-minute candle that fills a mark the stop was also tested against prices from before
+the fill: 35 false stops, one of them on the best trade of 2023. Such a candle is now looked at minute by minute. (2) An order is only placed while the price has not
+passed its mark. (3) A script trade that began in the hour before the fill counts as the same trade. Together they lift marks from +7.8 to +8.8% a year; the decision
+stays the same. Added: "again" lets the script close at the target too, so that it is free for the next signal.
+    python -m experiments.marks_main"""
 import functools, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import numpy as np, pandas as pd
@@ -28,12 +34,38 @@ import lab, engine_v2 as V
 from evaluate import MS
 from experiments import what_is_left
 from experiments.what_is_left import COST, DAY, FROM, H, IST, M5
+from experiments.turnover_futures import ask
 
 funding = functools.lru_cache(None)(what_is_left.funding)
 
 LOOKS, AGE, N = (8, 13, 18, 23), 12, 480
 PLANS = {"join": {}, "marks": dict(marks=1), "marks, 0.15% slip": dict(marks=1, slip=.0015), "breakout marks only": dict(marks=1, pull=0), "alone": dict(marks=1, alone=1),
-         **{f"join, target {k} R": dict(tp=k) for k in (2, 3, 5)}, **{f"marks, target {k} R": dict(marks=1, tp=k) for k in (2, 3, 5)}}
+         **{f"join, target {k} R": dict(tp=k) for k in (2, 3, 5)}, **{f"marks, target {k} R": dict(marks=1, tp=k) for k in (2, 3, 5)},
+         **{f"join, {k} R, again": dict(tp=k, again=1) for k in (2, 3, 5)}}
+
+
+@functools.lru_cache(None)
+def minutes(sym, t): return np.array([x[1:5] for x in ask("klines", symbol=sym, interval="1m", startTime=t, endTime=t + M5 - 1, limit=5)], float)
+
+
+def stopped(sym, t, mark, stop, d):
+    """Was the stop reached after the fill, inside the 5-minute candle that filled the mark? In the minute of the fill only if that minute opened on the right side of the stop."""
+    o, h, l, _ = minutes(sym, t).T; k = int(np.argmax((h >= mark) if d == 1 else (l <= mark))); beyond = (l <= stop) if d == 1 else (h >= stop); return bool(beyond[k + 1:].any() or (beyond[k] and (o[k] - stop) * d > 0))
+
+
+def with_target(v, ch, s, r, first, tp):
+    """The script's trades if it closed at the target itself and was free for the next signal."""
+    n, out, i = len(ch["c"]), [], first
+    while i < n - 1:
+        d, stop, ref, e = int(s["dir"][i]), s["stop"][i], ch["c"][i], ch["o"][i + 1]
+        if not d or (e - stop) * d <= 0: i += 1; continue
+        p, goal, j = V.Position(v.setups[0], d, ref, stop, e, int(ch["t"][i + 1]), H), ref + d * tp * abs(ref - stop), i
+        while j < n - 1 and not p.why:
+            j += 1; safe = p.leave or ((ch["l"][j] > p.stop) if d == 1 else (ch["h"][j] < p.stop))
+            if safe and not p.leave and ((ch["h"][j] >= goal) if d == 1 else (ch["l"][j] <= goal)): break
+            p.on_candle(int(ch["t"][j]), ch["o"][j], ch["h"][j], ch["l"][j], ch["c"][j], r["a1"][j], s["cover"][j])
+        out.append(dict(i=i, dir=d, ref=ref, stop=stop, entry=e, t_in=int(ch["t"][i + 1]), size=float(s["size"][i]), end=j)); i = j                       # a signal at the close of the exit candle may be taken
+    return pd.DataFrame(out)
 
 
 def script(b, r, s, base, v):
@@ -43,7 +75,7 @@ def script(b, r, s, base, v):
         p = V.Position(v.setups[0], q.dir, q.ref, q.stop, q.entry, q.t_in, H); side[q.i], which[q.i], stop[q.i] = q.dir, no, q.stop; k = q.i + 1
         while k < n:
             p.on_candle(int(b["t"][k]), b["o"][k], b["h"][k], b["l"][k], b["c"][k], r["a1"][k], s["cover"][k])
-            if p.why: break
+            if p.why or k == getattr(q, "end", -1): break
             if p.leave: side[k] = 9; break
             side[k], which[k], stop[k] = q.dir, no, p.stop; k += 1
     return side, which, stop
@@ -52,7 +84,7 @@ def script(b, r, s, base, v):
 def job(j):
     sym, plan = j; o = PLANS[plan]; marks, pull, alone, slip, tp = o.get("marks", 0), o.get("pull", 1), o.get("alone", 0), o.get("slip", .0005), o.get("tp", 0)
     b, f = lab.bars(sym, "1h", "futures"), lab.bars(sym, "5m", "futures"); ch = {k: b[k] for k in "tohlc"} | dict(step=H); v = V.VERSIONS["v2.3"]; r = V.readings(ch, H); s = V.signals(v, r); T, ft = b["t"], f["t"]
-    first = max(lab.WARMUP["1h"], int(np.searchsorted(T, FROM))); base = V.backtest(v, ch, first=first, keep_open=True); side, which, stops = script(b, r, s, base, v); hi, lo = V.highest(b["h"], N), V.lowest(b["l"], N)
+    first = max(lab.WARMUP["1h"], int(np.searchsorted(T, FROM))); base = with_target(v, ch, s, r, first, tp) if o.get("again") else V.backtest(v, ch, first=first, keep_open=True); side, which, stops = script(b, r, s, base, v); hi, lo = V.highest(b["h"], N), V.lowest(b["l"], N)
     looks = np.array([d * DAY - IST + h * H for d in range(FROM // DAY - 1, int(T[-1] // DAY) + 2) for h in LOOKS]); looks = looks[(looks >= T[first] + H) & (looks + M5 <= ft[-1])]; cost = COST[sym]
     when_paid, rate, _ = funding(sym); at = f["c"][np.clip(np.searchsorted(ft, when_paid, side="right") - 1, 0, None)]; out, curve = [], []; pos = None; done = -1; blocked = 0
 
@@ -60,7 +92,7 @@ def job(j):
         """Close the open position in 5-minute candle z at price px."""
         nonlocal pos
         q, pos = pos, None; t = int(ft[z]); a, e = np.searchsorted(when_paid, [q["t"], t], side="right"); paid = (rate[a:e] * at[a:e]).sum() * q["d"] / q["risk"]
-        net = (px - q["entry"]) * q["d"] / q["risk"] - (cost + (slip if q["mark"] else 0)) * q["entry"] / q["risk"] - paid; out.append((sym, q["t"], t, q["d"], q["size"], q["mark"], why, net)); a, e = np.searchsorted(T, [q["t"], t])
+        net = (px - q["entry"]) * q["d"] / q["risk"] - (cost + (slip if q["mark"] else 0)) * q["entry"] / q["risk"] - paid; out.append((sym, q["t"], t, q["d"], q["size"], q["mark"] > 0, why, net)); a, e = np.searchsorted(T, [q["t"], t])
         curve.append((q["size"], np.r_[T[a:e], t] // H, np.diff(np.r_[0.0, (b["c"][a:e] - q["entry"]) * q["d"] / q["risk"], net])))
 
     for m, x in enumerate(looks):
@@ -73,7 +105,7 @@ def job(j):
                 if (px - level) * d <= 0 or (d == -1 and s["cover"][max(a, pos["seen"] + 1):i + 1].any()): shut(now, px, "look")
                 else: pos["seen"] = i
             else:
-                if pos["no"] < 0 and side[i] == d and base.i[which[i]] >= pos["hour"]: pos["no"] = done = which[i]                    # the script has taken the trade too
+                if pos["no"] < 0 and side[i] == d and base.i[which[i]] > pos["seen"]: pos["no"] = done = which[i]                    # the script has taken the trade too
                 if pos["no"] >= 0:
                     if which[i] != pos["no"]: shut(now, px, "over")
                     else:
@@ -82,8 +114,8 @@ def job(j):
                 elif i >= pos["hour"]: shut(now, px, "false")                                                               # the hour of the entry has closed and the script shows nothing
         if pos is None and not alone and side[i] in (1, -1) and which[i] > done:                                                 # 2. join what the script shows
             q = base.iloc[which[i]]; d = int(q.dir)
-            if blocked and d == blocked[0] and q.i >= blocked[1]: done = which[i]                                                    # already taken by a mark and stopped out
-            elif x - (T[q.i] + H) <= AGE * H and (px - stops[i]) * d > 0:
+            if blocked and d == blocked[0] and q.i > blocked[1]: done = which[i]                                                    # already taken by a mark and stopped out
+            elif x - (T[int(q.i)] + H) <= AGE * H and (px - stops[i]) * d > 0:
                 risk = abs(q.ref - q.stop); goal = q.ref + d * tp * risk if tp else None; done = which[i]
                 if not tp or (goal - px) * d > 0: pos = dict(d=d, entry=px, t=int(ft[now]), stop=stops[i], risk=risk, size=q["size"], mark=False, no=which[i], tp=goal)     # target already passed: leave it alone
         blocked = 0; order = {}
@@ -92,18 +124,20 @@ def job(j):
             if not day > .9: order[-1] = min(lo[i], ago)
             if pull and day > .9 and four < -.3 and b["c"][i] <= avg and avg > ago: order[1] = min(order[1], avg)
             if pull and day < -.9 and four > .3 and b["c"][i] >= avg and avg < ago: order[-1] = max(order[-1], avg)
+            order = {d: x for d, x in order.items() if (x - px) * d > 0}                                                         # a waiting order cannot rest at a price already passed
         z = now
         if order:
-            up = f["h"][now:end] >= order[1]; dn = f["l"][now:end] <= order[-1] if -1 in order else np.zeros(end - now, bool); hit = up | dn
+            up, dn = f["h"][now:end] >= order.get(1, np.inf), f["l"][now:end] <= order.get(-1, -np.inf); hit = up | dn
             if hit.any():
                 z = now + int(np.argmax(hit)); d = 1 if up[z - now] and not (dn[z - now] and abs(f["o"][z] - order[-1]) < abs(f["o"][z] - order[1])) else -1; mark = order[d]; e = max(mark, f["o"][z]) if d == 1 else min(mark, f["o"][z])
-                risk = 3 * a1; pos = dict(d=d, entry=e, t=int(ft[z]), stop=mark - d * risk, risk=risk, size=1.0 if d == 1 else v.short_risk, mark=True, no=-1, tp=mark + d * tp * risk if tp else None, seen=i, hour=int(np.searchsorted(T, ft[z], side="right")) - 1)
+                risk = 3 * a1; pos = dict(d=d, entry=e, t=int(ft[z]), stop=mark - d * risk, risk=risk, size=1.0 if d == 1 else v.short_risk, mark=mark, no=-1, tp=mark + d * tp * risk if tp else None, seen=i, hour=int(np.searchsorted(T, ft[z], side="right")) - 1)
                 if (e - pos["stop"]) * d <= 0: pos = None
         if pos:                                                                                                              # 4. what the exchange does until the next look
             d = pos["d"]; S = (f["l"][z:end] <= pos["stop"]) if d == 1 else (f["h"][z:end] >= pos["stop"]); G = np.zeros(end - z, bool) if pos["tp"] is None else (f["h"][z:end] >= pos["tp"]) if d == 1 else (f["l"][z:end] <= pos["tp"])
+            if pos["mark"] and pos["no"] < 0 and int(ft[z]) == pos["t"] and S[0]: S[0] = S[0] and stopped(sym, int(ft[z]), pos["mark"], pos["stop"], d)
             if (S | G).any():
                 k = z + int(np.argmax(S | G)); o5 = f["o"][k]; fresh = int(ft[k]) == pos["t"]
-                if pos["mark"] and pos["no"] < 0: blocked = d, pos["hour"]
+                if pos["mark"] and pos["no"] < 0: blocked = d, pos["seen"]
                 if S[k - z]: shut(k, o5 if (o5 - pos["stop"]) * d < 0 and not fresh else pos["stop"], "stop")
                 else: shut(k, pos["tp"], "target")
     if pos: shut(len(ft) - 1, f["c"][-1], "end")

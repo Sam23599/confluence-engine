@@ -43,7 +43,15 @@ As a share of the account per trade, for the main edition. *Account* means all t
 | 6 to 10 | 0.1% (default) |
 
 - **Shorts risk half of that.** The script and the Python programs already do this, so never double it.
-- **Small accounts:** CoinDCX takes no futures order below $60 for BTC, $24 for ETH and $6 for the other default markets. With less than $1,000 follow only three at 0.3%, for example SOL, BNB and XRP; about $250 is enough for that. From $1,200 on, BTC, ETH and SOL at 0.3% are a good three: Bitcoin and Ether did best in the tests. All eight at 0.1% need about $3,400. Never round a position up.
+- **Small accounts:** an exchange takes no order below a minimum, and shorts reach it first, because they are half as large. On CoinDCX futures the smallest order is about $99 for BTC at today's price, $25 for ETH, $9 for BNB and $6 for SOL, XRP and DOGE. [`small_account.py`](research/experiments/small_account.py) prints it, with the share of signals that fit your account. A signal that is too small is left out, never rounded up.
+
+  | Account | Follow | Risk per trade |
+  | --- | --- | --- |
+  | About $100 to $250 | SOL, BNB, XRP | 0.5%. At 0.3% only 1 short in 6 is large enough, at 0.5% 7 in 10. The falls grow as well: typically 17% instead of 11% within three years, and 29% instead of 19% in 1 period of 20 |
+  | $250 to $2,500 | SOL, BNB, XRP | 0.3% |
+  | $2,500 to $5,000 | BTC, ETH, SOL | 0.3% |
+  | From $5,000 | All eight, or the six coins | 0.1% |
+
 - **What to expect:** a typical year brings 1 to 2% after funding and before tax, with eight markets at 0.1% as well as with three coins at 0.3%. But with three the falls are deeper: typically 10% instead of 7% at some point within three years. After the first month 6 in 10 are in the red, after three months half, after a year still 4 in 10.
 - **That is less than a bank pays.** A one-year deposit at India's largest bank [earns 6.5%](https://www.businessworld.in/article/sbi-raises-fd-rates-by-up-to-30-bps-from-december-15-638317) (December 2026), without work or risk. So see this as something next to a deposit, not instead of one. The positions are small enough for that: with coins, the risk from the table and 3 times leverage, a quarter of the money at the exchange was always enough in [the tests](research/experiments/exposure.py). Gold needs more, see the [guide](docs/GUIDE.md#gold-and-silver).
 - **Stop and review** when the account is 15% below its peak.

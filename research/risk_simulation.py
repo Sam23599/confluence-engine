@@ -77,7 +77,7 @@ if __name__ == "__main__":
         W, L, win, loss, _ = account("v2.3", MIXED[n], all_); mu, sd = CAREFUL["2.4"]; k = np.maximum((np.random.default_rng(3).normal(mu, sd, reps) - loss) / win, 0); use = README["v2.3"][n]
         print(f"2.4, {n} markets at {use}%: " + ", ".join(f"{t} {100 * (x < 0).mean():.0f}% ({P(x, 50) * use:+.1f}%)" for t, w in (("1 month", 4), ("3 months", 13), ("6 months", 26), ("1 year", 52), ("2 years", 104)) for x in [play(W, L, k, np.array([use / 100]), w, reps, 7)[0]]))
     print("\nthe same after funding and with four looks a day, about 0.05 R less per trade (experiments/what_is_left.py)")
-    for label, coins, use in (("eight markets", MIXED[8], .1), ("the six coins alone", MIXED[8][:6], .1), ("BTC, ETH, SOL", COINS[3], .3), ("SOL, BNB, XRP", ["SOLUSDT", "BNBUSDT", "XRPUSDT"], .3)):
+    for label, coins, use in (("eight markets", MIXED[8], .1), ("the six coins alone", MIXED[8][:6], .1), ("BTC, ETH, SOL", COINS[3], .3), ("SOL, BNB, XRP", ["SOLUSDT", "BNBUSDT", "XRPUSDT"], .3), ("SOL, BNB, XRP", ["SOLUSDT", "BNBUSDT", "XRPUSDT"], .5)):
         W, L, win, loss, per_year = account("v2.3", coins, all_); mu, sd = CAREFUL["2.4"]; k = np.maximum((np.random.default_rng(3).normal(mu - .05, sd, reps) - loss) / win, 0)
         one, _ = play(W, L, k, np.array([use / 100]), 52, reps, 7); _, deep = play(W, L, k, np.array([use / 100]), 156, reps, 7)
         print(f"{label} at {use}%: {per_year:.0f} trades a year, {P(one, 50) * use:+.1f}% a year, {100 * (one < 0).mean():.0f}% of years lose, deepest fall in 3 years {100 * P(deep, 50):.0f}% (1 in 20: {100 * P(deep, 95):.0f}%)")
