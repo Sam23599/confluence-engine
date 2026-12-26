@@ -47,7 +47,7 @@ strategy("Confluence Engine 2.5 Main", shorttitle = "CE Main", overlay = true, i
 // ───────────────────────────────────────────────────────────────────── inputs
 string G1 = "What to trade"
 bool useB = input.bool(true, "B: 20-day breakout", group = G1)
-bool useP = input.bool(true, "P: deep pullback", group = G1, tooltip = "Little time? Switch it off: a third fewer trades. On all prices the rules had never seen before, pullbacks added nothing to the total profit.")
+bool useP = input.bool(true, "P: deep pullback", group = G1, tooltip = "Little time? Switch it off: a third fewer trades. In tests that cost about a quarter of the profit on the ten largest coins.")
 bool longs = input.bool(true, "Take longs", group = G1)
 bool shorts = input.bool(true, "Take shorts", group = G1)
 bool shortRules = input.bool(true, "Use the two rules for shorts", group = G1, tooltip = "No shorts while the daily trend is fully up, and close a short after a crash of 1.5 daily ATRs in 4 hours. A small help in 2020-2025, a small cost in 2018-2019.")

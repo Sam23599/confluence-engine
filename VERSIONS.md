@@ -381,6 +381,7 @@ In strong years most of the profit is plain trend following; the entry rules mat
 - **Pullbacks were weaker than breakouts on every set of new data.** On the data they were chosen on they looked as good. That is what fitting a rule to old prices looks like.
 - Added up, the new sets made 1,220 R with both entries and 1,193 R with breakouts only, in 5,300 against 3,430 trades: **the same profit with a third less work.**
 - On the account (2.4, 0.1% risk, 2018 to 2026): 163 instead of 257 trades a year, +9.0% instead of +10.6% a year, deepest fall 4.3% instead of 5.1%.
+- **On [the ten largest coins](#v25-only-the-ten-largest-coins) of each year pullbacks did help:** +11.1% instead of +8.1% a year from 2019 to 2026, and +6.3% instead of +4.9% in 2026. So with large coins leaving them out costs about a quarter of the profit.
 
 **So:** if you have little time, switch off *P: deep pullback* in the script's settings, and use `--breakouts` with `today.py` and `alerts.py`. The live record follows both from now on (`v2.3` and `v2.3 breakouts`).
 

@@ -88,7 +88,7 @@ python today.py --inr 40000 SOL BNB XAU --risk 0.3
 
 Without names it takes the script's eight markets, without `--risk` 0.1%. `--account 400` is the account in USDT. It sends nothing to the exchange and does not know what you hold. It is [installed](#alerts-without-a-paid-plan) like `alerts.py`.
 
-**Too many signals?** Untick *P: deep pullback* in the script's settings. That leaves about three signals a week instead of five, and on all prices the rules had never seen it made [the same profit](../VERSIONS.md#little-time-breakouts-only). Then use `python today.py --breakouts` and `python alerts.py --breakouts`. If that is still too much, follow fewer markets. But take every signal of those and never skip by feeling: the one you leave out may be the one that pays for all the others. A limit of three open trades is no way out: in 2026 it turned +0.13 R into −0.03 R.
+**Too many signals?** Untick *P: deep pullback* in the script's settings. That leaves about three signals a week instead of five. [In the tests](../VERSIONS.md#little-time-breakouts-only) it cost nothing over all new data, but about a quarter of the profit on the ten largest coins. Then use `python today.py --breakouts` and `python alerts.py --breakouts`. If that is still too much, follow fewer markets. But take every signal of those and never skip by feeling: the one you leave out may be the one that pays for all the others. A limit of three open trades is no way out: in 2026 it turned +0.13 R into −0.03 R.
 
 **What it feels like:** two losers for every winner, in 2026 almost three. Ten losses in a row are normal; with eight coins the longest losing run was 15 to 26 trades in every year from 2020 to 2025. Then one trade pays for all of them.
 
