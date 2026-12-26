@@ -79,6 +79,8 @@ Between the looks do nothing. No early profit.
 
 **What you give up by looking only now and then:** in [the tests](../research/experiments/looks_main.py) three to five looks a day kept about 90% of the profit, on gold and silver too, and in 2026 all of it. One look at 21:00 kept most of it as well; then set *Show the size of a running trade for* to 24.
 
+**Weekends off?** That is fine, as long as the stops rest at the exchange. With four looks a day the eight markets made 7.5% a year in [the test](../research/experiments/what_is_left.py), without Sundays 7.5%, without Saturdays and Sundays 6.9%. Two weekdays without a look cost much more: 4.4% were left. (All these numbers are far too good, because most of these years shaped the rules. Compare them only with each other.)
+
 **Times:** the script counts in UTC. India is 5 hours 30 minutes ahead, so an hourly candle closes at half past: 08:30, 09:30 and so on. Only a closed candle counts.
 
 **On the phone:** open the same saved chart in the TradingView app. Leave *Small dashboard for phones* off, because it hides the watchlist.
