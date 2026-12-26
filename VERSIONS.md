@@ -357,6 +357,8 @@ In strong years most of the profit is plain trend following; the entry rules mat
 
 **Passed:** the ten largest coins were ahead in all seven years that can be compared, and made money in every one of the eight. Inside the ten there is no clear order (places 3 to 5 +0.19 R, 6 to 8 +0.48 R). Only Bitcoin and Ether stand out: +0.72 R, above zero in each year.
 
+**For a futures trader** a quarter less is left. The same lists on [futures prices and with the funding that was really paid](research/experiments/turnover_futures.py), 2021 to 2026: +0.28 R (+0.11 to +0.45) instead of +0.37 R on spot prices, and +0.18 R instead of +0.24 R in 2026. Longs paid 0.05 R per trade in funding, shorts almost nothing.
+
 **Changed:** a rule for choosing coins. Follow only coins that were among the ten with the largest turnover in the last December, and look again once a year. [`python largest.py`](python/largest.py) lists them. The six coins of the script are on the list, so nothing changes in the script itself.
 
 **Read it with care:** the choice of coins is free of hindsight here, the rules are not. They were made on 2020 to 2025 and partly on the same coins. Only 2026 is new to the rules, but it is the year that suggested the idea. So the number to plan with stays at +0.13 R, and it is meant for the ten largest coins only. On small coins plan with nothing. Before the final test it was promised that no version would be built from its results. The idea for this one did come from 2026; the signals and exits are untouched, and the rule was tested on the seven years before.

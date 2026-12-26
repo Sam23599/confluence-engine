@@ -65,6 +65,7 @@ These numbers come from [`research/risk_simulation.py`](research/risk_simulation
 | Smaller coins, places 21 to 40 | | +0.33 R | +0.41 R | −0.02 R | +0.08 R | +0.16 R | +0.17 R | **−0.05 R** |
 
 - **Only 2026 is a test.** The rules were made on the prices of 2020 to 2025, so those years look better than they are. One good year on ten coins is no proof.
+- **On futures a quarter less is left,** [after the funding that was really paid](research/experiments/turnover_futures.py): +0.28 R instead of +0.37 R from 2021 to 2026, and +0.18 R instead of +0.24 R in 2026.
 - **Stay with the large coins.** They were ahead in every year. In the final test on 2026 27 coins together made +0.07 R, and 30 more, mostly small ones, lost 0.09 R. [`python largest.py`](python/largest.py) names the ten largest.
 - **It is mostly trend following, and that pays less and less.** Random entries with the trend made +0.74 R in 2013 to 2017 and little since 2024. A few trades a year make the whole profit.
 - **Two tests on other data** it had never seen: seven coins from 2013 to 2017 (+0.91 R, easier markets), and gold, silver and oil from 2009 to 2025 (+0.11 R, passed only just, about as much as random entries with the trend).
