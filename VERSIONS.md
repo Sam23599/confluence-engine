@@ -297,14 +297,17 @@ In strong years most of the profit is plain trend following; the entry rules mat
 | Eight coins, gold and silver | +12.4% | 6.9% | +4.6% |
 | Gold and silver alone | +1.4% | 7.2% | +2.3% |
 
-**What it brings:** about the same profit with a third less fall. The yearly numbers flatter, because the rules were made on the coins' years up to 2025.
+**What it brings:** about the same profit with a third less fall. The yearly numbers flatter: the rules were made on the coins' years up to 2025, and gold and silver were added after their 2026 had been seen. On a Bitcoin chart, which never closes, [167 of 170 gold and silver trades](research/pine_runner/check_metals.py) of 2022 to 2024 come out exactly as on their own charts.
 
 **Read it with care**
 
+- **It passed only just, and only because the costs are low.** At 0.10% costs the average is +0.08 R, below the mark. Random entries with the trend made nearly as much (+0.10 R).
+- The costs were measured on a holiday Saturday, with the real market closed. How wide the spread is on a working day is not known yet.
+- **No live signal yet.** The market opens again on Monday, 28 December, at 04:30 in India.
 - Gold and silver were picked after seeing that they did best of the four, so part of their +0.19 R is luck.
 - On their own they are nothing to live on. They lost in 2021, 2022 and 2023.
 - **Funding is not in these numbers.** In the gold rush of early 2026 a gold long paid 0.25 R per trade on average. At the rates since June it would be about 0.05 R.
-- **Leave out the closed hours.** The futures trade at weekends too, but hardly move then; the average candle shrinks and with it every stop. On the gold token PAXG the same rules made +0.07 R with the weekends and +0.16 R without (June 2021 to 2025). That is why the charts are OANDA's.
+- **Leave out the closed hours.** The futures trade at weekends and on American holidays too, but hardly move then; the average candle shrinks and with it every stop. On the gold token PAXG the same rules made +0.07 R with the weekends and +0.16 R without (June 2021 to 2025). That is why the charts are OANDA's.
 - Copper and gas are too new to judge. In their first nine months they lost.
 
 *Two faults in the data, found after the first run. The source's clock was first read an hour wrong from March to November; repaired, the average went from +0.12 to +0.11 R. And the oil candles jump whenever the source changes to the next contract month; without those jumps it is +0.12 R again (+0.02 to +0.22), with +0.08 R on Brent and −0.02 R on US oil. The verdict is the same each time.*
@@ -460,7 +463,7 @@ Changes that leave every signal and exit as it was:
 
 ## Tried and rejected
 
-About 3,600 variants were run on discovery data and 2060 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
+About 3,600 variants were run on discovery data and 4080 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
 
 | Idea | Result |
 | --- | --- |

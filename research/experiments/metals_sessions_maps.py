@@ -7,6 +7,9 @@
     session    narrow ranges of today (Asia, first hours) with a stop measured in normal days, so that costs do not eat the result
 Cells: average after costs in R, t over weeks, before costs to 2013 / from 2014.
 
+Came out: after a quiet day, with the orders in at the first look, every length from 1 to 20 days and every stop ends above zero after costs. 10 days are in the middle of it
+(+0.12 to +0.19 R, t 2.2 to 3.7). The last 24 to 120 trading hours show the same, weaker. Narrow ranges of today bring nothing.
+
     python -m experiments.metals_sessions_maps [size] [stop] [clock] [hours] [session]"""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))

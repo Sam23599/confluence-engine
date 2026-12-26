@@ -225,7 +225,7 @@ f_hourWatch(int n) =>
     int b = close > hh[1] ? 1 : close < ll[1] ? -1 : 0                                           // breakout at this close
     int x = close > e and close[1] <= e[1] ? 1 : close < e and close[1] >= e[1] ? -1 : 0         // crossed the EMA 200
     float earlier = close[720]
-    [time[1], open[1], high[1], low[1], close[1], hh[1], ll[1], a[1], e[1], b[1], x[1], earlier[1]]
+    [time[1], open[1], high[1], low[1], close[1], hh[1], ll[1], a[1], e[1], b[1], x[1], earlier[1], close[5]]       // close[5]: four hours before the last closed one
 
 f_num(float x) =>                  // 6 significant digits: 33572.9, 0.0812345
     float p = na(x) or x == 0 ? 1 : math.pow(10, 5 - math.floor(math.log10(math.abs(x))))
@@ -233,11 +233,13 @@ f_num(float x) =>                  // 6 significant digits: 33572.9, 0.0812345
 f_watch(string s) =>
     [t, da] = request.security(s, "D", f_big(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
     float q = request.security(s, "240", f_trendBefore(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
-    [tm, o, h, l, c, hh, ll, a, e, b, x, ago] = request.security(s, "60", f_hourWatch(days * 24), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
-    float t0 = t[1]                 // the trends as they stood during the hour that has just closed
-    float q0 = q[1]
-    float da0 = da[1]
-    float c4 = c[bars4h]
+    [tm, o, h, l, c, hh, ll, a, e, b, x, ago, c4] = request.security(s, "60", f_hourWatch(days * 24), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    float tKept = fixnan(t)         // while a market is closed the last value stays
+    float qKept = fixnan(q)
+    float daKept = fixnan(da)
+    float t0 = tKept[1]             // the trends as they stood during the hour that has just closed
+    float q0 = qKept[1]
+    float da0 = daKept[1]
     bool newHour = not na(tm) and tm != nz(tm[1])
     bool okS0 = shorts and not (shortRules and t0 > 0.9)
     bool up30 = not monthRule or c > ago

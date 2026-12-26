@@ -1,4 +1,42 @@
-"""Trading against a stretched move on gold, silver, US oil and Brent. Written on 26 December 2026; discovery part only (2009 to 2018).
+"""Does price come back after it has run too far? Trading against a stretched move on gold, silver, US oil and Brent, for 15 minutes to 12 hours.
+Written on 26 December 2026; discovery part only (2009 to 2018), with the clock repaired that morning.
+
+    python -m experiments.metals_reversion            all settings again, half a minute, 274 lines in the registry
+
+WHAT CAME OUT: nothing passed. 270 different settings of 17 ideas (four of them ran twice under another name). None with 300 trades or more earns +0.08 R after
+costs or reaches a t of 2; the marks are +0.08 R and 3. On gold and silver alone the best of them makes +0.035 R with t 1.5.
+R here is one normal day's range, because the stop is that far away; costs are about 0.03 of it. All settings with 300 trades or more, average per trade:
+                                                                          before costs           after costs
+     1  far from the 12-hour or 5-day average                             -0.02 to +0.02         -0.05 to -0.01
+     2  far from the day's mean price                                     -0.03 to  0.00         -0.06 to -0.03
+     3  far from yesterday's close                                        -0.05 to -0.01         -0.08 to -0.03
+     4  fast move in 5 minutes to a day, any trend (also 14)              -0.04 to  0.00         -0.07 to -0.03
+     5  back inside yesterday's range, up to half a day outside            0.00 to +0.03         -0.03 to  0.00
+     6  back inside the Asian range                                       -0.01 to  0.00         -0.04 to -0.03
+     7  quiet hours                                                        0.00 to +0.02         -0.03 to -0.01
+     8  Monday gap (only gaps of 0.2 and more show +0.03, 275 trades)     -0.02 to +0.02         -0.05 to -0.01
+     9  08:30 New York; 10 pit; London open                               -0.03 to +0.02         -0.06 to -0.01
+    11  one market ahead of its partner                                   -0.01 to +0.02         -0.04 to -0.01
+    12  pullback in the daily trend (the trend alone: +0.01 and -0.02)    -0.01 to +0.06         -0.04 to +0.03
+    13  sessions; the Asian move in oil only: up to +0.07 and +0.04       -0.03 to  0.00         -0.06 to -0.03
+    15  oil report, gold fix, settlement                                  -0.07 to +0.03         -0.09 to  0.00
+    17  resting orders against the move, stop half a day away             -0.09 to -0.03         -0.15 to -0.09
+So after a stretch these markets are as likely to go on as to come back. Orders waiting further out lose even before costs.
+
+THE STRONGEST HINT, not a finalist. Price was far outside yesterday's range today and now closes back inside: go with the return, stop one normal day away,
+out after 12 hours.
+    0.65 normal days outside     294 trades, +0.07 R, t 1.9, 7 of 10 years positive, without the 5 best weeks +0.02 R
+    0.8 normal days outside      137 trades, +0.15 R, t 2.5, 8 of 10 years positive, without the 5 best weeks +0.05 R
+    the same trades in a random direction: -0.02 to -0.06 R
+For it:     long and short alike, both halves positive, the same with the range of the last 2 or 5 days, and also when one bad tick cannot make the signal.
+Against it: too few trades. Mostly oil; gold and silver alone make +0.05 and +0.08 R with t 1.2. Half an hour of delay, and the metals lose. Nothing with the Asian
+            range, nothing measured from yesterday's close, a third or less when the 24 hours before take the place of yesterday. With six looks a day t is about 1.
+And luck:   if none of the settings with 100 trades or more earned anything, the best of them would still show t 2.6 in half of all cases, and 2.8, the best one here,
+            or more in 38% (chance() resamples the weeks of all settings together).
+
+TWO TRAPS ON THE WAY. The stop was first measured from the signal's close: after a jump before the delayed entry one silver trade had almost no risk and "earned"
+31 R. It is now measured from the last close before the entry. And the oil candles go over to the next contract without adjustment: oil trades near such a jump
+(49 in US oil, 82 in Brent, 0.3% or more) are left out by changes() and clean(). Smaller ones are still in; gold and silver have none.
 
 THE IDEAS, written down before the first run
      1  average      price is far from its 12-hour average, and comes back
@@ -16,15 +54,17 @@ What would count: the marks in metals_lab.py. Before that, a coarse look with th
 possible, stop one normal day's range away, out after 1, 4 or 12 hours. An idea is followed up only if it shows before costs on both metals or both oils
 and in both halves (2009 to 2013, 2014 to 2018). A normal day's range is the average of high minus low over the 20 days before.
 
-SECOND LIST, written after the first look (77 variants, nothing above its costs in all markets) and before running it: what the first list left out
+SECOND LIST, written after the first look (77 settings, nothing above its costs in all markets) and before running it: what the first list left out
     12  with trend   idea 4 only with the daily trend (50-day average), and falls or rises over 1 and 2 days as well
     13  sessions     yesterday's move faded from 08:00 in India, the Asian move from the London open, the London move from 08:30 New York, the US move overnight
     14  one candle   a jump of a fifth of a normal day in 5 or 15 minutes is given back
     15  events       the first 15 minutes after the oil stock report (Wednesday 10:30), the half hour before the 10:00 gold fix and before the settlement
     16  deeper       ideas 5 and 8 with larger distances: does the effect grow with the distance?
     17  resting      buy and sell orders placed at 08:00 India or at the London open, some way from the price or beyond yesterday's range, stop and target attached
+Followed up after that: 12 (a day's pullback in the trend), 13 (oil) and 16 (failed breaks), with the neighbours of every setting.
 """
 import os, sys
+from functools import lru_cache
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import numba as nb, numpy as np, pandas as pd
 import lab, metals_lab as M
@@ -117,6 +157,18 @@ def failed_roll(b, beyond, hold, n=288, back=144, **o):
     return orders(b, np.where(first_of(a), -1., np.where(first_of(z), 1., 0.)), hold, **o)
 
 
+def back_inside(b, beyond, hold=144, stop=.75, looks=None, until=1430):
+    """Idea 5 as orders placed in advance: once price is `beyond` normal days or more outside yesterday's range, a stop order waits at the broken low (buy) or high (sell)
+    for the rest of the trading day. looks = minutes at which somebody looks at the chart: the order is placed at the first look at which price still is that far
+    outside; without looks it is placed one candle after the far point. One trade at a time, the first signal of a day and side only."""
+    x = base(b); m = b["minute"]; r = []; n = len(m); eod = x["last"][x["k"]]
+    for d, px, far in ((1, x["pl"], (x["pl"] - (b["l"] if looks is None else b["c"])) / x["A"]), (-1, x["ph"], ((b["h"] if looks is None else b["c"]) - x["ph"]) / x["A"])):
+        s = np.flatnonzero((far >= beyond) & x["live"] & ((b["c"] < px) if d == 1 else (b["c"] > px)) & (np.isin(m, np.array(looks) - 5) if looks is not None else True)); s = s[np.unique(x["k"][s], return_index=True)[1]]; i = s + 2 - (looks is not None)
+        q = i < np.minimum(eod[s], n - 2); s, i = s[q], i[q]; last = eod[s] - (1435 - until) // 5; j = np.array([next((v for v in range(a, z + 1) if (b["h"][v] >= p if d == 1 else b["l"][v] <= p)), -1) for a, z, p in zip(i, last, px[s])], int).reshape(-1)
+        q = j >= 0; s, j = s[q], j[q]; r.append(pd.DataFrame(dict(i=j, last=j, dir=d, kind=1, px=px[s], sl=px[s] - d * stop * x["A"][s], out=np.minimum(j + hold, x["end"][j]), trend=x["trend"][s], s=s)))
+    e = pd.concat(r).sort_values("i"); e = e[e.out > e.i]; return e[_free(e.i.to_numpy(), e.out.to_numpy())].reset_index(drop=True)
+
+
 def turn(b, depth, back=1., hold=144, **o):
     """Failed break measured from yesterday's close: today's low was `depth` normal days or more below it, and now the first close that has taken back the share
     `back` of that fall: buy. The mirror image for highs."""
@@ -150,7 +202,7 @@ def spike(b, k, hold, at=930, wide=15, **o):
 def pair(b, n, k, hold, part="discovery", **o):
     """Trade this market back towards its partner after it ran ahead of it over n candles, both measured in their own normal day's ranges."""
     x, m = base(b), M.load(MATE[b["sym"]], b["tf"], part); y = base(m); j = np.searchsorted(m["t"], b["t"]); j = np.minimum(j, len(m["t"]) - 1); same = m["t"][j] == b["t"]
-    f = lambda q, a: (q["c"] - lab.shift(q["c"], n)) / a["A"]; z = f(b, x) - np.where(same & y["live"][j], f(m, y)[j], np.nan); return orders(b, against(z, k), hold, **o)
+    f = lambda q, a: (q["c"] - lab.shift(q["c"], n)) / a["A"]; z = f(b, x) - np.where(same & y["live"][j], f(m, y)[j], np.nan); return orders(b, against(z, k), hold, **o).assign(pair=1)
 
 
 def session(b, k, hold, frm, at, **o):
@@ -184,21 +236,53 @@ def resting(b, away, at=330, until=1230, ref="price", stop=.5, target=.5, end=14
     return pd.concat(r).sort_values(["i", "dir"]).drop_duplicates("day").sort_values("i").reset_index(drop=True)
 
 
-FINALISTS = {}                                                             # nothing yet
+FINALISTS = {}                                                             # nothing reached the marks
 
 
 # ------------------------------------------------------------------------------------------------ the looks
-COUNT = [0]
+COUNT, WEEKS = [0], []
+
+
+@lru_cache(None)
+def changes(part="discovery"):
+    """The oil candles go over to the next contract month without adjustment: jumps that nobody could earn or fade. Returns their times, for jumps of 0.3% or more
+    against the other oil that are still there later.
+    US oil: from the last price of the day before to the first live candle after the closed hour, from the 15th to the 24th, still there after three hours.
+    Brent: from one candle to the next between minutes 1280 and 1315, from the 8th to the 17th or from the 24th on, still there during the hour after."""
+    w, z = M.load("WTIUSD", "5m", part), M.load("BCOUSD", "5m", part); at = lambda q, t: np.log(q["c"][np.searchsorted(q["t"], t, side="right") - 1]) * 100
+    live = np.flatnonzero(w["h"] > w["l"]); d = w["day"][live]; o = live[w["minute"][live] >= 60]; o = o[np.unique(w["day"][o], return_index=True)[1]]; k = np.searchsorted(d, w["day"][o]); o, k = o[k > 0], k[k > 0]
+    t0, t1 = w["t"][live[k - 1]], w["t"][o]; now = at(w, t1) - at(w, t0); stays = at(w, t1 + 10_800_000) - at(w, t0) - at(z, t1 + 10_800_000) + at(z, t0); dom = pd.to_datetime(t1, unit="ms").day.to_numpy()
+    us = t1[(np.abs(now) >= .3) & (np.abs(stays) >= .3) & (now * stays > 0) & (dom >= 15) & (dom <= 24) & (t0 >= z["t"][0])]
+    t = np.intersect1d(w["t"], z["t"]); a, b = at(w, t), at(z, t); L = pd.Series(a - b); stays = L[::-1].rolling(12).median()[::-1].to_numpy() - L.rolling(12).median().shift(1).to_numpy()
+    v, ra, rb = (np.r_[0., np.diff(np.asarray(x))] for x in (L, a, b)); dom = pd.to_datetime(t, unit="ms").day.to_numpy(); m = (t % M.DAY) // 60_000
+    return dict(WTIUSD=us, BCOUSD=t[(np.abs(v) >= .3) & (np.abs(stays) >= .3) & (v * stays > 0) & (np.abs(rb) > 2 * np.abs(ra)) & (m >= 1280) & (m <= 1315) & (((dom >= 8) & (dom <= 17)) | (dom >= 24))])
+
+
+def clean(t, back=3, part="discovery"):
+    """Leaves out oil trades with a contract change (for pairs: of either oil) between `back` days before the entry and three hours after the exit."""
+    keep = np.ones(len(t), bool)
+    for s in ("WTIUSD", "BCOUSD"):
+        q = np.flatnonzero(t.sym == s); r = np.sort(np.concatenate(list(changes(part).values()))) if "pair" in t else changes(part)[s]; a = t.t.to_numpy()[q]
+        keep[q] = np.searchsorted(r, a - back * M.DAY) == np.searchsorted(r, a + (t.exit_i - t.fill_i).to_numpy()[q] * 300_000 + 10_800_000)
+    return t[keep]
+
+
+def by_week(t): w, k = np.unique(t.t.to_numpy() // lab.WEEK, return_inverse=True); return w, np.bincount(k, t.net), np.bincount(k).astype(float)
+
+
+def t_of(t):
+    if len(t) < 5: return "too few"
+    _, S, N = by_week(t); m = S.sum() / N.sum(); return f"n {len(t)} {m:+.3f} R t {m / (np.sqrt(((S - m * N) ** 2).sum()) / N.sum() * np.sqrt(len(S) / max(len(S) - 1, 1))):+.1f}"
 
 
 def show(name, t, log=True):
-    """One line of the bench, and below it what is there before costs: % of the price per market (x = times the cost), and R in both halves."""
-    COUNT[0] += log; M.summary("reversion " + name, t, log=log); y = pd.to_datetime(t.t, unit="ms").dt.year; g = t.gross * t.risk
-    print("      before costs: " + "  ".join(f"{s[:3]} {v.mean():+.3f}% ({v.mean() / M.COST[s]:+.1f}x)" for s, v in g.groupby(t.sym)) + "  | 2009-13 " + f"{t.gross[y < 2014].mean():+.3f} R, 2014-18 {t.gross[y >= 2014].mean():+.3f} R | long {t.gross[t.dir == 1].mean():+.3f}, short {t.gross[t.dir == -1].mean():+.3f}", flush=True); return t
+    """One line of the bench. Below it: metals and oils apart, what is there before costs in % of the price per market (x = times the cost), and before costs in R for both halves."""
+    COUNT[0] += log; r = M.summary("reversion " + name, t, log=log); WEEKS.append((name, r["t"], t)); y = pd.to_datetime(t.t, unit="ms").dt.year; g = t.gross * t.risk; metal = t.sym.isin(M.MARKETS[:2])
+    print(f"      metals {t_of(t[metal])} | oils {t_of(t[~metal])} | before costs: " + "  ".join(f"{s[:3]} {v.mean():+.3f}% ({v.mean() / M.COST[s]:+.1f}x)" for s, v in g.groupby(t.sym)) + f" | 2009-13 {t.gross[y < 2014].mean():+.3f} R, 2014-18 {t.gross[y >= 2014].mean():+.3f} R | long {t.gross[t.dir == 1].mean():+.3f}, short {t.gross[t.dir == -1].mean():+.3f}", flush=True); return t
 
 
 def look(fn, name=None, markets=M.MARKETS, **kw):
-    t = pd.concat([M.simulate(b, ev) for s in markets for b in [M.load(s)] for ev in [fn(b, **kw)] if len(ev)], ignore_index=True); return show(name or fn.__name__ + " " + " ".join(f"{a}={v}" for a, v in kw.items()), t)
+    t = clean(pd.concat([M.simulate(b, ev) for s in markets for b in [M.load(s)] for ev in [fn(b, **kw)] if len(ev)], ignore_index=True), 8 if kw.get("n", 0) >= 576 or kw.get("days", 1) in (2, 5) else 3); return show(name or fn.__name__ + " " + " ".join(f"{a}={v}" for a, v in kw.items()), t)
 
 
 def coarse():
@@ -273,8 +357,38 @@ def other_ranges():
     for k in (.65, .7): [look(failed_day, beyond=k, hold=h, stop=x) for h, x in ((144, .75), (96, .75), (144, .5))]
 
 
+def last_checks():
+    print("-- C without calendar days, other lengths")
+    for k, m in ((.65, 144), (.8, 72), (.8, 96), (.8, 216), (.8, 288)): look(failed_roll, beyond=k, hold=144, back=m)
+    print("-- C as stop orders placed in advance: watched all day, then with six looks a day (08:00, 12:30, 15:30, 18:00, 20:30, 23:00 in India, summer)")
+    for k in (.65, .8): [look(back_inside, beyond=k, stop=x) for x in (.75, 1.)]
+    for k in (.5, .65, .8): look(back_inside, beyond=k, looks=(330, 600, 780, 930, 1080, 1230))
+    print("-- 11 again: larger distances between the partners")
+    for n, k in ((12, .5), (48, .7), (288, 1.), (864, 1.5)): [look(pair, n=n, k=k, hold=h) for h in (48, 144)]
+
+
+def rest():
+    print("-- left over: the first half hour of London, and a wider distance in the quiet hours")
+    for k in (.1, .2): [look(spike, k=k, at=600, wide=30, hold=h) for h in (12, 48)]
+    for h in (12, 36): look(quiet, k=.25, hold=h)
+
+
+def chance(markets=M.MARKETS, least=300, draws=4000):
+    """How good would the best of all variants of this run look if none of them earned anything? The same resampled weeks for all of them, so that variants
+    which share trades count as what they are. t is worked out anew in every draw."""
+    v = [(a, *by_week(x)) for a, _, t in WEEKS for x in [t[t.sym.isin(markets)]] if len(x) >= least]; u = np.unique(np.concatenate([x[1] for x in v])); S, N = np.zeros((2, len(v), len(u)))
+    for a, x in enumerate(v): j = np.searchsorted(u, x[1]); S[a, j], N[a, j] = x[2], x[3]
+    f = lambda W, m0: (lambda n, q: (q - m0) / (np.sqrt(np.maximum(W @ (S ** 2).T - 2 * q * (W @ (S * N).T) + q ** 2 * (W @ (N ** 2).T), 1e-12)) / n))(np.maximum(W @ N.T, 1), (W @ S.T) / np.maximum(W @ N.T, 1)); own = f(np.ones((1, len(u))), 0)[0]; m = S.sum(1) / N.sum(1)
+    best = f(np.random.default_rng(1).multinomial(len(u), np.full(len(u), 1 / len(u)), draws).astype(float), m).max(1); top = np.argsort(-own)[:3]
+    print(f"\n{' '.join(x[:3] for x in markets)}: {len(v)} variants with {least} trades or more. Best three: " + "; ".join(f"{v[k][0]} ({m[k]:+.3f} R, t {own[k]:+.1f})" for k in top) + f". If none earned anything, the best would show t {np.median(best):.1f} in half of all cases and {np.percentile(best, 95):.1f} or more in one of twenty; {own[top[0]]:.1f} or more happens in {100 * (best >= own[top[0]]).mean():.0f}% of cases")
+
+
+def everything():
+    for f in (coarse, second, follow, near, other_ranges, last_checks, rest): print(f"\n== {f.__name__}"); f()
+    for least in (300, 100): chance(least=least); chance(M.MARKETS[:2], least); chance(M.MARKETS[2:], least)
+
+
 if __name__ == "__main__":
-    from functools import lru_cache
     M.load = lru_cache(None)(M.load)                                       # read every file once
-    for step in sys.argv[1:] or ["coarse"]: print(f"\n== {step}"); globals()[step]()
+    for step in sys.argv[1:] or ["everything"]: print(f"\n== {step}"); globals()[step]()
     print(f"\n{COUNT[0]} variants in this run")

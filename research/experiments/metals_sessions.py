@@ -10,6 +10,9 @@ Written on 26 December 2026. Expected before the first run:
 5. Size of the range. After a narrow one the day still has room, after a wide one the move is done.
 If none of these shows up before costs on several markets and in both halves of 2009 to 2018, the family is empty.
 
+Came out: before costs nearly every break goes on, but mostly by only 0.01 to 0.06% of the price; costs are 0.04 to 0.07%. With the stop at the other side the ranges of today
+lose 0.04 to 0.19 R. Only the levels of whole days (yesterday, 5 and 20 days) end around or just above zero, with -0.01 to +0.02 R.
+
 A person in India can act from about minute 330 to 1230 in summer and winter alike (minute m is 02:30 + m there in summer, 03:30 + m in winter).
 Ends of trades after 1230 are only used to measure, not as a rule. Both orders of a day stay in the market: nobody is there to cancel the second one.
 
@@ -48,7 +51,8 @@ def orders(b, a=60, z=600, start=None, last=840, out=1200, prev=0, stop=("range"
             hours = n: high and low of the last n trading hours before `start` instead
     start   minute from which the orders work (z if empty), last = minute at which unfilled ones are cancelled, out = end of the trade (from 1440 on: next trading day)
     stop    ("range", k) = k times the range away from the order, ("atr", k) = k times the mean daily range of 20 days; never closer than `floor` daily ranges
-    tp      target as a multiple of the risk. side: both, long, short, with or against the trend = yesterday's close above or below that of `trend` days before
+    tp      target as a multiple of the risk. side: both, long, short, with or against the trend = yesterday's close above or below that of `trend` days before;
+            trend = "4h": the price at the start above or below its average of the last 120 trading hours, i.e. of 30 four-hour candles ("240h": of 240 hours)
     width   (from, to) size of the range in daily ranges. dow = weekdays, 0 = Monday. buf = distance of the order from the range in daily ranges
     quiet   (n, x): only after n days whose ranges were on average below x daily ranges. narrowest = n: only if yesterday's range was the smallest of the last n days
     quiet24 like quiet for one day, but measured over the last 24 trading hours before `start` instead of the last calendar day
@@ -69,7 +73,8 @@ def orders(b, a=60, z=600, start=None, last=840, out=1200, prev=0, stop=("range"
     if quiet24: x, y = span(b, np.maximum(i - 288, 0), i); ok &= (i >= 288) & (np.nan_to_num((x - y) / A, nan=9.) < quiet24)
     if narrowest: ok &= lab.shift(H - L, 1) <= lab.shift(lab.lowest(H - L, narrowest), 1)
     if dow is not None: ok &= np.isin((d + 3) % 7, dow)
-    e = np.sign(lab.shift(C, 1) - lab.shift(C, 1 + trend)) if trend else np.zeros(len(d))
+    if isinstance(trend, str): q = np.clip(i - 1, 0, None); e = np.nan_to_num(np.sign(b["c"][q] - lab.sma(b["c"], 12 * (120 if trend == "4h" else int(trend[:-1])))[q]))
+    else: e = np.sign(lab.shift(C, 1) - lab.shift(C, 1 + trend)) if trend else np.zeros(len(d))
     c1 = lab.shift(C, 1); info = dict(vol=A / c1 * 100, yday=lab.shift((H - L), 1) / A, t1=np.sign(c1 - lab.shift(C, 2)), t5=np.sign(c1 - lab.shift(C, 6)), t20=np.sign(c1 - lab.shift(C, 21)), t60=np.sign(c1 - lab.shift(C, 61)))
     end = at(b, d, out) if out < 1440 else np.append(at(b, d[1:], out - 1440), len(b["t"]))
     r = np.maximum((hi - lo) * stop[1] if stop[0] == "range" else A * stop[1], floor * A); rows = []

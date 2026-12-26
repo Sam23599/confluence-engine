@@ -6,6 +6,10 @@ The highs and lows of the last 5 and 20 days had the largest. Asked here, each q
     distance   stop orders at a multiple of a normal day away from the price at a fixed time, instead of at the edge of a range
     hold       breaks of the 5- and 20-day high or low, held until the evening, the next morning or the next evening in India, with closer stops
 
+Came out: the filter that helps every kind of range in both halves is a quiet day before: +0.10 to +0.21 R before costs, against -0.03 to +0.02 R after a wide day.
+The 20-day trend helps a little.
+Moves of a fixed size away from the open make -0.07 to +0.03 R. Holding until the next day is no better than closing in the evening.
+
     python -m experiments.metals_sessions_filters [filters] [distance] [hold]"""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))

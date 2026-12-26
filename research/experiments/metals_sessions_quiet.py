@@ -8,6 +8,10 @@ Asked here:
     exits      stop, end of the trade, target, with the break of yesterday's and of the 5-day high or low
     start      when the orders are placed: first look of the day, London, pit open
 
+Came out: it falls step by step, from +0.12 R (yesterday's range) and +0.18 R (5 days) after days below half the usual size to -0.13 and -0.10 R after the widest.
+Two or three quiet days or the narrowest day of 4 or 7 show the same, no better. The evening of the same day is the best end, targets below 3 times the risk only cost
+something, and the earlier the orders are in, the better.
+
     python -m experiments.metals_sessions_quiet [smooth] [measure] [exits] [start]"""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))

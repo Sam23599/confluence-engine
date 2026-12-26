@@ -3,6 +3,8 @@
 The rule in the middle of the maps of step 4: after a day with less than 0.8 of the usual range, at the first look of the day (minute 330), a buy stop at the
 high and a sell stop at the low of the last 10 days, stop loss half a normal day away, everything closed at minute 1200.
 
+Came out: +0.119 R, t 3.4, above zero in all ten years, on all four markets, and with every setting one step up or down.
+
     parts        quiet or not in steps, level already broken at 330, hour of the entry, side, market, year, weekday
     neighbours   every setting one step up and down, one at a time
     python -m experiments.metals_sessions_detail [parts] [neighbours]"""

@@ -4,7 +4,10 @@
 
 Gold trades 23 hours a day, five days a week, Bitcoin always. The script must neither count a Friday candle again all weekend nor miss the trades that
 start or end around the closed hours. Every trade of the engine on gold's own candles must be announced once, with the same stop, on the first Bitcoin
-candle after gold's next candle has opened. Needs get_history.py and get_commodities.py."""
+candle after gold's next candle has opened. Needs get_history.py and get_commodities.py.
+
+Result on 26 December 2026: 167 of 170 trades are the same. The others: one before both sides had settled, one while Binance's spot market stood still
+(24 March 2023, no Bitcoin candle), one where the daily close was within 0.03% of an average (15 February 2022)."""
 import json, os, re, subprocess, sys, tempfile
 import numpy as np, pandas as pd
 
@@ -15,14 +18,14 @@ WHERE = os.environ.get("METALS", "commodities"); H, SCRIPT = 3_600_000, os.path.
 
 
 def utc(t):
-    """From the clock of get_commodities.py (New York + 7 hours) to UTC."""
-    ny = pd.to_datetime(np.asarray(t), unit="ms") - pd.Timedelta(hours=7)
+    """From the clock used here (New York + 6 hours, so that a day starts when gold opens at 18:00) to UTC."""
+    ny = pd.to_datetime(np.asarray(t), unit="ms") - pd.Timedelta(hours=6)
     return ny.tz_localize("America/New_York", ambiguous=np.ones(len(ny), bool), nonexistent="shift_forward").tz_convert("UTC").tz_localize(None).astype("datetime64[ms]").astype("int64").to_numpy()
 
 
 def metal(sym, lo, hi):
     """Hourly candles as on an OANDA chart (no candle for 17:00-18:00 New York), and the 4-hour and daily ones made from them."""
-    b = lab.bars(sym, "1h", WHERE); k = ((b["t"] // H) % 24 != 0) & (b["t"] >= lo) & (b["t"] < hi); b = {x: b[x][k] for x in ("t", "o", "h", "l", "c", "v", "qv", "n", "tb")}
+    b = lab.bars(sym, "1h", WHERE); k = ((b["t"] // H) % 24 != 0) & (b["t"] >= lo) & (b["t"] < hi); b = {x: b[x][k] for x in ("t", "o", "h", "l", "c", "v", "qv", "n", "tb")}; b["t"] = b["t"] - H
     return b, {tf: lab.resample(b, s) for tf, s in (("240", 4 * H), ("D", 24 * H))}
 
 

@@ -14,6 +14,12 @@ Marks for a finalist
     check       average above zero with t of 1.65 or more, and better than random direction
     final       the same again
 Anything that misses a mark is written down as rejected. "Nothing passed" is an acceptable result.
+Added on 26 December at 11:20, before any finalist was known
+    oil         the candles jump when the source changes to the next contract month. Oil is run through without_rolls() of experiments/metals_momentum.py
+                in the check and the final part. A finalist that needs oil's raw candles to pass has failed.
+    futures     last step for gold and silver: the same rule on the futures candles of XAUUSDT and XAGUSDT since they exist (December 2025, January 2026),
+                because the gap between futures and spot moves by about 0.2%, as much as a day trade's stop. The average has to stay above zero.
+    paper       whatever passes everything starts on paper. There is no live signal of it before the end of this project day.
 
 Time is New York time plus 7 hours: a trading day runs from minute 0 (17:00 in New York) to minute 1440, Monday to Friday. London opens at minute 600
 (03:00 New York), the US metal and energy pits at 920 and 960 (08:20, 09:00), US stocks at 990 (09:30). 17:00-18:00 New York (minutes 0-59) has no trading.

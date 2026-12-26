@@ -42,7 +42,7 @@ For the main edition, as a share of the account per trade. Coins fall together, 
 | 8 to 10 | 0.1% (default) |
 
 - **What to expect:** a typical year brings 2 to 3% before tax. About 1 year in 3 ends with a loss.
-- **That is less than a bank pays.** A one-year deposit at India's largest bank [earns 6.5%](https://www.businessworld.in/article/sbi-raises-fd-rates-by-up-to-30-bps-from-december-15-638317) (December 2026), without work or risk. So see this as something next to a deposit, not instead of one. The positions are small enough for that: at the default risk and 3 times leverage, a fifth of the money at the exchange was always enough in [the tests](research/experiments/exposure.py). The rest can stay in the bank.
+- **That is less than a bank pays.** A one-year deposit at India's largest bank [earns 6.5%](https://www.businessworld.in/article/sbi-raises-fd-rates-by-up-to-30-bps-from-december-15-638317) (December 2026), without work or risk. So see this as something next to a deposit, not instead of one. The positions are small enough for that: at the default risk and 3 times leverage, a quarter of the money at the exchange was always enough in [the tests](research/experiments/exposure.py). The rest can stay in the bank.
 - **Stop and review** when the account is 15% below its peak.
 - **Why not risk more?** At 2% per trade on ten coins, the typical worst fall within one year was 74% of the account.
 
@@ -55,7 +55,7 @@ These numbers come from [`research/risk_simulation.py`](research/risk_simulation
 | **Six coins, gold and silver** (2.4) | +1.6% | +11.1% | +22.7% | +17.2% | +3.3% | +6.3% | +12.8% | +14.7% | **+4.9%** | 5.1% |
 | Eight coins (2.3) | +3.4% | +8.7% | +24.8% | +21.7% | +3.7% | +11.8% | +11.7% | +10.3% | **+2.3%** | 7.5% |
 
-The rules were built on the years before 2026, so those flatter. 2026 is what to go by.
+Read this table with care. The rules were built on the coins' years before 2026, so those flatter, and gold and silver were added after their 2026 had been seen. The honest guide is the +2.3% of the eight coins in 2026. What gold and silver add with some certainty is not more profit but smaller falls. Funding is not included.
 
 - **A stop is not a guaranteed price.** In a flash crash it can be filled far below.
 - **Small accounts:** CoinDCX futures takes no order below $60 for BTC, $24 for ETH and $6 for the other default markets. For all eight at 0.1% you need about $3,400. With less than $1,000 follow only three at 0.3%, for example SOL, BNB and gold: about $250 is enough for that. Never round a position up.
@@ -77,7 +77,7 @@ Average result per unit of risk, after 0.14% costs for buying and selling togeth
 - Only the last column is a test. The rules were chosen with the others in view, so those flatter.
 - **2026 was a falling year:** Bitcoin lost 44%, and the crashes did not bounce. The scalp lives on bounces.
 - **A second test on 2013 to 2017,** older years this project had never touched either, went well for both: main +0.91 R, scalp +0.25 R. Markets were easier then, so 2026 counts more.
-- **A third test on gold, silver and oil,** 2009 to 2025, was passed by the main edition, but only just: +0.11 R. The scalp failed it.
+- **A third test on gold, silver and oil,** 2009 to 2025, was passed by the main edition, but only just: +0.11 R at the low costs those markets have, about as much as random entries with the trend. The scalp failed it.
 - **The main edition is mostly trend following, and that pays less and less.** Random entries with the trend made +0.74 R in 2013 to 2017 and next to nothing since 2025. A few trades a year make the whole profit.
 
 The whole story is in **[VERSIONS.md](VERSIONS.md)**: every version, what was wrong with the one before it, what changed, and the ideas that failed.
