@@ -1,10 +1,10 @@
 """The alerts of the two TradingView scripts without a paid TradingView plan: this program watches the coins itself.
 
     python alerts.py                                      the eight default coins, notifications on this Mac
-    python alerts.py BTC ETH SOL --main-risk 0.24 --scalp-risk 0.48
-    python alerts.py --max-main 3 --main-risk 0.16        never more than three main trades at once, later signals are left out
+    python alerts.py BTC ETH SOL --main-risk 0.3          your own coins and risk
+    python alerts.py --no-scalp                           the main edition only
     python alerts.py --longs-only                         no shorts, for spot accounts
-    python alerts.py --steady --marks                     the other exit styles; --no-main or --no-scalp to leave one out
+    python alerts.py --steady --marks                     the other exit styles
     python alerts.py --test                               send one test message and stop
     python alerts.py --report                             what became of the signals so far
 
@@ -12,7 +12,8 @@ On the phone, through Telegram: create a bot with @BotFather, send it any messag
 it gave you. The first start prints your chat number; after that use both.
     TELEGRAM_TOKEN=123:abc TELEGRAM_CHAT=4567 python alerts.py
 
-Risk per trade: see the table in the README. The defaults fit 8 to 10 coins with both editions on one account.
+Messages of the scalp edition begin with PAPER: it lost money in its final test on 2026, so follow it without real money.
+Risk per trade: see the table in the README. The default fits 8 to 10 coins.
 
 It never sends an order and needs no exchange key. It only works while the computer is on (macOS: caffeinate -i python alerts.py).
 Signals, exits and stops come from engine_v2, the same rules as the scripts. They are kept in ../live/alerts.jsonl.
@@ -28,6 +29,7 @@ TOKEN, CHAT = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT")
 API = "https://api.telegram.org/bot%s/%s"
 LATE = {"main": 12 * 3600, "scalp": 300}                    # seconds after which a new trade is no longer worth taking
 OUT = queue.Queue()                                        # messages on their way to the phone
+PAPER = "PAPER: "                                          # in front of every scalp message, since the scalp failed its final test
 READY = .75                                                # share of the needed fall at which "get ready" is sent; again only after it was below half
 
 
@@ -62,8 +64,9 @@ def phone():
 
 def words(e, sides, risk):
     """The message for one ledger line, or None. sides: trade id -> side, risk: edition -> % of the account per trade."""
-    v = V.VERSIONS.get(e.get("version", "")); ev, coin = e["ev"], e.get("coin")
+    v = V.VERSIONS.get(e.get("version", ""))
     if v is None: return None
+    ev, coin = e["ev"], (PAPER if v.edition == "scalp" else "") + e.get("coin", "")
     if ev == "signal":
         su = next(s for s in v.setups if s.key == e["setup"]); ref, stop, late = e["price"], e["stop"], e["lag_s"]
         sides[e["id"]] = e["side"]
@@ -97,7 +100,7 @@ def ready(tr, v, armed):
             if armed.get(coin, True) and done < 1 and (v.name, coin) not in tr.pos:
                 k, day = V.FALL_H * V.HOUR // ch["step"], tr.arr(coin, "1d")
                 level = ch["c"][-k] - need * V.seen(ch, day, V.atr(day))[-1]                      # what the next candle has to close at
-                out.append(f"{coin} GET READY, no buy yet | fell {r['fall'][-1]:.2f} of the {need:.2f} daily ATRs needed | wait for the BUY message; now it would take a 5-minute close at or below {num(level)}, and that level moves | price now {num(ch['c'][-1])}")
+                out.append(f"{PAPER}{coin} GET READY, no buy yet | fell {r['fall'][-1]:.2f} of the {need:.2f} daily ATRs needed | wait for the BUY message; now it would take a 5-minute close at or below {num(level)}, and that level moves | price now {num(ch['c'][-1])}")
             armed[coin] = False
     return out
 
@@ -105,11 +108,11 @@ def ready(tr, v, armed):
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("coins", nargs="*", default="BTC ETH SOL XRP BNB DOGE ADA LINK".split())
-    a.add_argument("--main-risk", type=float, help="%% of the account per main trade (0.08, or 0.1 without the scalp)")
-    a.add_argument("--scalp-risk", type=float, help="%% of the account per scalp (0.16, or 0.2 without the main edition)")
+    a.add_argument("--main-risk", type=float, default=.1, help="%% of the account per main trade (0.1)")
+    a.add_argument("--scalp-risk", type=float, default=.2, help="%% of the account per scalp (0.2), on paper")
     a.add_argument("--spot", action="store_true", help="read Binance spot prices (default: perpetual futures, the same prices as CoinDCX futures)")
     a.add_argument("--fall", type=float, default=1.25, help="fall that makes a scalp in a daily uptrend, in daily ATRs (1.25; 1.0 gives more signals and less profit on each)")
-    a.add_argument("--max-main", type=int, default=999, help="most main trades open at once (the scalp has no limit: its later buys earn the most)")
+    a.add_argument("--max-main", type=int, default=999, help="most main trades open at once, later signals are left out (3 did better than no limit until 2025 and worse in 2026)")
     for f, h in (("longs-only", "no shorts, for spot accounts"), ("steady", "main: sell half at a profit of 1 R"), ("marks", "scalp: two take-profits instead of 4 hours"),
                  ("no-main", "leave out the main edition"), ("no-scalp", "leave out the scalp edition"), ("test", "send one test message and stop"), ("report", "show what became of the signals so far")):
         a.add_argument("--" + f, action="store_true", help=h)
@@ -138,8 +141,7 @@ def main():
     trading = {x["symbol"] for x in info if x["status"] == "TRADING"}; wrong = [c.removesuffix("USDT") for c in T.COINS if c not in trading]
     if wrong: raise SystemExit(f"Not traded against USDT on Binance {'spot' if a.spot else 'futures'}: " + ", ".join(wrong))
     old = T.read()
-    share = .8 if len(use) == 2 else 1                                     # both editions on one account: a fifth less on each
-    risk = dict(main=a.main_risk or .1 * share, scalp=a.scalp_risk or .2 * share)
+    risk = dict(main=a.main_risk, scalp=a.scalp_risk)
     sides, day = {e["id"]: e["side"] for e in old if e["ev"] == "signal"}, [0]                  # 0: the note with the stops also comes right after every start
 
     T.MISSED = {e["id"] for e in old if e["ev"] == "signal" and e["version"] in V.VERSIONS and e["lag_s"] > LATE[V.VERSIONS[e["version"]].edition]}
@@ -160,12 +162,14 @@ def main():
         # once a day, silently: still running, and where the stops of the open trades belong now
         if T.now() // V.STEP["1d"] == day[0] or any(blind.values()): return
         day[0] = T.now() // V.STEP["1d"]
-        open_ = [f"{k[1]} {'LONG' if p.dir == 1 else 'SHORT'} {V.SETUP_NAMES[p.s.key]}: stop now {num(p.stop)}" for k, p in tr.pos.items() if p.id not in T.MISSED]
+        # plan: signalled in the hour that is still running, so the user may hold it already
+        held = [(k, x["dir"], x["setup"], x["stop"], x["id"]) if isinstance(x, dict) else (k, x.dir, x.s.key, x.stop, x.id) for k, x in (*tr.pos.items(), *tr.plan.items())]
+        open_ = [f"{PAPER if rules[k[0]].edition == 'scalp' else ''}{k[1]} {'LONG' if d == 1 else 'SHORT'} {V.SETUP_NAMES[su]}: stop now {num(stop)}" for k, d, su, stop, i in held if i not in T.MISSED]
         send("Daily note | still watching " + str(len(T.COINS) - len(blind)) + " coins | " + (" | ".join(open_) or "no open trades"), quiet=True)
 
     scalp, armed, blind = [k for k in use if k[0] == "s"], {}, {}         # blind: coin -> since when it has no prices, 0 once the user knows
     rules = {k: replace(V.VERSIONS[k], fall_up=a.fall) if k in scalp else V.VERSIONS[k] for k in use}
-    send("Watching | " + ", ".join(c.removesuffix("USDT") for c in T.COINS) + f" ({'spot' if a.spot else 'futures'} prices) | risk per trade: " + ", ".join(f"{V.VERSIONS[k].edition} {risk[V.VERSIONS[k].edition]:.2g}%" for k in use)
+    send("Watching | " + ", ".join(c.removesuffix("USDT") for c in T.COINS) + f" ({'spot' if a.spot else 'futures'} prices) | risk per trade: " + ", ".join(f"{V.VERSIONS[k].edition} {risk[V.VERSIONS[k].edition]:.2g}%" + " on paper" * (k in scalp) for k in use)
          + " | silent until something happens; Ctrl+C stops it", quiet=True)
     # trades that were open at the last start are followed to their end, whatever the coins and options are now
     T.ONLY, ended = {(k, c) for k in use for c in T.COINS}, {e["id"] for e in old if e["ev"] in ("close", "void")}

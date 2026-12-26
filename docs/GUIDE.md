@@ -2,7 +2,10 @@
 
 From pasting a script to placing the first trade. The exact rules are in [RULES.md](RULES.md), how they came about and how they tested in [VERSIONS.md](../VERSIONS.md). Version 1 has [its own old guide](GUIDE_V1.md).
 
-> **Before you use real money:** nobody has run these scripts on tradingview.com yet, so do the [five-minute check](#five-minute-check) first. The final test, on prices of 2026 that the rules have never seen, is not done yet. Then follow a few signals without money; TradingView's *Trading Panel* has a free *Paper Trading* account for that.
+> **Before you use real money**
+> - **Use the main edition only.** In the final test, on prices of 2026 that the rules had never seen, it earned a little (+0.07 R per trade). The scalp edition lost (−0.18 R): follow it on paper.
+> - Nobody has run these scripts on tradingview.com yet. Do the [five-minute check](#five-minute-check) first.
+> - Then follow a few signals without money. TradingView's *Trading Panel* has a free *Paper Trading* account for that.
 
 **Contents:** [Which script](#which-script) · [Words](#words) · [Set it up](#set-it-up) · [Five-minute check](#five-minute-check) · [Create the alert](#create-the-alert) · [Alerts without a paid plan](#alerts-without-a-paid-plan) · [What each message means](#what-each-message-means) · [Main edition](#main-edition) · [Main in a few looks a day](#main-in-a-few-looks-a-day) · [Scalp edition](#scalp-edition) · [When something looks wrong](#when-something-looks-wrong)
 
@@ -11,7 +14,7 @@ From pasting a script to placing the first trade. The exact rules are in [RULES.
 | You want | Use | Chart | How often it speaks, eight coins, 2021 to 2025 |
 | --- | --- | --- | --- |
 | Few decisions, trades that run for days, long and short | [`confluence_main.pine`](../pine/confluence_main.pine) | **1h**. 5m and 15m work too, but not on a free plan | About 6 signals a week, almost no week without one |
-| Short trades of up to 4 hours after a crash, buys only | [`confluence_scalp.pine`](../pine/confluence_scalp.pine) | 5m | About 2 a week, but in bursts: 6 weeks in 10 had none, the busiest had 32, and in 2022 it was silent for 160 days |
+| Short trades of up to 4 hours after a crash, buys only. **On paper: it failed its final test** | [`confluence_scalp.pine`](../pine/confluence_scalp.pine) | 5m | About 2 a week, but in bursts: 6 weeks in 10 had none, the busiest had 32, and in 2022 it was silent for 160 days |
 
 If you want several scalps every day: nothing tested here made money at that pace.
 
@@ -87,9 +90,9 @@ Next time, skip the first and the third line. If the test message does not appea
 
 | Start it like this | To get |
 | --- | --- |
-| `python alerts.py` | The eight default coins, both editions, risk as in the [risk table](../README.md#how-much-to-risk) |
-| `python alerts.py BTC ETH SOL --main-risk 0.24 --scalp-risk 0.48` | Your own coins and risk |
-| `python alerts.py --max-main 3 --main-risk 0.16` | Never more than three main trades at once |
+| `python alerts.py` | The eight default coins, both editions. Scalp messages begin with **PAPER** |
+| `python alerts.py --no-scalp` | The main edition only |
+| `python alerts.py BTC ETH SOL --main-risk 0.3` | Your own coins and risk, see the [risk table](../README.md#how-much-to-risk) |
 | `python alerts.py --spot --longs-only` | Spot prices and no shorts, for a spot account |
 | `python alerts.py --report` | What became of the signals so far |
 | `caffeinate -i python alerts.py` | The same, and the Mac does not fall asleep |
@@ -185,6 +188,7 @@ You don't have to sit at the chart. Look three to five times a day, for example 
 | 2025, the same ten | +0.33 R | +0.29 R | +0.29 R | +0.29 R | +0.30 R |
 | 2020 to 2025, 7 other coins | +0.27 R | +0.26 R | +0.25 R | +0.25 R | +0.24 R |
 | 2018 to 2019, 8 coins | +0.48 R | +0.46 R | +0.45 R | +0.46 R | +0.41 R |
+| **2026, 27 coins: the final test** | **+0.07 R** | **+0.10 R** | **+0.09 R** | **+0.11 R** | **+0.10 R** |
 
 On **futures prices** the picture is the same: four looks made +0.44 R instead of +0.49 R (2020 to 2024) and +0.28 R instead of +0.34 R (2025). Funding costs another 0.03 R.
 
@@ -202,11 +206,13 @@ python today.py --inr 40000
 
 It reads your account size in rupees (or `--account 400` in USDT), takes 0.1% risk per trade unless you say `--risk 0.3`, and sends nothing to the exchange. It is [installed](#alerts-without-a-paid-plan) like `alerts.py`. On CoinDCX, attach the stop in the order form while you place the order.
 
-**Too many signals?** Never skip by feeling; the one you leave out may be the one that pays for all the others. A fixed limit is fine: hold at most three main trades at once, take the first ones that come, and leave out the rest until one closes. In all four test groups that gave a higher average per trade and smaller falls, with about a third fewer trades. It also allows twice the risk per trade, see the [risk table](../README.md#how-much-to-risk).
+**Too many signals?** Follow fewer coins, and take every signal of those. Never skip by feeling; the one you leave out may be the one that pays for all the others. A limit of three open trades is no way out either: it helped in the years up to 2025, but in 2026 it turned +0.13 R into −0.03 R.
 
 **What it feels like:** two losers for every winner. Ten losses in a row are normal; with eight coins the longest losing run was 15 to 26 trades in every year from 2020 to 2025. Then one trade pays for all of them.
 
 ## Scalp edition
+
+> **Paper only.** In the final test the scalp lost: 102 trades in 2026, 37% won, −0.18 R on average. The crashes of that year did not bounce within four hours. Both exits and the easier trigger lost too. The numbers below from earlier years flatter, because the rules were chosen on those years. Watch it, keep a record, and use money only after it has earned its way back.
 
 ![A SOL trade: price falls 1.9 normal days' range in four hours, closes below the blue trigger line, and rebounds to both take-profits within three hours](images/example-scalp.png)
 
@@ -235,7 +241,7 @@ It reads your account size in rupees (or `--account 400` in USDT), takes 0.1% ri
 
 Two minutes late costs up to a third of the profit, five minutes almost half. If you cannot act within about five minutes, skip the trade. Buy orders placed in advance are no way out: tested with four looks a day, they made +0.24 R in 2020 to 2024 but nothing in 2025. Half of all signals came between 15:00 and 24:00 UTC (20:30 to 05:30 in India).
 
-**What is left when you act on phone alerts?** Orders 5 minutes late, only between 07:00 and 23:00 in India, at most three trades at once: +0.14 R instead of +0.50 R in 2020 to 2024, +0.06 R instead of +0.42 R in 2025 ([test](../research/experiments/scalp_phone.py)). By hand the scalp is hardly worth it. It is a job for a program that places the orders by itself.
+**What is left when you act on phone alerts?** Orders 5 minutes late, only between 07:00 and 23:00 in India, at most three trades at once: +0.14 R instead of +0.50 R in 2020 to 2024, +0.06 R instead of +0.42 R in 2025 ([test](../research/experiments/scalp_phone.py)). By hand the scalp is hardly worth it, even if it recovers. It would be a job for a program that places the orders by itself.
 
 **Which exit?** *Hold 4 hours* wins about 6 in 10 and earns more. *Two take-profits* wins about 7 in 10, but it needs an order within seconds: two minutes of delay cost half of its profit.
 
@@ -246,7 +252,7 @@ Two minutes late costs up to a third of the profit, five minutes almost half. If
 | You see | Why |
 | --- | --- |
 | No scalp signal for weeks | Normal. A coin is in a full daily downtrend about a third of the time, and then there are none. |
-| You want more scalps | Set *Daily trend up* to 1.0 in the script (`--fall 1.0` in `alerts.py`). That gives about 70% more signals, but each earned less: +0.35 R instead of +0.50 R in 2020 to 2024, +0.14 R instead of +0.36 R in 2025. Placed by hand a few minutes late, little of that is left. Below 0.9 there was nothing in 2025. |
+| You want more scalps | Set *Daily trend up* to 1.0 in the script (`--fall 1.0` in `alerts.py`). That gives about 70% more signals, but each earned less: +0.35 R instead of +0.50 R in 2020 to 2024, +0.14 R instead of +0.36 R in 2025, and −0.09 R in 2026. Below 0.9 there was nothing in 2025 either. |
 | Different trades on 5m and 1h (main) | About 8 in 10 are the same. The average result was alike. Follow one chart per coin. |
 | The watchlist and the coin's own chart differ slightly | The coin's own chart is the reference. The main watchlist speaks one candle later. |
 | "Use normal candles" | The chart is set to Heikin Ashi, Renko or similar. |

@@ -19,10 +19,13 @@
 //   because such falls tend to bounce.
 //
 // WHAT TO EXPECT
+//   Final test on 2026, a year these rules had never seen: +0.07 R per trade on 27 coins (R = the amount risked). That is a
+//   profit, but far less than in the years the rules were made on, and too little to prove them. Plan with 2 to 3% a year at
+//   the default risk, before tax, and with a loss in 1 year out of 3.
 //   This is trend following: about 2 trades in 3 lose, and about 1 trade in 35 makes the whole profit. Picking signals by
-//   feeling or closing winners early is likely to turn it into a loss. A fixed limit is fine: three open trades at most,
-//   first come first served. There is no hurry: looking at the chart four times a day, joining what is up to 12 hours old and
-//   moving the stops then, kept about 90% of the profit in tests.
+//   feeling or closing winners early is likely to turn it into a loss. If the signals are too many, follow fewer coins.
+//   There is no hurry: looking at the chart four times a day, joining what is up to 12 hours old and moving the stops then,
+//   kept about 90% of the profit in tests.
 //
 // NO REPAINTING: signals are read when a candle closes and filled at the next open. Higher-timeframe values always come
 // from the last candle that has fully closed.
