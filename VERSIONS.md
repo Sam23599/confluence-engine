@@ -274,7 +274,7 @@ In strong years most of the profit is plain trend following; the entry rules mat
 
 **Gap in 2.3:** all eight markets of the watchlist are coins. Coins rise and fall together, and in 2026 they offered little: +2.3% for the year with a fall of 7.4% on the way.
 
-**The way out:** CoinDCX also lists futures on gold (XAU), silver (XAG), oil, gas and copper, and takes 0.0118% per order for them instead of 0.059%. Buying and selling 500 USDT cost 0.02% on gold and 0.05% on silver, against 0.12 to 0.14% on coins.
+**The way out:** CoinDCX also lists futures on gold (XAU), silver (XAG), oil, gas and copper, and takes 0.0118% per order for them instead of 0.059% (tax included). Buying and selling 500 USDT cost 0.02% on gold and 0.05% on silver, against 0.12 to 0.14% on coins.
 
 **The exam:** the rules of 2.3, untouched, on gold, silver, US oil and Brent, 2009 to 2025, at 0.06% costs. The [test and its marks](research/experiments/commodities.py) were committed before the first candle was read: +0.10 R or more, and the whole 90% range above zero.
 
@@ -302,6 +302,7 @@ In strong years most of the profit is plain trend following; the entry rules mat
 **Read it with care**
 
 - **It passed only just, and only because the costs are low.** At 0.10% costs the average is +0.08 R, below the mark. Random entries with the trend made nearly as much (+0.10 R).
+- **The low fee is a special offer.** [CoinDCX cut it in June 2026](https://coindcx.com/blog/announcements/coindcx-lowers-commodity-trading-brokerage), names no end date and can take it back. At the coins' costs of 0.14% gold and silver together still make +0.11 R, but the range then reaches below zero (−0.03 to +0.25).
 - The costs were measured on a holiday Saturday, with the real market closed. How wide the spread is on a working day is not known yet.
 - **No live signal yet.** The market opens again on Monday, 28 December, at 04:30 in India.
 - Gold and silver were picked after seeing that they did best of the four, so part of their +0.19 R is luck.
@@ -463,7 +464,7 @@ Changes that leave every signal and exit as it was:
 
 ## Tried and rejected
 
-About 3,600 variants were run on discovery data and 4080 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
+About 3,600 variants were run on discovery data and 4300 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
 
 | Idea | Result |
 | --- | --- |

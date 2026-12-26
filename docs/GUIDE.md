@@ -215,7 +215,7 @@ Give it all the money you set aside for this, in rupees (or `--account 400` in U
 
 ### Gold and silver
 
-New in 2.4. They move on their own, not with the coins, and CoinDCX takes only 0.0118% per order for them, a fifth of the fee for coins. In the tests, putting them in the places of ADA and LINK kept the profit and made the deepest fall a third smaller.
+New in 2.4. They move on their own, not with the coins, and CoinDCX takes only 0.0118% per order for them, a fifth of the fee for coins. That is [a special offer since June 2026](https://coindcx.com/blog/announcements/coindcx-lowers-commodity-trading-brokerage) without an end date, so look at the fee in the order form now and then. In the tests, putting them in the places of ADA and LINK kept the profit and made the deepest fall a third smaller.
 
 - **At the exchange** they are the futures **XAU** and **XAG**, in the same list as the coins.
 - **On TradingView** they are `OANDA:XAUUSD` and `OANDA:XAGUSD`, already set as watchlist markets 7 and 8. Don't use the futures chart (`BINANCE:XAUUSDT.P`): it also runs at weekends, when gold hardly moves. The average candle shrinks then, and the stops end up far too close.
