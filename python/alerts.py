@@ -2,8 +2,10 @@
 
     python alerts.py                                      the eight default coins, notifications on this Mac
     python alerts.py BTC ETH SOL --main-risk 0.3 --scalp-risk 0.6
+    python alerts.py --max-main 3 --main-risk 0.2         never more than three main trades at once, later signals are left out
     python alerts.py --steady --marks                     the other exit styles; --no-main or --no-scalp to leave one out
     python alerts.py --test                               send one test message and stop
+    python alerts.py --report                             what became of the signals so far
 
 On the phone, through Telegram: create a bot with @BotFather, send it any message, then start this program with the token
 it gave you. The first start prints your chat number; after that use both.
@@ -69,7 +71,8 @@ def main():
     a.add_argument("coins", nargs="*", default="BTC ETH SOL XRP BNB DOGE ADA LINK".split())
     a.add_argument("--main-risk", type=float, default=.1, help="%% of the account per trade, main edition")
     a.add_argument("--scalp-risk", type=float, default=.2, help="%% of the account per trade, scalp edition")
-    for f in ("steady", "marks", "no-main", "no-scalp", "test"): a.add_argument("--" + f, action="store_true")
+    a.add_argument("--max-main", type=int, default=999, help="most main trades open at once (the scalp has no limit: its later buys earn the most)")
+    for f in ("steady", "marks", "no-main", "no-scalp", "test", "report"): a.add_argument("--" + f, action="store_true")
     a = a.parse_args()
     if TOKEN and not CHAT:
         got = requests.get(API % (TOKEN, "getUpdates"), timeout=15).json().get("result", [])
@@ -79,6 +82,13 @@ def main():
     use = ([] if a.no_main else ["v2.3 steady" if a.steady else "v2.3"]) + ([] if a.no_scalp else ["s1.5 marks" if a.marks else "s1.5"])
     T.COINS = [c.upper().removesuffix("USDT") + "USDT" for c in a.coins]
     T.LEDGER, T.STATUS = (os.path.join(T.HERE, "..", "live", f) for f in ("alerts.jsonl", "status_alerts.json"))
+    if a.report: return T.report() if os.path.exists(T.LEDGER) else print("Nothing recorded yet.")
+    try:
+        info = {c: requests.get("https://api.binance.com/api/v3/exchangeInfo", params=dict(symbol=c), timeout=15).json() for c in T.COINS}
+    except requests.RequestException:
+        raise SystemExit("Binance cannot be reached. Check the internet connection and start again.")
+    wrong = [c.removesuffix("USDT") for c, x in info.items() if x.get("symbols", [{}])[0].get("status") != "TRADING"]
+    if wrong: raise SystemExit("Not traded against USDT on Binance: " + ", ".join(wrong))
     old = [json.loads(x) for x in open(T.LEDGER)] if os.path.exists(T.LEDGER) else []
     sides, risk, day = {e["id"]: e["side"] for e in old if e["ev"] == "signal"}, dict(main=a.main_risk, scalp=a.scalp_risk), [T.now() // V.STEP["1d"]]
 
@@ -94,7 +104,7 @@ def main():
         send("Daily note | still watching " + str(len(T.COINS)) + " coins | " + (" | ".join(open_) or "no open trades"), quiet=True)
 
     send("Watching | " + ", ".join(c.removesuffix("USDT") for c in T.COINS) + " | rules " + " and ".join(use), quiet=True)
-    T.main({k: V.VERSIONS[k] for k in use}, tell, daily)
+    T.main({k: V.VERSIONS[k] for k in use}, tell, daily, {k: a.max_main for k in use if k[0] == "v"})
 
 
 if __name__ == "__main__":
