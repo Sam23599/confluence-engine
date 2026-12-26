@@ -17,8 +17,9 @@
 //   because such falls tend to bounce.
 //
 // WHAT TO EXPECT
-//   This is trend following: about 2 trades in 3 lose, and about 1 trade in 35 makes the whole profit. Skipping signals or
-//   closing winners early is likely to turn it into a loss. There is no hurry: a few hours late changed little in tests.
+//   This is trend following: about 2 trades in 3 lose, and about 1 trade in 35 makes the whole profit. Picking signals by
+//   feeling or closing winners early is likely to turn it into a loss. A fixed limit is fine: three open trades at most,
+//   first come first served. There is no hurry: joining up to 6 hours late cost about a tenth of the profit in tests.
 //
 // NO REPAINTING: signals are read when a candle closes and filled at the next open. Higher-timeframe values always come
 // from the last candle that has fully closed.
