@@ -100,5 +100,5 @@ How to install and start the Python side is in the [guide](docs/GUIDE.md#alerts-
 
 - **Taxes are not included.** Where every winning trade is taxed and losing trades cannot be subtracted, the careful estimate turns into a loss: at 30% about −0.09 R per trade. India taxes spot crypto [this way](https://www.incometaxindia.gov.in/w/section-115bbh). For futures CoinDCX says there is [no fixed 30%](https://support.coindcx.com/articles/tax-in-crypto/what-tax-rate-is-applicable-on-gains-from-crypto-futures-and-options/6a578c07733d5685554f01fb), but advisers disagree. Ask yours before you use real money.
 - Both scripts pass TradingView's own compiler and match the Python engine trade by trade in a local Pine runtime. The averages and ATRs they are built from [agree with TradingView's own numbers](research/pine_runner/tv_values.py) for all eight coins. That is still not the same as having run on tradingview.com.
-- Only coins that still exist were tested, and besides them gold, silver and oil. No stocks, no currencies.
+- Only coins that still exist were tested. Besides coins the main edition earns something on gold and silver, next to nothing on oil, and nothing on currencies and stock indices.
 - This is a research project, not financial advice. Simulated results do not predict future ones, and trading with leverage can lose more than you planned.

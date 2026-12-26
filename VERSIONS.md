@@ -359,7 +359,9 @@ In strong years most of the profit is plain trend following; the entry rules mat
 - Added up, the new sets made 1,220 R with both entries and 1,193 R with breakouts only, in 5,300 against 3,430 trades: **the same profit with a third less work.**
 - On the account (2.4, 0.1% risk, 2018 to 2026): 163 instead of 257 trades a year, +9.0% instead of +10.6% a year, deepest fall 4.3% instead of 5.1%.
 
-**So:** if you have little time, switch off *P: deep pullback* in the script's settings, and use `--breakouts` with `today.py` and `alerts.py`. It is not the default, because this was seen after all tests were over and no fresh data is left to check it. The live record follows both from now on (`v2.3` and `v2.3 breakouts`).
+**So:** if you have little time, switch off *P: deep pullback* in the script's settings, and use `--breakouts` with `today.py` and `alerts.py`. The live record follows both from now on (`v2.3` and `v2.3 breakouts`).
+
+**Why it is not the default:** all this was seen after the tests were over, so it got [a clean one](research/experiments/fresh_markets.py): eight currency pairs and four stock indices, 2010 to 2025, loaded for this question only, marks written down before. The answer is open. Pullbacks made −0.03 R, breakouts +0.02 R, and the difference of 0.04 R could be chance (−0.05 to +0.13). On the side that test showed that the main edition earns nothing on currencies and stock indices.
 
 ---
 
@@ -580,4 +582,4 @@ About 3,600 variants were run on discovery data and 500 on the two checks, plus 
 - **2025 and 2026 alone prove nothing for the main edition:** both ranges include zero.
 - **Taxes are not included.** A tax of 30% on every winning trade without subtracting the losing ones, as in India for spot crypto, turns the careful estimate for the main edition into about −0.09 R.
 - **Survivors only.** All coins tested still exist. A rule that buys crashes would have kept buying a coin that never came back.
-- **Stocks and currencies are untested.** Gold, silver and oil were tested for [2.4](#v24-two-markets-that-are-not-coins).
+- **It is made for coins, gold and silver.** On oil it earned next to nothing, on [currencies and stock indices](research/experiments/fresh_markets.py) nothing at all.
