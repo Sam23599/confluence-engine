@@ -16,6 +16,8 @@ venv/
 # live tracker runtime files (the ledger itself is kept)
 live/status.json
 live/status_v2.json
+live/status_alerts.json
+live/alerts.jsonl
 live/*.log
 live/*.pid
 

@@ -1,0 +1,101 @@
+"""The alerts of the two TradingView scripts without a paid TradingView plan: this program watches the coins itself.
+
+    python alerts.py                                      the eight default coins, notifications on this Mac
+    python alerts.py BTC ETH SOL --main-risk 0.3 --scalp-risk 0.6
+    python alerts.py --steady --marks                     the other exit styles; --no-main or --no-scalp to leave one out
+    python alerts.py --test                               send one test message and stop
+
+On the phone, through Telegram: create a bot with @BotFather, send it any message, then start this program with the token
+it gave you. The first start prints your chat number; after that use both.
+    TELEGRAM_TOKEN=123:abc TELEGRAM_CHAT=4567 python alerts.py
+
+It never sends an order and needs no exchange key. It only works while the computer is on (macOS: caffeinate -i python alerts.py).
+Signals, exits and stops come from engine_v2, the same rules as the scripts. They are kept in ../live/alerts.jsonl.
+"""
+import argparse, json, os, subprocess, sys
+import pandas as pd
+import requests
+import engine_v2 as V, paper_v2 as T
+
+TOKEN, CHAT = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT")
+API = "https://api.telegram.org/bot%s/%s"
+LATE = {"main": 6 * 3600, "scalp": 300}                    # seconds after which a new trade is no longer worth taking
+
+
+def num(x): return f"{x:.6g}" if abs(x) < 100_000 else f"{x:.0f}"
+
+
+def send(text, quiet=False):
+    print(pd.Timestamp.now().strftime("%d %b %H:%M"), text, flush=True)
+    if sys.platform == "darwin" and not quiet:
+        title, _, body = text.partition(" | ")
+        subprocess.run(["osascript", "-e", "on run a", "-e", 'display notification (item 1 of a) with title (item 2 of a) sound name "Glass"',
+                        "-e", "end run", body or title, title], capture_output=True)
+    if TOKEN and CHAT:
+        for _ in range(3):
+            try:
+                r = requests.post(API % (TOKEN, "sendMessage"), json=dict(chat_id=CHAT, text=text.replace(" | ", "\n"), disable_notification=quiet), timeout=15)
+                if r.ok: break
+                print("Telegram refused the message:", r.json().get("description", r.status_code), flush=True)
+            except (requests.RequestException, ValueError):
+                print("Telegram cannot be reached", flush=True)         # never print the exception: it contains the token
+
+
+def words(e, sides, risk):
+    """The message for one ledger line, or None. sides: trade id -> side, risk: edition -> % of the account per trade."""
+    v = V.VERSIONS.get(e.get("version", "")); ev, coin = e["ev"], e.get("coin")
+    if v is None: return None
+    if ev == "signal":
+        su = next(s for s in v.setups if s.key == e["setup"]); ref, stop, late = e["price"], e["stop"], e["lag_s"]
+        sides[e["id"]] = e["side"]
+        head = f"{coin} fast-fall BUY, down {100 * e['fall'] / ref:.1f}% in 4 hours" if v.edition == "scalp" else f"{coin} {e['side']} {V.SETUP_NAMES[e['setup']]}"
+        if late > LATE[v.edition]: return f"{head} | MISSED {late // 60} minutes ago, do not chase it"
+        out = [head, f"entry about {num(ref)}", f"stop {num(stop)} ({e['risk_pct']:.1f}%)"]
+        if e.get("tp1"): out.append(f"TP1 {num(e['tp1'])} (half{', then stop to entry' if su.to_entry else ''})")
+        if e.get("tp2"): out.append(f"TP2 {num(e['tp2'])}")
+        if su.trail: out.append(f"then trail by {num(su.trail / su.stop * abs(ref - stop))}")
+        if su.hold_h: out.append(f"sell after {su.hold_h:.0f} hours")
+        return " | ".join(out + [f"position {min(100 * risk[v.edition] * e['size'] / e['risk_pct'], 500):.1f}% of the account"])
+    who = f"{coin} {sides.get(e.get('id'), '')}".strip()
+    if ev == "void": return f"{who} | no trade: the price opened beyond the stop"
+    if ev == "tp1": return f"{who} | TP1 reached, half closed" + (", move the stop to the entry price" if v.edition == "scalp" else "")
+    if ev == "leave": return f"{who} | " + ("4 hours are over, sell now" if e["why"] == "TIME" else "price crashed, close the short now")
+    if ev == "close": return f"{who} | trade over at {num(e['exit'])}, result {e['net_R']:+.1f} R"
+    return None                                             # opened, or the trailing stop moved: that is in the daily note
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("coins", nargs="*", default="BTC ETH SOL XRP BNB DOGE ADA LINK".split())
+    a.add_argument("--main-risk", type=float, default=.1, help="%% of the account per trade, main edition")
+    a.add_argument("--scalp-risk", type=float, default=.2, help="%% of the account per trade, scalp edition")
+    for f in ("steady", "marks", "no-main", "no-scalp", "test"): a.add_argument("--" + f, action="store_true")
+    a = a.parse_args()
+    if TOKEN and not CHAT:
+        got = requests.get(API % (TOKEN, "getUpdates"), timeout=15).json().get("result", [])
+        chats = {m["message"]["chat"]["id"]: m["message"]["chat"].get("first_name", "") for m in got if "message" in m}
+        raise SystemExit("\n".join(f"Start again with TELEGRAM_CHAT={k}   ({n})" for k, n in chats.items()) or "Send your bot a message in Telegram first, then start again.")
+    if a.test: return send("Test | alerts from Confluence Engine arrive here")
+    use = ([] if a.no_main else ["v2.3 steady" if a.steady else "v2.3"]) + ([] if a.no_scalp else ["s1.5 marks" if a.marks else "s1.5"])
+    T.COINS = [c.upper().removesuffix("USDT") + "USDT" for c in a.coins]
+    T.LEDGER, T.STATUS = (os.path.join(T.HERE, "..", "live", f) for f in ("alerts.jsonl", "status_alerts.json"))
+    old = [json.loads(x) for x in open(T.LEDGER)] if os.path.exists(T.LEDGER) else []
+    sides, risk, day = {e["id"]: e["side"] for e in old if e["ev"] == "signal"}, dict(main=a.main_risk, scalp=a.scalp_risk), [T.now() // V.STEP["1d"]]
+
+    def tell(e):
+        w = words(e, sides, risk)
+        if w: send(w)
+
+    def daily(tr):
+        """Once a day, silently: still running, and where the stops of the open trades belong now."""
+        if T.now() // V.STEP["1d"] == day[0]: return
+        day[0] = T.now() // V.STEP["1d"]
+        open_ = [f"{k[1]} {'LONG' if p.dir == 1 else 'SHORT'}: stop now {num(p.stop)}" for k, p in tr.pos.items()]
+        send("Daily note | still watching " + str(len(T.COINS)) + " coins | " + (" | ".join(open_) or "no open trades"), quiet=True)
+
+    send("Watching | " + ", ".join(c.removesuffix("USDT") for c in T.COINS) + " | rules " + " and ".join(use), quiet=True)
+    T.main({k: V.VERSIONS[k] for k in use}, tell, daily)
+
+
+if __name__ == "__main__":
+    main()

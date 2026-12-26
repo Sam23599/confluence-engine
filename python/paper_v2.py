@@ -12,6 +12,7 @@ added to. If the computer sleeps, missed candles are processed in order afterwar
     open     filled at the open of the next candle
     tp1      first take-profit reached, part of the position closed
     stop     the trailing stop moved (logged when it moved by at least 0.25 R)
+    leave    the rules say: out at the next open (TIME after 4 hours, COVER for a short after a crash)
     close    out: SL (first stop), TRAIL (trailing stop), ENTRY (stop moved to entry), TP2, TIME (time exit), COVER (short closed
              after a crash); result in R before and after costs
     void     price opened beyond the stop, so no trade was taken
@@ -59,7 +60,9 @@ def get(coin, tf, start):
 
 
 class Tracker:
-    def __init__(self):
+    def __init__(self, versions=None, tell=None):
+        self.versions = versions or V.VERSIONS
+        self.tell = tell                        # optional: called with every new ledger line (alerts.py)
         self.c: dict = {}                       # (coin, timeframe) -> array of candles: t o h l c
         self.pos: dict = {}                     # (version, coin) -> Position
         self.plan: dict = {}                    # (version, coin) -> signal waiting for the next open
@@ -73,6 +76,8 @@ class Tracker:
             rec.update(t=int(t), lag_s=round((now() - t) / 1000))
         with open(LEDGER, "a") as f:
             f.write(json.dumps(rec) + "\n")
+        if self.tell:
+            self.tell(rec)
         if ev in ("signal", "tp1", "close"):
             print(ev.upper(), *(kw.get(k, "") for k in ("version", "coin", "setup", "side", "why", "net_R")), flush=True)
 
@@ -123,6 +128,8 @@ class Tracker:
                     self.log("close", close_t, version=v.name, coin=coin, id=p.id, setup=p.s.key, side="LONG" if p.dir == 1 else "SHORT", why=p.why,
                              exit=p.out, gross_R=round(p.gross, 3), net_R=round(p.net, 3), hours=round((p.t_out - p.t_in) / V.HOUR, 1))
                     del self.pos[key]
+                elif p.leave:
+                    self.log("leave", close_t, version=v.name, coin=coin, id=p.id, why=p.leave)
             if key not in self.pos and s["dir"][j]:
                 d, ref, stop = int(s["dir"][j]), float(chart["c"][j]), float(s["stop"][j])
                 su = v.setups[s["which"][j]]; fall = V.fall_price(r, j)
@@ -138,7 +145,7 @@ class Tracker:
         sig = {e["id"]: e for e in self.old if e["ev"] == "signal"}
         ended = {e["id"] for e in self.old if e["ev"] in ("close", "void")}
         for sid, e in sig.items():
-            v = V.VERSIONS.get(e["version"])
+            v = self.versions.get(e["version"])
             if sid in ended or v is None or e["coin"] not in COINS:
                 continue
             key, t0 = (e["version"], e["coin"]), int(sid.split("|")[2])
@@ -154,28 +161,28 @@ class Tracker:
                 real(ev, t, **kw)
         self.log = quiet
         for (name, coin) in list(self.plan):
-            self.run(V.VERSIONS[name], coin)
+            self.run(self.versions[name], coin)
         self.log = real
         print(f"restored {len(self.pos)} open trades, {count[0]} known lines skipped", flush=True)
 
     def status(self, started):
         with open(STATUS, "w") as f:
             json.dump(dict(heartbeat=pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M:%S"), started=started, coins=len(COINS),
-                           versions=list(V.VERSIONS), open=[dict(version=k[0], coin=k[1], side=p.dir, setup=p.s.key, entry=p.entry, stop=p.stop,
+                           versions=list(self.versions), open=[dict(version=k[0], coin=k[1], side=p.dir, setup=p.s.key, entry=p.entry, stop=p.stop,
                                                                  since=ts(p.t_in)) for k, p in self.pos.items()]), f, indent=1)
 
 
-def main():
-    tr, started = Tracker(), pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M:%S")
+def main(versions=None, tell=None, after_scan=None):
+    tr, started = Tracker(versions, tell), pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M:%S")
     for coin in COINS:
         for tf in KEEP:
             tr.fetch(coin, tf)
     tr.restore()
-    for v in V.VERSIONS.values():                                   # start at the newest closed candle, no back-dated signals
+    for v in tr.versions.values():                                  # start at the newest closed candle, no back-dated signals
         for coin in COINS:
             tr.done.setdefault((v.name, coin), int(tr.c[coin, v.chart][-1, 0]))
-    tr.log("start", versions={v.name: v.note for v in V.VERSIONS.values()}, coins=COINS)
-    print(started, "following", len(COINS), "coins,", len(V.VERSIONS), "versions", flush=True)
+    tr.log("start", versions={v.name: v.note for v in tr.versions.values()}, coins=COINS)
+    print(started, "following", len(COINS), "coins,", len(tr.versions), "versions", flush=True)
     slot = now() // V.STEP["5m"]
     while True:
         try:
@@ -187,9 +194,11 @@ def main():
                         a = tr.c[coin, tf]
                         if now() >= a[-1, 0] + 2 * V.STEP[tf]:      # a new candle of this timeframe has closed
                             tr.fetch(coin, tf)
-                    for v in V.VERSIONS.values():
+                    for v in tr.versions.values():
                         tr.run(v, coin)
                 tr.status(started)
+                if after_scan:
+                    after_scan(tr)
                 if slot % 12 == 0:
                     print(f"{pd.Timestamp.now(tz='UTC'):%H:%M:%S} scan {time.time() - t0:.0f}s, open trades {len(tr.pos)}", flush=True)
         except Exception:
