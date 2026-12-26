@@ -48,7 +48,7 @@ After any change to the script, its settings or its coins, delete the alert and 
 
 ## Alerts without a paid plan
 
-[`python/alerts.py`](../python/alerts.py) watches the coins itself, with the same rules as the scripts, and sends each signal, exit and a quiet daily note with the current stops. It needs Python and a computer that stays on, no exchange key and no TradingView account.
+[`python/alerts.py`](../python/alerts.py) watches the coins itself, with the same rules as the scripts, and sends each signal, exit and a quiet daily note with the current stops. It needs Python and a computer that stays on, no exchange key and no TradingView account. Its main signals are those of the script on a **1-hour** chart, its scalps those on a **5-minute** chart.
 
 ```bash
 pip install -r requirements.txt
@@ -127,7 +127,7 @@ There is no hurry: entering a few hours late changed little in the tests.
 4. After 4 hours, sell. The script sends a message.
 5. Stopped out, and another alert comes for the same coin? That is part of the plan: the repeat buys earned the most in 2020 to 2025.
 
-If you cannot act within about five minutes, skip the trade.
+If you cannot act within about five minutes, skip the trade. Half of all signals came between 15:00 and 24:00 UTC (20:30 to 05:30 in India), so by hand you will miss some. That costs profit but does no harm.
 
 **Which exit?** *Hold 4 hours* wins about 6 in 10, earns more, and forgives a late order. *Two take-profits* wins about 7 in 10, but two minutes of delay cost half of its profit, so it only suits orders that go in within seconds.
 
