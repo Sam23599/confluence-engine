@@ -4,7 +4,7 @@ more per unit of deepest fall, because then the same comfort allows more risk pe
 import os, sys
 import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import lab, engine_v2 as V
+import lab, engine_v2 as V, scoreboard                                     # scoreboard adds the locked-box parts
 from evaluate import PARTS
 
 
@@ -20,7 +20,6 @@ def job(j):
 EIGHT = [c + "USDT" for c in "BTC ETH SOL XRP BNB DOGE ADA LINK".split()]
 
 if __name__ == "__main__":
-    import scoreboard                                                       # adds the locked-box parts
     eight = "--eight" in sys.argv
     for part in [a for a in sys.argv[1:] if a != "--eight"] or ["discovery"]:
         for name, caps in (("v2.3", (99, 8, 6, 5, 4, 3, 2)), ("s1.5", (99, 6, 4, 3, 2))):

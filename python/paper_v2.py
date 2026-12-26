@@ -219,6 +219,8 @@ def report():
     for e in ev:
         if e["ev"] in ("open", "close", "void", "tp1") and e["id"] in sig:
             sig[e["id"]][e["ev"]] = e
+    if not sig:
+        return print("No signals yet.")
     print("R = result in units of the risk of that trade; the total counts half-size trades as half.\n")
     print("| Version | Signals | Filled | Closed | Won | Average after costs | Total | Still open |\n" + "| --- " * 8 + "|")
     for name in sorted({s["version"] for s in sig.values()}):

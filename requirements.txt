@@ -1,3 +1,4 @@
 pandas
 numpy
 requests
+urllib3<2; python_version < "3.10"

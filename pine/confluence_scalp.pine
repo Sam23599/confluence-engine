@@ -39,7 +39,7 @@ float warnAt = input.float(75, "Get-ready alert at (% of that fall, 0 = off)", m
 string G2 = "Exit and size"
 string MARKS = "Two take-profits"
 string HOLD = "Hold 4 hours"
-string style = input.string(HOLD, "Exit style", options = [HOLD, MARKS], group = G2, tooltip = "Hold 4 hours: about 6 trades in 10 win, more profit, and it forgives a late entry. Two take-profits: about 7 in 10 win, but only worth it if your order is in within seconds.")
+string style = input.string(HOLD, "Exit style", options = [HOLD, MARKS], group = G2, tooltip = "Hold 4 hours: about 6 trades in 10 win and more profit; two minutes late costs up to a third of it. Two take-profits: about 7 in 10 win, but two minutes late costs half, so it is only worth it if your order is in within seconds.")
 float stopATR = input.float(1.5, "Stop (1-hour ATRs)", minval = 0.5, step = 0.25, group = G2)
 float tp1Part = input.float(25, "Take-profit 1 (% of the fall won back)", minval = 5, maxval = 100, step = 5, group = G2)
 float tp2Part = input.float(75, "Take-profit 2 (% of the fall won back)", minval = 10, maxval = 200, step = 5, group = G2)

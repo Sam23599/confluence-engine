@@ -309,7 +309,7 @@ if barstate.isfirst                 // merge once only: the manual says merging 
     table.merge_cells(dash, 0, 21, 3, 21)
 f_arrow(float t) =>
     na(t) ? "-" : f_word(t)
-f_size(int age, float z) =>              // shown while a trade can still be joined: up to 6 hours late made no difference in testing
+f_size(int age, float z) =>              // shown while a trade can still be joined: up to 6 hours late cost about a tenth of the profit in testing
     age <= 6 ? ", size " + str.tostring(z, "0.0") + "%" : ""
 f_coin(int row, string s, float t, float q, int g, int held, float level, float dist, int age, float z) =>
     table.cell(dash, 0, row, syminfo.ticker(s), text_color = fg, text_size = ts, text_halign = text.align_left, bgcolor = bgc)

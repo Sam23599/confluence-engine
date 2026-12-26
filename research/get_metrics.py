@@ -1,4 +1,5 @@
-"""Open interest, long/short ratios and taker ratio of Binance USDT perpetuals, one row every 5 minutes, up to the end of 2025.
+"""Open interest, long/short ratios and taker ratio of Binance USDT perpetuals, one row every 5 minutes, up to the end of 2025
+(up to 24 December 2026 once open_lockbox.py has been run).
 
     python get_metrics.py [COIN ...]        fetch whatever is missing (safe to stop and start again)
 
@@ -21,7 +22,8 @@ import lab
 
 OUT = os.path.join(lab.ROOT, "metrics")
 URL = "https://data.binance.vision/data/futures/um/daily/metrics/{0}/{0}-metrics-{1}.zip"
-LAST = np.datetime64("2025-12-31")                                   # hard cap: 2026 stays locked
+OPENED = os.path.isdir(os.path.join(lab.ROOT, "all"))                 # written by open_lockbox.py
+LAST = np.datetime64("2026-12-24" if OPENED else "2025-12-31")        # hard cap: 2026 stays locked until then
 CAP = int((LAST + 1).astype("datetime64[ms]").astype("int64"))        # first millisecond that may not be stored
 FIRST = {"BTCUSDT": "2020-09-01", "SUIUSDT": "2023-05-03"}            # every other coin starts on 2021-12-01
 HEAD = ("create_time,symbol,sum_open_interest,sum_open_interest_value,count_toptrader_long_short_ratio,"
