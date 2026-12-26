@@ -29,7 +29,7 @@ LEDGER = os.path.join(HERE, "..", "live", "ledger_v2.jsonl")
 STATUS = os.path.join(HERE, "..", "live", "status_v2.json")
 COINS = [c + "USDT" for c in (
     "BTC ETH SOL XRP BNB DOGE ADA LINK LTC AVAX TRX NEAR SUI UNI ZEC BCH DOT PAXG SHIB PEPE APT ARB ATOM ETC XLM AAVE HBAR FIL "
-    "ICP INJ WLD ENA TAO FET OP ALGO VET TIA CRV XAUT XAU XAG").split()]                      # XAU and XAG: gold and silver futures, main edition only
+    "ICP INJ WLD ENA TAO FET OP ALGO VET TIA CRV XAUT HYPE XAU XAG").split()]                      # XAU and XAG: gold and silver futures, main edition only
 KEEP = {"5m": 1500, "1h": 3000, "4h": 1500, "1d": 700}       # candles held in memory per timeframe
 SPOT, FUTURES = "https://api.binance.com/api/v3/klines", "https://fapi.binance.com/fapi/v1/klines"
 SOURCE = SPOT                                               # alerts.py and now.py switch to futures prices
@@ -275,6 +275,10 @@ def report():
         op = sum("open" in s and "close" not in s for s in g)
         print(f"| {name} | {len(g)} | {sum('open' in s for s in g)} | {len(cl)} | {sum(x > 0 for x in cl)} | "
               + (f"{np.mean(cl):+.2f} R | {sum(s['close']['net_R'] * s.get('size', 1) for s in g if 'close' in s):+.1f} R" if cl else "- | -") + f" | {op} |")
+    eight = [c + "USDT" for c in "BTC ETH SOL XRP BNB DOGE XAU XAG".split()]
+    for name in ("v2.3", "v2.3 breakouts"):
+        x = [s for s in sig.values() if s["version"] == name and s["coin"] in eight]; r = [s["close"]["net_R"] * s.get("size", 1) for s in x if "close" in s]
+        if x: print(f"\n{name} on the script's own eight markets: {len(x)} signals, {len(r)} closed" + (f", {sum(r):+.1f} R of full risk in all" if r else ""))
     g = [s for s in sig.values() if s["version"] == "s1.5" and "close" in s]
     if any("s1.5" in e.get("versions", ()) for e in ev):
         weeks = len({s["t"] // (7 * V.STEP["1d"]) for s in g}); avg = np.mean([s["close"]["net_R"] for s in g]) if g else np.nan
