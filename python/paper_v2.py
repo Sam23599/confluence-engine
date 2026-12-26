@@ -196,7 +196,7 @@ class Tracker:
         for (name, coin) in list(self.plan):
             self.run(self.versions[name], coin)
         self.log = real; self.flush()
-        print(f"restored {len(self.pos)} open trades, {count[0]} known lines skipped", flush=True)
+        print(f"restored {len(self.pos) + len(self.plan)} open trades, {count[0]} known lines skipped", flush=True)
 
     def status(self, started):
         with open(STATUS, "w") as f:

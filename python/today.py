@@ -66,8 +66,8 @@ def main():
                 q = money * a.risk / 100 * p.size / p.risk; info = {} if a.spot else ask("/exchange/v1/derivatives/futures/data/instrument", pair=f"B-{c}_USDT", margin_currency_short_name="INR" if a.inr else "USDT").get("instrument", {})
                 step, least = float(info.get("quantity_increment") or 0), float(info.get("min_notional") or 0)
                 if step: q = np.floor(q / step + 1e-9) * step
-                line += f"\n      quantity {q:.8g} {c} = {q * px:,.0f} USDT, you lose about {q * abs(px - p.stop):,.2f} USDT if the stop is hit"
-                if q * px < least or q <= 0: line += f"\n      TOO SMALL for CoinDCX (at least {least:.0f} USDT): leave it out, don't round up"
+                line += f"\n      quantity {q:.8g} {c} = {q * px:,.2f} USDT, you lose about {q * abs(px - p.stop):,.2f} USDT if the stop is hit"
+                if q * px < least or q <= 0: line += f"\n      TOO SMALL for CoinDCX (at least {least:.0f} USDT): leave it out, don't round up. A small account follows fewer coins with more risk on each, see the README"
             join.append(line)
         elif last is not None and now - last.ended < 24 * V.HOUR: over.append(f"{c:5s} {'LONG' if last.dir == 1 else 'SHORT'} ended {ago(last.ended)}: close it if you still hold it, and cancel its stop")
         else: quiet.append(c)
