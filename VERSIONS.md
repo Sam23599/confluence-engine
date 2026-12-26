@@ -103,6 +103,23 @@ After the locked box one question was left: was 2026 just a bad year? So the sam
 *Repaired after the first run: some random entries fell into hours without any trading, where the stop is almost zero, and gave nonsense. They now need a stop of at least 0.4%. The versions themselves were not affected.*
 
 
+### Is it worth the trouble?
+
+The main edition next to rules that take a minute a day ([`simple_rules.py`](research/experiments/simple_rules.py)):
+
+| | July 2018 to 2026, per year | Deepest fall | 2026 | Fall in 2026 |
+| --- | --- | --- | --- | --- |
+| Hold Bitcoin | +25% | 77% | −44% | 56% |
+| Bitcoin, only while it closes above its 200-day average | +34% | 56% | +3.4% | 12% |
+| Eight coins, each only above its own average | +52% | 55% | −8.7% | 17% |
+| Main 2.3 at 0.1% risk per trade | +12% | 7% | +2.2% | 7% |
+| Main 2.4 at 0.1% risk per trade | +12% | 5% | +5.0% | 5% |
+
+- Main earns less in good years and falls far less in bad ones. For the same fall it earned several times as much, but in the years it was made on.
+- In 2026, the only fair year, main 2.3 and the simplest rule came out alike: about 0.3% earned for every 1% of fall.
+- So if you want no work at all, Bitcoin above its 200-day average is the honest alternative, with a much rougher ride.
+
+
 
 ## Test rules
 

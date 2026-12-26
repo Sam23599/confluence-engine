@@ -79,6 +79,7 @@ Average result per unit of risk, after 0.14% costs for buying and selling togeth
 - **A second test on 2013 to 2017,** older years this project had never touched either, went well for both: main +0.91 R, scalp +0.25 R. Markets were easier then, so 2026 counts more.
 - **A third test on gold, silver and oil,** 2009 to 2025, was passed by the main edition, but only just: +0.11 R at the low costs those markets have, about as much as random entries with the trend. The scalp failed it.
 - **The main edition is mostly trend following, and that pays less and less.** Random entries with the trend made +0.74 R in 2013 to 2017 and next to nothing since 2025. A few trades a year make the whole profit.
+- **Next to something simple:** holding Bitcoin only while it closes above its 200-day average takes a minute a day. In 2026 that made +3.4% with a fall of 12% on the way; the main edition's eight coins made +2.2% with a fall of 7%. [All years](VERSIONS.md#is-it-worth-the-trouble)
 
 The whole story is in **[VERSIONS.md](VERSIONS.md)**: every version, what was wrong with the one before it, what changed, and the ideas that failed.
 
