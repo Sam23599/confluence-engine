@@ -231,16 +231,19 @@ f_num(float x) =>                  // 6 significant digits: 33572.9, 0.0812345
     float p = na(x) or x == 0 ? 1 : math.pow(10, 5 - math.floor(math.log10(math.abs(x))))
     str.tostring(math.round(x * p) / p, "#.############")
 f_watch(string s) =>
-    [t, da] = request.security(s, "D", f_big(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
-    float q = request.security(s, "240", f_trendBefore(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    [tNow, daNow] = request.security(s, "D", f_big(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    float qNow = request.security(s, "240", f_trendBefore(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
     [tm, o, h, l, c, hh, ll, a, e, b, x, ago, c4] = request.security(s, "60", f_hourWatch(days * 24), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
-    float tKept = fixnan(t)         // while a market is closed the last value stays
-    float qKept = fixnan(q)
-    float daKept = fixnan(da)
-    float t0 = tKept[1]             // the trends as they stood during the hour that has just closed
-    float q0 = qKept[1]
-    float da0 = daKept[1]
-    bool newHour = not na(tm) and tm != nz(tm[1])
+    float t = fixnan(tNow)          // while a market is closed the last values stay
+    float q = fixnan(qNow)
+    float da = fixnan(daNow)
+    float t0 = t[1]                 // the trends as they stood during the hour that has just closed
+    float q0 = q[1]
+    float da0 = da[1]
+    var int seen = 0
+    bool newHour = not na(tm) and tm != seen
+    if newHour
+        seen := tm
     bool okS0 = shorts and not (shortRules and t0 > 0.9)
     bool up30 = not monthRule or c > ago
     bool dn30 = not monthRule or c < ago
@@ -287,11 +290,16 @@ f_watch(string s) =>
     bool okS = shorts and not (shortRules and t > 0.9)
     bool pL = useP and longs and t > 0.9 and q < -0.3
     bool pS = useP and okS and t < -0.9 and q > 0.3
-    float up = pL and c < e and (not monthRule or e > ago) ? e : useB and longs ? (monthRule ? math.max(hh, nz(ago, hh)) : hh) : na    // nearest price that would make a buy or a sell
-    float dn = pS and c > e and (not monthRule or e < ago) ? e : useB and okS ? (monthRule ? math.min(ll, nz(ago, ll)) : ll) : na
-    bool upNear = na(dn) or (not na(up) and up - c < c - dn)
+    float px = fixnan(c)
+    float av = fixnan(e)
+    float mo = fixnan(ago)
+    float hi = fixnan(hh)
+    float lo = fixnan(ll)
+    float up = pL and px < av and (not monthRule or av > mo) ? av : useB and longs ? (monthRule ? math.max(hi, nz(mo, hi)) : hi) : na    // nearest price that would make a buy or a sell
+    float dn = pS and px > av and (not monthRule or av < mo) ? av : useB and okS ? (monthRule ? math.min(lo, nz(mo, lo)) : lo) : na
+    bool upNear = na(dn) or (not na(up) and up - px < px - dn)
     float level = held != 0 ? stp : upNear ? up : dn
-    [t, q, g, held, level, 100 * (level / c - 1), hrs + (secs == 3600 ? 1 : 0), sz]
+    [t, q, g, held, level, 100 * (level / px - 1), hrs + (secs == 3600 ? 1 : 0), sz]
 
 [t1, q1, g1, h1, l1, d1, a1, z1] = f_watch(w1)
 [t2, q2, g2, h2, l2, d2, a2, z2] = f_watch(w2)
