@@ -19,6 +19,7 @@ You can run both, each on its own chart. They rarely trade at the same time. If 
 2. Open the **Pine Editor**, delete what is there, paste the whole script, press **Save**, then **Add to chart**.
 3. Open the script's **Settings**:
    - **Inputs:** check *Risk per trade* against the [risk table](../README.md#how-much-to-risk) (the default fits 8 to 10 coins) and choose the eight watchlist coins.
+   - **Spot only?** Untick *Take shorts* in the main script. The account gets a little less steady without them.
    - **Properties:** set *Initial capital* to your account and check *Commission* (0.07% per order fits futures including some slippage; use 0.10% or more on spot). Leave *On realtime bar tick* and *On order fill* unticked.
 
 The scripts only simulate trades on the chart. They never send an order. Your real order and your real stop have to be placed at your exchange.

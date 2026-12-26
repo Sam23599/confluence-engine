@@ -95,10 +95,11 @@ python paper_v2.py            # paper-trade every version on 40 coins, stop with
 python paper_v2.py report     # summary of that paper run
 ```
 
-The research tools also need `numba scipy scikit-learn matplotlib pyarrow`, about 3.5 GB of disk space, and Node.js for the Pine runner. Start with [`research/get_history.py`](research/get_history.py).
+The research tools also need `numba scipy scikit-learn matplotlib pyarrow`, about 3.5 GB of disk space, and Node.js for the Pine runner. How to run them is in [`research/README.md`](research/README.md).
 
 ## Limits
 
 - Not run on tradingview.com yet, because that needs a login. Both scripts pass TradingView's own compiler and match the Python engine trade by trade in a local Pine runtime.
+- **Taxes are not included.** Where every winning trade is taxed and losing trades cannot be subtracted, the careful estimates turn into a loss: at 30% about −0.08 R per trade for the main edition and −0.03 R for the scalp. India taxes spot crypto [this way](https://www.incometaxindia.gov.in/w/section-115bbh). Ask a tax adviser before you use real money.
 - Only crypto was tested, and only coins that still exist.
 - This is a research project, not financial advice. Simulated results do not predict future ones, and trading with leverage can lose more than you planned.

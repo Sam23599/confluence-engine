@@ -181,6 +181,8 @@ The 30-day test removes a tenth of the trades and almost none of the profit. Par
 
 In strong years most of the profit is plain trend following; the entry rules matter more when markets are difficult.
 
+**Are the shorts worth it?** Alone they earn little, but the account is steadier with them. Profit per year for each unit of deepest fall, without shorts → with half-size shorts: 2.3 → 2.7 (2020 to 2024), 1.7 → 1.7 (2025), 0.8 → 1.0 (7 other coins), 1.0 → 1.9 (2018 to 2019).
+
 **How often does the stop have to be moved?** Once a day is enough: +0.55 R, +0.60 R, +0.30 R and +0.26 R on the four groups above, against +0.48 R, +0.57 R, +0.33 R and +0.27 R when it is moved every hour.
 
 **On perpetual futures** (ten coins, 2020 to 2025): +0.35 R per trade instead of +0.39 R on spot prices, and +0.32 R after the funding that was really paid.
@@ -321,7 +323,7 @@ Changes to the scripts that leave every signal and exit as it was:
 
 ## Tried and rejected
 
-About 3,200 variants were run on discovery data and 290 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
+About 3,200 variants were run on discovery data and 300 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
 
 | Idea | Result |
 | --- | --- |
@@ -354,5 +356,6 @@ About 3,200 variants were run on discovery data and 290 on the two checks, plus 
 - **All coins crash together.** That day, ten coins hit 28 scalp stops in 25 minutes. The risk per trade must be small when several coins are followed; see the [risk table](README.md#how-much-to-risk).
 - **The main edition lives on a few trades.** About 1 trade in 35 makes the whole profit. Skipping signals or closing winners early is likely to turn it into a loss. More than 20 losses in a row have happened.
 - **2025 alone proves nothing for the main edition:** its range includes zero.
+- **Taxes are not included.** A tax of 30% on every winning trade without subtracting the losing ones, as in India for spot crypto, turns the careful estimates into −0.08 R (main) and −0.03 R (scalp).
 - **Survivors only.** All coins tested still exist. A rule that buys crashes would have kept buying a coin that never came back.
 - **Only crypto.** Stocks, forex and commodities are untested.
