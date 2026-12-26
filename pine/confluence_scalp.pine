@@ -156,7 +156,7 @@ f_plan(string who, float px, float a1, float d, float size) =>
     s + (marks ? " | TP1 " + f_num(px + tp1Part / 100 * d) + " (half, then stop to entry) | TP2 " + f_num(px + tp2Part / 100 * d) : "") + " | sell after " + str.tostring(holdH) + " hours | position " + str.tostring(f_size(px, a1), "0.0") + "% of the account"
 
 f_readyText(string who, float size, float n, float px) =>
-    who + " GET READY, no buy yet: " + str.tostring(size, "0.00") + " of the " + str.tostring(n, "0.00") + " daily ATRs needed | buy only if a candle closes at or below " + f_num(px)
+    who + " GET READY, no buy yet: " + str.tostring(size, "0.00") + " of the " + str.tostring(n, "0.00") + " daily ATRs needed | wait for the BUY alert; right now it would take a close at or below " + f_num(px)
 bool ready = f_ready(fall / need, inPos)
 if ready and barstate.isconfirmed and chartOk
     alert(f_readyText(syminfo.ticker, fall, need, trigger), alert.freq_all)

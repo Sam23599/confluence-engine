@@ -94,7 +94,7 @@ Next time, skip the first and the third line. If the test message does not appea
 | `python alerts.py --report` | What became of the signals so far |
 | `caffeinate -i python alerts.py` | The same, and the Mac does not fall asleep |
 
-After the first lines the program is silent, except for one line each full hour. That is normal. Ctrl+C stops it. If the computer slept, it tells you afterwards what it missed and that it is too late. Signals from a time when it was not running are not shown, but trades that were open are followed on.
+After the first lines the program is silent, except for one line each full hour. That is normal. Ctrl+C stops it; so does closing the lid or the Terminal window. If the computer slept, the program tells you afterwards what happened: a main trade that can still be joined comes with the price and stop of now, the rest is marked as missed. After a restart it looks forward only, but follows every trade that was open to its end, also when you start it with other coins or options. A second copy is refused, because everything would come twice.
 
 **On your phone, through Telegram**
 
@@ -137,8 +137,11 @@ With an account of $2,000 this means: buy ETH for $104 at market, and at once pl
 | **TP2 reached** (scalp) | Sell the rest |
 | **trade over at …** (`alerts.py`) | Close yours if it is still open |
 | **no trade: the price opened beyond the stop** (`alerts.py`) | Don't enter. Already in? Close it |
-| **MISSED … do not chase it** (`alerts.py`) | Nothing |
-| **Daily note** (`alerts.py`) | Move each stop to the number after *stop now* |
+| **MISSED … do not chase it** (`alerts.py`) | Nothing. You will not hear about this trade again |
+| **… signal 45 min old** (`alerts.py`) | A main trade that began a while ago. Price and stop are those of now, so you can still take it |
+| **NO PRICES** (`alerts.py`) | The program is blind for this coin. Look after an open trade yourself until *prices are back* |
+| **NOT FOLLOWED** (`alerts.py`) | A trade from before the last start that the program cannot follow. Look after it yourself |
+| **Daily note** (`alerts.py`, also after every start) | Move each stop to the number after *stop now* |
 
 Whenever a trade is over, cancel its stop order too, or it may open a new position later.
 

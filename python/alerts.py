@@ -17,7 +17,7 @@ Risk per trade: see the table in the README. The defaults fit 8 to 10 coins with
 It never sends an order and needs no exchange key. It only works while the computer is on (macOS: caffeinate -i python alerts.py).
 Signals, exits and stops come from engine_v2, the same rules as the scripts. They are kept in ../live/alerts.jsonl.
 """
-import argparse, json, os, subprocess, sys
+import argparse, json, os, queue, subprocess, sys, threading, time
 from dataclasses import replace
 import numpy as np
 import pandas as pd
@@ -27,6 +27,7 @@ import engine_v2 as V, paper_v2 as T
 TOKEN, CHAT = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT")
 API = "https://api.telegram.org/bot%s/%s"
 LATE = {"main": 12 * 3600, "scalp": 300}                    # seconds after which a new trade is no longer worth taking
+OUT = queue.Queue()                                        # messages on their way to the phone
 READY = .75                                                # share of the needed fall at which "get ready" is sent; again only after it was below half
 
 
@@ -39,14 +40,24 @@ def send(text, quiet=False):
         title, _, body = text.partition(" | "); sound = "" if quiet else ' sound name "Glass"'
         subprocess.run(["osascript", "-e", "on run a", "-e", "display notification (item 1 of a) with title (item 2 of a)" + sound, "-e", "end run", body or title, title],
                        capture_output=True)
-    if TOKEN and CHAT:
-        for _ in range(3):
+    if TOKEN and CHAT: OUT.put((time.time(), text.replace(" | ", "\n"), quiet))
+
+
+def phone():
+    """Runs beside the program: a slow Telegram must not hold up the next coin, and a message is tried again until it has arrived."""
+    while True:
+        t, text, quiet = OUT.get()
+        while True:
+            late = int(time.time() - t) // 60
             try:
-                r = requests.post(API % (TOKEN, "sendMessage"), json=dict(chat_id=CHAT, text=text.replace(" | ", "\n"), disable_notification=quiet), timeout=15)
+                r = requests.post(API % (TOKEN, "sendMessage"), json=dict(chat_id=CHAT, text=text + (f"\n(sent {late} min late)" if late else ""), disable_notification=quiet), timeout=15)
                 if r.ok: break
                 print("Telegram refused the message:", r.json().get("description", r.status_code), flush=True)
+                if r.status_code < 429: break                           # wrong token or chat number: trying again does not help
             except (requests.RequestException, ValueError):
-                print("Telegram cannot be reached", flush=True)         # never print the exception: it contains the token
+                print("Telegram cannot be reached, trying again", flush=True)         # never print the exception: it contains the token
+            time.sleep(5)
+        OUT.task_done()
 
 
 def words(e, sides, risk):
@@ -56,15 +67,16 @@ def words(e, sides, risk):
     if ev == "signal":
         su = next(s for s in v.setups if s.key == e["setup"]); ref, stop, late = e["price"], e["stop"], e["lag_s"]
         sides[e["id"]] = e["side"]
-        head = f"{coin} fast-fall BUY, down {100 * e['fall'] / ref:.1f}% in 4 hours" if v.edition == "scalp" else f"{coin} {e['side']} {V.SETUP_NAMES[e['setup']]}"
-        if late > LATE[v.edition]: return f"{head} | MISSED {late // 60} minutes ago, do not chase it"
-        out = [head, f"entry about {num(ref)}", f"stop {num(stop)} ({e['risk_pct']:.1f}%)"]
+        head = f"{coin} fast-fall BUY, down {100 * e['fall'] / (ref + e['fall']):.1f}% in 4 hours" if v.edition == "scalp" else f"{coin} {e['side']} {V.SETUP_NAMES[e['setup']]}"
+        if late > LATE[v.edition] or e.get("over"): return f"{head} | MISSED {late // 60} minutes ago, do not chase it"
+        px, now = (e.get("px", ref), e.get("stop_now", stop)) if late > 60 else (ref, stop)            # late: the price and the stop of now
+        out = [head + (f", signal {late // 60} min old" if late > 60 else ""), f"entry about {num(px)}", f"stop {num(now)} ({100 * abs(px - now) / px:.1f}%)"]
         if e.get("tp1"): out.append(f"TP1 {num(e['tp1'])} (half{', then stop to entry' if su.to_entry else ''})")
         if e.get("tp2"): out.append(f"TP2 {num(e['tp2'])}")
         if su.trail: out.append(f"then trail by {num(su.trail / su.stop * abs(ref - stop))}")
         if su.hold_h: out.append(f"sell after {su.hold_h:.0f} hours")
         return " | ".join(out + [f"position {min(100 * risk[v.edition] * e['size'] / e['risk_pct'], 500):.1f}% of the account"])
-    who = f"{coin} {sides.get(e.get('id'), '')}".strip()
+    who = f"{coin} {sides.get(e['id'], '')} {V.SETUP_NAMES[e['id'].split('|')[-1]]}"                # a coin can have a main trade and a scalp at once
     if ev == "void": return f"{who} | no trade: the price opened beyond the stop"
     if ev == "tp1": return f"{who} | TP1 reached: close half now" + (" and move the stop to the entry price" if v.edition == "scalp" else "")
     if ev == "leave": return f"{who} | " + ("4 hours are over: sell now" if e["why"] == "TIME" else "price has crashed: close the short now")
@@ -76,6 +88,7 @@ def ready(tr, v, armed):
     """GET READY messages for the last closed candle: a fall that is three quarters done. Not a signal."""
     out = []
     for coin in T.COINS:
+        if T.ONLY and (v.name, coin) not in T.ONLY: continue
         ch = tr.arr(coin, v.chart); r = V.readings(ch, ch["step"], {tf: tr.arr(coin, tf) for tf in ("1h", "4h", "1d")}); t = r["d_trend"][-1]
         need = v.fall_up if t > .9 else v.fall_mixed if t >= -.9 else np.nan                       # nan: full downtrend or no trend yet
         done = r["fall"][-1] / need
@@ -84,7 +97,7 @@ def ready(tr, v, armed):
             if armed.get(coin, True) and done < 1 and (v.name, coin) not in tr.pos:
                 k, day = V.FALL_H * V.HOUR // ch["step"], tr.arr(coin, "1d")
                 level = ch["c"][-k] - need * V.seen(ch, day, V.atr(day))[-1]                      # what the next candle has to close at
-                out.append(f"{coin} GET READY, no buy yet | fell {r['fall'][-1]:.2f} of the {need:.2f} daily ATRs needed | buy only if a 5-minute candle closes at or below {num(level)} | price now {num(ch['c'][-1])}")
+                out.append(f"{coin} GET READY, no buy yet | fell {r['fall'][-1]:.2f} of the {need:.2f} daily ATRs needed | wait for the BUY message; now it would take a 5-minute close at or below {num(level)}, and that level moves | price now {num(ch['c'][-1])}")
             armed[coin] = False
     return out
 
@@ -105,40 +118,63 @@ def main():
         got = requests.get(API % (TOKEN, "getUpdates"), timeout=15).json().get("result", [])
         chats = {m["message"]["chat"]["id"]: m["message"]["chat"].get("first_name", "") for m in got if "message" in m}
         raise SystemExit("\n".join(f"Start again with TELEGRAM_CHAT={k}   ({n})" for k, n in chats.items()) or "Send your bot a message in Telegram first, then start again.")
-    if a.test: return send("Test | alerts from Confluence Engine arrive here")
+    if TOKEN and CHAT: threading.Thread(target=phone, daemon=True).start()
+    if a.test: send("Test | alerts from Confluence Engine arrive here"); return OUT.join()
     use = ([] if a.no_main else ["v2.3 steady" if a.steady else "v2.3"]) + ([] if a.no_scalp else ["s1.5 marks" if a.marks else "s1.5"])
     T.COINS = [c.upper().removesuffix("USDT") + "USDT" for c in a.coins]
     T.LEDGER, T.STATUS = (os.path.join(T.HERE, "..", "live", f) for f in ("alerts.jsonl", "status_alerts.json"))
     if a.report: return T.report() if os.path.exists(T.LEDGER) else print("Nothing recorded yet.")
+    if not use: raise SystemExit("--no-main and --no-scalp together leave nothing to watch.")
+    lock = open(T.LEDGER, "a")
+    try:
+        import fcntl; fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except ImportError: pass                                               # Windows
+    except OSError: raise SystemExit("alerts.py is already running, perhaps in the background. A second copy would send everything twice.")
     T.SOURCE = T.SPOT if a.spot else T.FUTURES
     try:
         info = requests.get(T.SOURCE.replace("klines", "exchangeInfo"), timeout=30).json()["symbols"]
-    except requests.RequestException:
+    except (requests.RequestException, KeyError):
         raise SystemExit("Binance cannot be reached. Check the internet connection and start again.")
     trading = {x["symbol"] for x in info if x["status"] == "TRADING"}; wrong = [c.removesuffix("USDT") for c in T.COINS if c not in trading]
     if wrong: raise SystemExit(f"Not traded against USDT on Binance {'spot' if a.spot else 'futures'}: " + ", ".join(wrong))
-    old = [json.loads(x) for x in open(T.LEDGER)] if os.path.exists(T.LEDGER) else []
+    old = T.read()
     share = .8 if len(use) == 2 else 1                                     # both editions on one account: a fifth less on each
     risk = dict(main=a.main_risk or .1 * share, scalp=a.scalp_risk or .2 * share)
-    sides, day = {e["id"]: e["side"] for e in old if e["ev"] == "signal"}, [T.now() // V.STEP["1d"]]
+    sides, day = {e["id"]: e["side"] for e in old if e["ev"] == "signal"}, [0]                  # 0: the note with the stops also comes right after every start
+
+    T.MISSED = {e["id"] for e in old if e["ev"] == "signal" and e["version"] in V.VERSIONS and e["lag_s"] > LATE[V.VERSIONS[e["version"]].edition]}
 
     def tell(e):
         w = words(e, sides, risk)
-        if w: send(w)
+        if e["ev"] == "signal" and "| MISSED" in w: T.MISSED.add(e["id"]); send(w)
+        elif w and e["id"] not in T.MISSED: send(w)                         # nothing more about a trade the user was told to leave out
 
     def after_scan(tr):
+        t = T.now()
+        for c in T.COINS:                                                  # no new candles: say so once, the user has to look after his trades himself
+            if t - tr.c[c, "5m"][-1, 0] < 3 * V.STEP["5m"]:
+                if blind.pop(c, t) == 0: send(f"{c} | prices are back")
+            elif blind.setdefault(c, t) and t - blind[c] > 600_000: blind[c] = 0; send(f"{c} NO PRICES | since {T.ts(tr.c[c, '5m'][-1, 0] + V.STEP['5m'])} UTC | nothing comes for this coin until they are back, look after an open trade yourself")
         if scalp:
             for w in ready(tr, rules[scalp[0]], armed): send(w)
         # once a day, silently: still running, and where the stops of the open trades belong now
-        if T.now() // V.STEP["1d"] == day[0]: return
+        if T.now() // V.STEP["1d"] == day[0] or any(blind.values()): return
         day[0] = T.now() // V.STEP["1d"]
-        open_ = [f"{k[1]} {'LONG' if p.dir == 1 else 'SHORT'}: stop now {num(p.stop)}" for k, p in tr.pos.items()]
-        send("Daily note | still watching " + str(len(T.COINS)) + " coins | " + (" | ".join(open_) or "no open trades"), quiet=True)
+        open_ = [f"{k[1]} {'LONG' if p.dir == 1 else 'SHORT'} {V.SETUP_NAMES[p.s.key]}: stop now {num(p.stop)}" for k, p in tr.pos.items() if p.id not in T.MISSED]
+        send("Daily note | still watching " + str(len(T.COINS) - len(blind)) + " coins | " + (" | ".join(open_) or "no open trades"), quiet=True)
 
-    scalp, armed = [k for k in use if k[0] == "s"], {}
+    scalp, armed, blind = [k for k in use if k[0] == "s"], {}, {}         # blind: coin -> since when it has no prices, 0 once the user knows
     rules = {k: replace(V.VERSIONS[k], fall_up=a.fall) if k in scalp else V.VERSIONS[k] for k in use}
     send("Watching | " + ", ".join(c.removesuffix("USDT") for c in T.COINS) + f" ({'spot' if a.spot else 'futures'} prices) | risk per trade: " + ", ".join(f"{V.VERSIONS[k].edition} {risk[V.VERSIONS[k].edition]:.2g}%" for k in use)
          + " | silent until something happens; Ctrl+C stops it", quiet=True)
+    # trades that were open at the last start are followed to their end, whatever the coins and options are now
+    T.ONLY, ended = {(k, c) for k in use for c in T.COINS}, {e["id"] for e in old if e["ev"] in ("close", "void")}
+    for e in old:
+        if e["ev"] == "signal" and e["id"] not in ended and e["version"] in V.VERSIONS and (e["version"], e["coin"]) not in T.ONLY:
+            what = f"{e['coin']} {e['side']} {V.SETUP_NAMES[e['setup']]}"
+            if e["coin"] not in trading: send(f"NOT FOLLOWED | {what} | this coin has no prices here, look after the trade yourself"); continue
+            rules.setdefault(e["version"], V.VERSIONS[e["version"]]); T.COINS += [e["coin"]] * (e["coin"] not in T.COINS)
+            send(f"Still following | {what} until it is over", quiet=True)
     try:
         T.main(rules, tell, after_scan, {k: a.max_main for k in use if k[0] == "v"}, a.longs_only)
     except KeyboardInterrupt:

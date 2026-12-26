@@ -33,6 +33,9 @@ COINS = [c + "USDT" for c in (
 KEEP = {"5m": 1500, "1h": 3000, "4h": 1500, "1d": 700}       # candles held in memory per timeframe
 SPOT, FUTURES = "https://api.binance.com/api/v3/klines", "https://fapi.binance.com/fapi/v1/klines"
 SOURCE = SPOT                                               # alerts.py and now.py switch to futures prices
+ONLY = None                                                 # alerts.py: the (version, coin) pairs that may start trades, None = all
+MISSED: set = set()                                         # alerts.py: ids of trades the user was told to leave out, they take no place of the limit
+TRIES, PAUSE = 7, 0                                         # attempts per request (one, once the program runs); Binance must not be asked before
 _s = requests.Session()
 
 
@@ -41,24 +44,37 @@ def ts(ms): return pd.to_datetime(ms, unit="ms").strftime("%Y-%m-%d %H:%M")
 
 
 def get(coin, tf, start):
-    """Closed candles from `start` (ms) on."""
+    """Closed candles from `start` (ms) on. An answer has to end with the candle that is still running: until Binance shows that one, the candle
+    before it can still change (on futures up to 5 seconds after its close), or this computer's clock is fast."""
+    global PAUSE
     out = []
     while start + V.STEP[tf] <= now():
-        for k in range(7):
+        for k in range(TRIES):
             try:
+                if now() < PAUSE: raise requests.RequestException("Binance asked for a pause")
                 r = _s.get(SOURCE, params=dict(symbol=coin, interval=tf, startTime=start, limit=1000), timeout=20)
-                if r.status_code in (418, 429):
-                    time.sleep(int(r.headers.get("Retry-After", 30))); continue
-                r.raise_for_status(); break
+                if r.status_code in (418, 429): PAUSE = now() + 1000 * int(r.headers.get("Retry-After", 30))
+                r.raise_for_status(); raw, t = r.json(), now()
+                if not raw or len(raw) < 1000 and int(raw[-1][0]) + V.STEP[tf] <= t: raise requests.RequestException("the newest candle is not final yet")
+                break
             except requests.RequestException:
-                if k == 6: raise
-                time.sleep(2 + 3 * k)
-        rows = [[int(b[0])] + [float(x) for x in b[1:5]] for b in r.json() if int(b[0]) + V.STEP[tf] <= now()]
+                if k == TRIES - 1: raise
+                time.sleep(1 + 3 * k)
+        rows = [[int(b[0])] + [float(x) for x in b[1:5]] for b in raw if int(b[0]) + V.STEP[tf] <= t]
         out += rows
-        if len(rows) < 1000:
+        if len(raw) < 1000:
             break
         start = rows[-1][0] + V.STEP[tf]
     return np.array(out, float).reshape(-1, 5)
+
+
+def read():
+    """The ledger. A line that was cut off (power failure) is left out; the trade it ended is then simply followed again."""
+    out = []
+    for x in open(LEDGER, errors="replace") if os.path.exists(LEDGER) else []:
+        try: out.append(json.loads(x))
+        except ValueError: print("left out a damaged line of the ledger", flush=True)
+    return out
 
 
 class Tracker:
@@ -72,7 +88,9 @@ class Tracker:
         self.plan: dict = {}                    # (version, coin) -> signal waiting for the next open
         self.done: dict = {}                    # (version, coin) -> open time of the last chart candle processed
         self.last_stop: dict = {}
-        self.old = [json.loads(x) for x in open(LEDGER)] if os.path.exists(LEDGER) else []
+        self.news: list = []                    # ledger lines not told yet
+        self.old = read()
+        if os.path.exists(LEDGER) and open(LEDGER, errors="replace").read()[-1:] not in ("", "\n"): open(LEDGER, "a").write("\n")
 
     def log(self, ev, t=None, **kw):
         rec = dict(ev=ev, at=pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M:%S"), **kw)
@@ -80,10 +98,19 @@ class Tracker:
             rec.update(t=int(t), lag_s=round((now() - t) / 1000))
         with open(LEDGER, "a") as f:
             f.write(json.dumps(rec) + "\n")
-        if self.tell:
-            self.tell(rec)
+        self.news.append(rec)
         if ev in ("signal", "tp1", "close"):
             print(ev.upper(), *(kw.get(k, "") for k in ("version", "coin", "setup", "side", "why", "net_R")), flush=True)
+
+    def flush(self):
+        """Tell the news of a coin after all its waiting candles, so that a late signal comes with the price and stop of now, or as over."""
+        over = {e["id"] for e in self.news if e["ev"] in ("leave", "close", "void")}
+        while self.news:
+            e = self.news.pop(0)
+            if e["ev"] == "signal":
+                p = self.pos.get((e["version"], e["coin"])); px, stop = float(self.c[e["coin"], "5m"][-1, 4]), p.stop if p and p.id == e["id"] else e["stop"]
+                e = dict(e, px=px, stop_now=stop, over=e["id"] in over or (px - stop) * (1 if e["side"] == "LONG" else -1) <= 0)
+            if self.tell: self.tell(e)
 
     # ---- candles
     def fetch(self, coin, tf):
@@ -134,9 +161,9 @@ class Tracker:
                     del self.pos[key]
                 elif p.leave:
                     self.log("leave", close_t, version=v.name, coin=coin, id=p.id, why=p.leave)
-            busy = sum(k[0] == v.name for k in (*self.pos, *self.plan))
+            busy = sum(self.versions[k[0]].edition == v.edition and (x["id"] if isinstance(x, dict) else x.id) not in MISSED for k, x in (*self.pos.items(), *self.plan.items()))
             wanted = s["dir"][j] > 0 if self.longs_only else s["dir"][j] != 0
-            if key not in self.pos and wanted and busy < self.limit.get(v.name, 999):
+            if key not in self.pos and wanted and busy < self.limit.get(v.name, 999) and (ONLY is None or key in ONLY):
                 d, ref, stop = int(s["dir"][j]), float(chart["c"][j]), float(s["stop"][j])
                 su = v.setups[s["which"][j]]; fall = V.fall_price(r, j)
                 sid = f"{v.name}|{coin}|{int(t[j])}|{su.key}"
@@ -168,7 +195,7 @@ class Tracker:
         self.log = quiet
         for (name, coin) in list(self.plan):
             self.run(self.versions[name], coin)
-        self.log = real
+        self.log = real; self.flush()
         print(f"restored {len(self.pos)} open trades, {count[0]} known lines skipped", flush=True)
 
     def status(self, started):
@@ -180,22 +207,26 @@ class Tracker:
 
 def main(versions=None, tell=None, after_scan=None, limit=None, longs_only=False):
     tr, started = Tracker(versions, tell, limit, longs_only), pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M:%S")
+    global TRIES
+    slot, left, t0 = now() // V.STEP["5m"], [], time.time()         # read before the download: a candle that closes meanwhile is looked at right after it
     for coin in COINS:
         for tf in KEEP:
             tr.fetch(coin, tf)
+            if not len(tr.c[coin, tf]): raise SystemExit(f"{coin} is too new: it has no closed {tf} candle yet. Start without it.")
+    TRIES = 1
     tr.restore()
     for v in tr.versions.values():                                  # start at the newest closed candle, no back-dated signals
         for coin in COINS:
             tr.done.setdefault((v.name, coin), int(tr.c[coin, v.chart][-1, 0]))
     tr.log("start", versions={v.name: v.note for v in tr.versions.values()}, coins=COINS)
     print(started, "following", len(COINS), "coins,", len(tr.versions), "versions", flush=True)
-    slot = now() // V.STEP["5m"]
     while True:
         try:
             if now() // V.STEP["5m"] != slot:
-                slot = now() // V.STEP["5m"]
-                t0 = time.time()
-                for coin in COINS:
+                slot, left, t0 = now() // V.STEP["5m"], sorted(COINS, key=lambda c: not any(k[1] == c for k in tr.pos)), time.time()      # coins with a trade first: one that ends frees its place
+            if left:
+                todo, left = left, []
+                for coin in todo:
                     try:                                            # one coin in trouble must not hold up the others
                         for tf in ("1d", "4h", "1h", "5m"):
                             a = tr.c[coin, tf]
@@ -203,20 +234,25 @@ def main(versions=None, tell=None, after_scan=None, limit=None, longs_only=False
                                 tr.fetch(coin, tf)
                         for v in tr.versions.values():
                             tr.run(v, coin)
+                        tr.flush()
+                    except requests.RequestException as e:          # asked again after the others, every few seconds until it answers
+                        left.append(coin)
+                        if time.time() - t0 > 60: print("no prices for", coin, type(e).__name__, flush=True)
                     except Exception:
                         print("error on", coin, traceback.format_exc(), flush=True)
                 tr.status(started)
                 if after_scan:
                     after_scan(tr)
-                if slot % 12 == 0:
+                if slot % 12 == 0 and not left:
                     print(f"{pd.Timestamp.now(tz='UTC'):%H:%M:%S} scan {time.time() - t0:.0f}s, open trades {len(tr.pos)}", flush=True)
         except Exception:
             print("loop error", traceback.format_exc(), flush=True)
-        time.sleep(300 - (time.time() - 3) % 300)                   # wake 3 seconds after each 5-minute boundary
+        end = time.time() + min(1 + (time.time() - t0) / 10, 15) if left else slot * 300 + 303         # 3 seconds after the next 5-minute boundary
+        while 0 < (w := end - time.time()) < 400: time.sleep(min(2, w))         # short naps: after the computer slept it goes on at once
 
 
 def report():
-    ev = [json.loads(x) for x in open(LEDGER)]
+    ev = read()
     sig = {e["id"]: dict(e) for e in ev if e["ev"] == "signal"}
     for e in ev:
         if e["ev"] in ("open", "close", "void", "tp1") and e["id"] in sig:
