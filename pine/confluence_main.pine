@@ -28,7 +28,7 @@
 //   looked at before, the same rules made +0.11 R per trade from 2009 to 2025. Plan with 2 to 3% a year at the default risk,
 //   before tax, and with a loss in 1 year out of 3.
 //   This is trend following: about 2 trades in 3 lose, and about 1 trade in 35 makes the whole profit. Picking signals by
-//   feeling or closing winners early is likely to turn it into a loss. If the signals are too many, follow fewer markets.
+//   feeling or closing winners early is likely to turn it into a loss. If the signals are too many, switch off P in the settings.
 //   There is no hurry: looking at the chart four times a day, joining what is up to 12 hours old and moving the stops then,
 //   kept about 90% of the profit in tests.
 //
@@ -43,7 +43,7 @@ strategy("Confluence Engine 2.4 Main", shorttitle = "CE Main", overlay = true, i
 // ───────────────────────────────────────────────────────────────────── inputs
 string G1 = "What to trade"
 bool useB = input.bool(true, "B: 20-day breakout", group = G1)
-bool useP = input.bool(true, "P: deep pullback", group = G1)
+bool useP = input.bool(true, "P: deep pullback", group = G1, tooltip = "Little time? Switch it off: a third fewer trades. On all prices the rules had never seen before, pullbacks added nothing to the total profit.")
 bool longs = input.bool(true, "Take longs", group = G1)
 bool shorts = input.bool(true, "Take shorts", group = G1)
 bool shortRules = input.bool(true, "Use the two rules for shorts", group = G1, tooltip = "No shorts while the daily trend is fully up, and close a short after a crash of 1.5 daily ATRs in 4 hours. A small help in 2020-2025, a small cost in 2018-2019.")
@@ -358,7 +358,7 @@ if showDash and (barstate.islastconfirmedhistory or barstate.isrealtime)      //
     f_row(4, "Breakout: sell below", not (useB and shorts) ? "off" : not shortOk ? "no shorts now: daily trend is up" : f_px(sellAt) + "  (" + f_signed(100 * (sellAt - close) / close, "0.0") + "%)", none)
     bool armL = useP and longs and dTrend > 0.9 and qTrend < -0.3 and (not monthRule or e200 > ago30)
     bool armS = useP and shortOk and dTrend < -0.9 and qTrend > 0.3 and (not monthRule or e200 < ago30)
-    f_row(5, "Pullback", armL ? (close < e200 ? "ready: buy on a close above " : "armed, but price is already above ") + f_px(e200) : armS ? (close > e200 ? "ready: sell on a close below " : "armed, but price is already below ") + f_px(e200) : "not set up", armL and close < e200 ? color.new(#26a69a, 55) : armS and close > e200 ? color.new(#ef5350, 55) : none)
+    f_row(5, "Pullback", not useP ? "off" : armL ? (close < e200 ? "ready: buy on a close above " : "armed, but price is already above ") + f_px(e200) : armS ? (close > e200 ? "ready: sell on a close below " : "armed, but price is already below ") + f_px(e200) : "not set up", armL and close < e200 ? color.new(#26a69a, 55) : armS and close > e200 ? color.new(#ef5350, 55) : none)
     float openR = inPos ? (close - entry) * dir / risk : na
     bool plan = sig != 0 and not inPos          // ordered on this close: show the plan while it can still be taken
     f_row(6, "Entry", inPos or plan ? (inPos ? f_px(entry) : "about " + f_px(close)) + "  (" + (trig == "B" ? "breakout" : "pullback") + ")" + f_size(age, sizePct) : "-", none)

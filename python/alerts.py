@@ -4,6 +4,7 @@
     python alerts.py BTC ETH SOL --main-risk 0.3          your own coins and risk
     python alerts.py --no-scalp                           the main edition only
     python alerts.py --longs-only                         no shorts, for spot accounts
+    python alerts.py --breakouts                          the main edition without pullbacks: a third fewer trades
     python alerts.py --steady --marks                     the other exit styles
     python alerts.py --test                               send one test message and stop
     python alerts.py --report                             what became of the signals so far
@@ -119,7 +120,7 @@ def main():
     a.add_argument("--spot", action="store_true", help="read Binance spot prices (default: perpetual futures, the same prices as CoinDCX futures)")
     a.add_argument("--fall", type=float, default=1.25, help="fall that makes a scalp in a daily uptrend, in daily ATRs (1.25; 1.0 gives more signals and less profit on each)")
     a.add_argument("--max-main", type=int, default=999, help="most main trades open at once, later signals are left out (3 did better than no limit until 2025 and worse in 2026)")
-    for f, h in (("longs-only", "no shorts, for spot accounts"), ("steady", "main: sell half at a profit of 1 R"), ("marks", "scalp: two take-profits instead of 4 hours"),
+    for f, h in (("longs-only", "no shorts, for spot accounts"), ("breakouts", "main: only 20-day breakouts, no pullbacks"), ("steady", "main: sell half at a profit of 1 R"), ("marks", "scalp: two take-profits instead of 4 hours"),
                  ("no-main", "leave out the main edition"), ("no-scalp", "leave out the scalp edition"), ("test", "send one test message and stop"), ("report", "show what became of the signals so far")):
         a.add_argument("--" + f, action="store_true", help=h)
     a = a.parse_args()
@@ -129,7 +130,7 @@ def main():
         raise SystemExit("\n".join(f"Start again with TELEGRAM_CHAT={k}   ({n})" for k, n in chats.items()) or "Send your bot a message in Telegram first, then start again.")
     if TOKEN and CHAT: threading.Thread(target=phone, daemon=True).start()
     if a.test: send("Test | alerts from Confluence Engine arrive here"); return OUT.join()
-    use = ([] if a.no_main else ["v2.3 steady" if a.steady else "v2.3"]) + ([] if a.no_scalp else ["s1.5 marks" if a.marks else "s1.5"])
+    use = ([] if a.no_main else ["v2.3 steady" if a.steady else "v2.3 breakouts" if a.breakouts else "v2.3"]) + ([] if a.no_scalp else ["s1.5 marks" if a.marks else "s1.5"])
     T.COINS = [T.symbol(c) for c in a.coins if not (a.spot and T.symbol(c) in T.metals.COINS)]                     # gold and silver: futures only
     T.LEDGER, T.STATUS = (os.path.join(T.HERE, "..", "live", f) for f in ("alerts.jsonl", "status_alerts.json"))
     if a.report: return T.report() if os.path.exists(T.LEDGER) else print("Nothing recorded yet.")

@@ -120,6 +120,7 @@ VERSIONS = {v.name: v for v in [
     Version("v2.3", "main", "1h", (_B, _P), "v2.2, only with the 30-day move, half risk on shorts", short_rules=True, month=True, short_risk=.5),
     Version("v2.3 steady", "main", "1h", (Setup("B", 3.0, trail=8.0, tp1R=1.0), Setup("P", 3.0, trail=8.0, tp1R=1.0)),
             "v2.3 with half the position closed at 1R", short_rules=True, month=True, short_risk=.5),
+    Version("v2.3 breakouts", "main", "1h", (_B,), "v2.3 without the pullback: a third fewer trades", short_rules=True, month=True, short_risk=.5),
     Version("s1.0", "scalp", "5m", (_F4,), "Fast-fall buy (1.0 daily ATR in 4 hours) in a daily uptrend, out after 4 hours"),
     Version("s1.1", "scalp", "5m", (_F4,), "Deeper fall (1.25), also in a mixed daily market", fall_up=1.25, fall_mixed=1.25),
     Version("s1.2", "scalp", "5m", (_F2,), "s1.1 plus smaller falls at weekends and two take-profits", fall_up=1.25, fall_mixed=1.25, fall_weekend=.75),

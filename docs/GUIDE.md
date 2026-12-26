@@ -92,6 +92,7 @@ Next time, skip the first and the third line. If the test message does not appea
 | --- | --- |
 | `python alerts.py` | The script's six coins, gold (XAU) and silver (XAG). Main edition on all, scalp on the coins; its messages begin with **PAPER** |
 | `python alerts.py --no-scalp` | The main edition only |
+| `python alerts.py --breakouts` | The main edition without pullbacks: a third fewer trades |
 | `python alerts.py BTC ETH SOL --main-risk 0.3` | Your own coins and risk, see the [risk table](../README.md#how-much-to-risk) |
 | `python alerts.py --spot --longs-only` | Spot prices and no shorts, for a spot account |
 | `python alerts.py --report` | What became of the signals so far |
@@ -209,7 +210,7 @@ python today.py --inr 40000
 
 Give it all the money you set aside for this, in rupees (or `--account 400` in USDT), also the part that stays in the bank. It takes 0.1% risk per trade unless you say `--risk 0.3`, and sends nothing to the exchange. It is [installed](#alerts-without-a-paid-plan) like `alerts.py`. On CoinDCX, attach the stop in the order form while you place the order.
 
-**Too many signals?** Follow fewer coins, and take every signal of those. Never skip by feeling; the one you leave out may be the one that pays for all the others. A limit of three open trades is no way out either: it helped in the years up to 2025, but in 2026 it turned +0.13 R into −0.03 R.
+**Too many signals?** Untick *P: deep pullback* in the script's settings. That leaves about three signals a week instead of five, and on all prices the rules had never seen it made [the same profit](../VERSIONS.md#little-time-breakouts-only). Then use `python today.py --breakouts` and `python alerts.py --breakouts`. If that is still too much, follow fewer markets. But take every signal of those, never skip by feeling; the one you leave out may be the one that pays for all the others. A limit of three open trades is no way out either: it helped in the years up to 2025, but in 2026 it turned +0.13 R into −0.03 R.
 
 **What it feels like:** two losers for every winner. Ten losses in a row are normal; with eight coins the longest losing run was 15 to 26 trades in every year from 2020 to 2025. Then one trade pays for all of them.
 

@@ -12,7 +12,7 @@ Two crypto trading strategies for TradingView (Pine Script v6), and the Python e
 | Direction | Long and short (shorts need a futures account) | Buys only |
 | Signals per market | 30 to 40 a year | 4 to 20 a year, none in a falling market |
 | Wins | About 1 in 3; the winners are large | About 6 in 10 before 2026, 4 in 10 in 2026 |
-| Your time | [3 to 5 short looks a day](docs/GUIDE.md#main-in-a-few-looks-a-day) are enough | An order within minutes, at any hour: by hand hardly possible |
+| Your time | [3 to 5 short looks a day](docs/GUIDE.md#main-in-a-few-looks-a-day) are enough. Still too much? [Breakouts only](VERSIONS.md#little-time-breakouts-only): a third fewer trades | An order within minutes, at any hour: by hand hardly possible |
 | Plan with, per trade | About +0.13 R; it could be zero | Nothing |
 
 R is the amount you risk on one trade, so +0.10 R is $10 for every $100 risked, after costs.

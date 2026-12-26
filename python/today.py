@@ -3,6 +3,7 @@
     python today.py --account 500                       account size in USDT, the eight default markets: six coins, gold (XAU) and silver (XAG)
     python today.py --inr 40000 BTC ETH SOL --risk 0.3  account size in rupees, own coins, 0.3% risk per trade
     python today.py --hours 24                          for one look a day: also join trades up to 24 hours old
+    python today.py --breakouts                         only 20-day breakouts, for those who switched off pullbacks in the script
 
 Prices are Binance perpetual futures; CoinDCX futures show the same prices. Gold and silver are read without the hours in which the real market is
 closed, like the TradingView charts OANDA:XAUUSD and OANDA:XAGUSD, but the prices are those of the futures you trade. Quantities are rounded down to what CoinDCX accepts. Nothing is sent
@@ -47,7 +48,8 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("coins", nargs="*", default="BTC ETH SOL XRP BNB DOGE XAU XAG".split()); a.add_argument("--account", type=float, help="account in USDT"); a.add_argument("--inr", type=float, help="account in rupees")
     a.add_argument("--risk", type=float, default=.1, help="%% of the account per trade (0.1 for 8 to 10 markets, see the README)"); a.add_argument("--hours", type=float, default=12, help="how old a trade may be to join it (12)")
-    a.add_argument("--spot", action="store_true", help="Binance spot prices, no CoinDCX quantities"); a = a.parse_args(); T.SOURCE = T.SPOT if a.spot else T.FUTURES; coins = [T.symbol(c).removesuffix("USDT") for c in a.coins]
+    a.add_argument("--breakouts", action="store_true", help="only 20-day breakouts, no pullbacks")
+    a.add_argument("--spot", action="store_true", help="Binance spot prices, no CoinDCX quantities"); a = a.parse_args(); global v; v = V.VERSIONS["v2.3 breakouts" if a.breakouts else "v2.3"]; T.SOURCE = T.SPOT if a.spot else T.FUTURES; coins = [T.symbol(c).removesuffix("USDT") for c in a.coins]
     money = a.account
     if a.inr:
         rate = [x.get("conversion_price") for x in ask("/api/v1/derivatives/futures/data/conversions") if x.get("symbol") == "USDTINR"]
@@ -73,7 +75,7 @@ def main():
             join.append(line)
         elif last is not None and now - last.ended < 24 * V.HOUR: over.append(f"{c:5s} {'LONG' if last.dir == 1 else 'SHORT'} ended {ago(last.ended)}: close it if you still hold it, and cancel its stop")
         else: quiet.append(c)
-    print(f"\n{pd.to_datetime(now, unit='ms'):%d %B %Y %H:%M} UTC, main edition, risk {a.risk}% per trade")
+    print(f"\n{pd.to_datetime(now, unit='ms'):%d %B %Y %H:%M} UTC, main edition{', breakouts only' if a.breakouts else ''}, risk {a.risk}% per trade")
     for head, x in (("1. JOIN (already in it? Then only set your stop to the number shown)", join), ("2. MOVE YOUR STOP, if you hold it (too old to join)", hold), ("3. OVER in the last 24 hours", over)): print(f"\n{head}\n   " + ("\n   ".join(x) or "nothing"))
     print("\nNo trade: " + (", ".join(quiet) or "none"))
 

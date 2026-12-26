@@ -3,7 +3,7 @@
 Each version says what was wrong with the one before it, what changed, and what the change did to the results.
 Ideas that failed are listed too, so nobody has to test them twice.
 
-**Contents:** [Where things stand](#where-things-stand) · [Test rules](#test-rules) · Main edition: [v1.0](#v10-the-starting-point) · [v1.1](#v11-same-setups-better-exits) · [v2.0](#v20-one-simple-entry) · [v2.1](#v21-a-second-setup) · [v2.2](#v22-rules-for-shorts) · [v2.3](#v23-trade-with-the-month) · [v2.4](#v24-two-markets-that-are-not-coins) · Scalp edition: [s1.0](#s10-the-one-short-term-edge) · [s1.1](#s11-only-the-deep-falls) · [s1.2](#s12-take-profits-and-weekends) · [s1.3](#s13-risk-by-depth) · [s1.4](#s14-stricter-in-mixed-markets) · [s1.5](#s15-made-for-a-person) · [round 4](#round-4-looking-for-a-better-scalp) · [What the reviews found](#what-the-reviews-found) · [After the rules were frozen](#after-the-rules-were-frozen) · [Tried and rejected](#tried-and-rejected) · [Known limits](#known-limits)
+**Contents:** [Where things stand](#where-things-stand) · [Test rules](#test-rules) · Main edition: [v1.0](#v10-the-starting-point) · [v1.1](#v11-same-setups-better-exits) · [v2.0](#v20-one-simple-entry) · [v2.1](#v21-a-second-setup) · [v2.2](#v22-rules-for-shorts) · [v2.3](#v23-trade-with-the-month) · [v2.4](#v24-two-markets-that-are-not-coins) · [breakouts only](#little-time-breakouts-only) · Scalp edition: [s1.0](#s10-the-one-short-term-edge) · [s1.1](#s11-only-the-deep-falls) · [s1.2](#s12-take-profits-and-weekends) · [s1.3](#s13-risk-by-depth) · [s1.4](#s14-stricter-in-mixed-markets) · [s1.5](#s15-made-for-a-person) · [round 4](#round-4-looking-for-a-better-scalp) · [What the reviews found](#what-the-reviews-found) · [After the rules were frozen](#after-the-rules-were-frozen) · [Tried and rejected](#tried-and-rejected) · [Known limits](#known-limits)
 
 ## Where things stand
 
@@ -332,6 +332,29 @@ In strong years most of the profit is plain trend following; the entry rules mat
 - Copper and gas are too new to judge. In their first nine months they lost.
 
 *Two faults in the data, found after the first run. The source's clock was first read an hour wrong from March to November; repaired, the average went from +0.12 to +0.11 R. And the oil candles jump whenever the source changes to the next contract month; without those jumps it is +0.11 R again (+0.01 to +0.21), with +0.07 R on Brent and −0.04 R on US oil. The verdict is the same each time.*
+
+### Little time? Breakouts only
+
+**Gap in 2.4:** two entries mean about five signals a week. Do both earn their keep? [Looked at](research/experiments/two_entries.py) once all exams were over:
+
+| Average per unit of risk (trades) | Breakouts | Pullbacks | Both together | Breakouts only |
+| --- | --- | --- | --- | --- |
+| *Data the rules were made on* | | | | |
+| 10 coins, 2020 to 2024 | +0.60 R (1,022) | +0.53 R (768) | +0.57 R | +0.67 R (1,164) |
+| 10 coins, 2025 | +0.40 R (193) | +0.27 R (194) | +0.33 R | +0.38 R (231) |
+| 7 other coins, 2020 to 2025 | +0.13 R (784) | +0.46 R (616) | +0.27 R | +0.16 R (927) |
+| *Data they had never seen* | | | | |
+| 10 new coins, 2020 to 2025 | +0.55 R (965) | +0.32 R (801) | +0.45 R | +0.59 R (1,116) |
+| 27 coins, 2026 | +0.21 R (615) | −0.13 R (476) | +0.07 R | +0.18 R (687) |
+| 7 coins, 2013 to 2017 | +1.35 R (326) | +0.22 R (213) | +0.91 R | +1.39 R (345) |
+| Gold, silver, oil, 2009 to 2025 | +0.16 R (1,116) | +0.02 R (721) | +0.11 R | +0.19 R (1,240) |
+| Gold, silver, Brent, 2026 | +1.49 R (32) | +0.18 R (35) | +0.77 R | +1.10 R (40) |
+
+- **Pullbacks were weaker than breakouts on every set of new data.** On the data they were chosen on they looked as good. That is what fitting a rule to old prices looks like.
+- Added up, the new sets made 1,220 R with both entries and 1,193 R with breakouts only, in 5,300 against 3,430 trades: **the same profit with a third less work.**
+- On the account (2.4, 0.1% risk, 2018 to 2026): 163 instead of 257 trades a year, +9.0% instead of +10.6% a year, deepest fall 4.3% instead of 5.1%.
+
+**So:** if you have little time, switch off *P: deep pullback* in the script's settings, and use `--breakouts` with `today.py` and `alerts.py`. It is not the default, because this was seen after all tests were over and no fresh data is left to check it. The live record follows both from now on (`v2.3` and `v2.3 breakouts`).
 
 ---
 
