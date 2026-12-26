@@ -3,7 +3,7 @@
 Each version says what was wrong with the one before it, what changed, and what the change did to the results.
 Ideas that failed are listed too, so nobody has to test them twice.
 
-**Contents:** [Where things stand](#where-things-stand) · [Test rules](#test-rules) · Main edition: [v1.0](#v10-the-starting-point) · [v1.1](#v11-same-setups-better-exits) · [v2.0](#v20-one-simple-entry) · [v2.1](#v21-a-second-setup) · [v2.2](#v22-rules-for-shorts) · [v2.3](#v23-trade-with-the-month) · [v2.4](#v24-two-markets-that-are-not-coins) · [v2.5](#v25-only-the-ten-largest-coins) · [breakouts only](#little-time-breakouts-only) · Scalp edition: [s1.0](#s10-the-one-short-term-edge) · [s1.1](#s11-only-the-deep-falls) · [s1.2](#s12-take-profits-and-weekends) · [s1.3](#s13-risk-by-depth) · [s1.4](#s14-stricter-in-mixed-markets) · [s1.5](#s15-made-for-a-person) · [round 4](#round-4-looking-for-a-better-scalp) · [What the reviews found](#what-the-reviews-found) · [After the rules were frozen](#after-the-rules-were-frozen) · [Tried and rejected](#tried-and-rejected) · [Known limits](#known-limits)
+**Contents:** [Where things stand](#where-things-stand) · [Test rules](#test-rules) · Main edition: [v1.0](#v10-the-starting-point) · [v1.1](#v11-same-setups-better-exits) · [v2.0](#v20-one-simple-entry) · [v2.1](#v21-a-second-setup) · [v2.2](#v22-rules-for-shorts) · [v2.3](#v23-trade-with-the-month) · [v2.4](#v24-two-markets-that-are-not-coins) · [v2.5](#v25-only-the-ten-largest-coins) · [breakouts only](#little-time-breakouts-only) · Scalp edition: [s1.0](#s10-the-one-short-term-edge) · [s1.1](#s11-only-the-deep-falls) · [s1.2](#s12-take-profits-and-weekends) · [s1.3](#s13-risk-by-depth) · [s1.4](#s14-stricter-in-mixed-markets) · [s1.5](#s15-made-for-a-person) · [without hindsight](#the-scalp-without-hindsight) · [round 4](#round-4-looking-for-a-better-scalp) · [What the reviews found](#what-the-reviews-found) · [After the rules were frozen](#after-the-rules-were-frozen) · [Tried and rejected](#tried-and-rejected) · [Known limits](#known-limits)
 
 ## Where things stand
 
@@ -495,6 +495,16 @@ Random buys in an uptrend with the same exits lose 0.04 to 0.11 R on all four gr
 
 If stops are filled a quarter of the way down to the candle's low instead of at the stop price, "hold 4 hours" keeps +0.46 R and +0.41 R. On futures prices it is about the same as on spot.
 
+### The scalp without hindsight
+
+A rule that buys crashes profits most from knowing which coins survived. So [the same test as for main 2.5](research/experiments/scalp_by_turnover.py): for every year the 20 coins with the largest turnover of the December before, Luna and the others that died included, and stops filled a quarter of the way down to the candle's low.
+
+| Scalp 1.5, average per trade | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Twenty largest coins (trades) | +0.06 R (227) | +0.33 R (371) | +0.49 R (446) | +0.27 R (66) | +0.35 R (208) | +0.47 R (234) | +0.18 R (128) | **−0.26 R** (100) |
+
+2019 to 2025 together: +0.34 R (+0.25 to +0.44, 1,680 trades). So the old results were not a trick of the coins chosen: buying crashes worked in seven years in a row and stopped working in 2026 (−0.42 to −0.10). Nobody can say yet whether that is a pause or the end. The condition for its return stays as it is.
+
 ### Round 4: looking for a better scalp
 
 **Gap:** scalp 1.5 failed on 2026, and short trades on coins die of the fee. Gold, silver and oil cost a fifth to trade on CoinDCX, and their sessions open at fixed hours, which would suit somebody with a few short looks a day.
@@ -614,5 +624,5 @@ About 3,600 variants were run on discovery data and 500 on the two checks, plus 
 - **The main edition lives on a few trades.** About 1 trade in 35 makes the whole profit. Picking signals by feeling or closing winners early is likely to turn it into a loss. With eight coins the longest losing run was 15 to 26 trades in every year from 2020 to 2025.
 - **2025 and 2026 alone prove nothing for the main edition:** both ranges include zero.
 - **Taxes are not included.** A tax of 30% on every winning trade without subtracting the losing ones, as in India for spot crypto, turns the careful estimate for the main edition into about −0.09 R.
-- **Survivors only,** except in the test for [2.5](#v25-only-the-ten-largest-coins): the other tests used coins that still exist. For the scalp that matters most: a rule that buys crashes would have kept buying a coin that never came back.
+- **Survivors only,** except in the tests [by turnover](#v25-only-the-ten-largest-coins): the other tests used coins that still exist.
 - **It is made for coins, gold and silver.** On oil it earned next to nothing, on [currencies and stock indices](research/experiments/fresh_markets.py) nothing at all.

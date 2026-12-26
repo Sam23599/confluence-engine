@@ -70,7 +70,7 @@ These numbers come from [`research/risk_simulation.py`](research/risk_simulation
 - **Two tests on other data** it had never seen: seven coins from 2013 to 2017 (+0.91 R, easier markets), and gold, silver and oil from 2009 to 2025 (+0.11 R, passed only just, about as much as random entries with the trend).
 - **Next to something simple:** holding Bitcoin only while it closes above its 200-day average takes a minute a day. In 2026 that made +3.4% with a fall of 12% on the way; the main edition's eight coins made about +2% with a fall of 7%. [All years](VERSIONS.md#is-it-worth-the-trouble)
 
-**The scalp** made +0.13 to +0.50 R per trade in the tests up to 2025 and lost 0.18 R in 2026. Bitcoin fell by 44% that year, and the crashes did not bounce. The scalp lives on bounces.
+**The scalp** made money in every year from 2019 to 2025, [also with the coins that have died since](VERSIONS.md#the-scalp-without-hindsight), and lost 0.18 R per trade in 2026. Bitcoin fell by 44% that year, and the crashes did not bounce. The scalp lives on bounces.
 
 **Version 1** has lost on nearly every set of data since 2020.
 

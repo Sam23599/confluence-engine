@@ -2,7 +2,7 @@
 
 [`confluence_scalp.pine`](../pine/confluence_scalp.pine), scalp edition 1.5. Setting it up works like in the [guide](GUIDE.md#set-it-up), but on a **5-minute chart** and, on a free plan, in a second browser tab.
 
-> **Paper only.** In the final test the scalp lost: 102 trades in 2026, 37% won, −0.18 R on average. The crashes of that year did not bounce within four hours. Both exits and the easier trigger lost too. In a second test on 2013 to 2017 it did well (+0.25 R), so the bounce is real, but it does not come every year. The numbers below from 2020 to 2025 look better than they are, because the rules were chosen on those years.
+> **Paper only.** In the final test the scalp lost: 102 trades in 2026, 37% won, −0.18 R on average. The crashes of that year did not bounce within four hours. Both exits and the easier trigger lost too. Before that it had worked for seven years in a row, [also on coins that have died since](../VERSIONS.md#the-scalp-without-hindsight). Nobody can say yet whether 2026 was a pause or the end. The numbers below from 2020 to 2025 look better than they are, because the rules were chosen on those years.
 >
 > **When may it come back?** After 100 closed trades in 25 different weeks with an average of +0.10 R or more. [`python/paper_v2.py`](../python/paper_v2.py) keeps the record on 40 coins, but only while it is running: start `python paper_v2.py` on a computer that stays on, and ask now and then with `python paper_v2.py report`. It will take half a year or longer. Then start with half the risk.
 
