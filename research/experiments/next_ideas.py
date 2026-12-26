@@ -1,4 +1,4 @@
-"""Three ideas for a later version get their first honest test when the locked box is opened. Their rules were fixed on 26 December 2026 at 08:40, before the
+"""Three ideas for a later version get their first honest test when the locked box is opened. Their rules were fixed on 26 December 2026 at 08:24, before the
 opening. Nothing from here goes into main 2.3 or scalp 1.5; an idea that passes its mark is worth building and following live, no more.
 
 1  more scalps     scalp 1.5 with a trigger of 1.0 instead of 1.25 daily ATRs in a daily uptrend.             Mark: at least +0.10 R, 90% range above zero

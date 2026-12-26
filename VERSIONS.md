@@ -56,7 +56,7 @@ Written on 26 December 2026, before any experiment. Testing many ideas on the sa
 
 ### The locked box: pass mark
 
-Written on 26 December 2026 before the box was opened (opening planned for 13:30 IST, after all other work).
+Written on 26 December 2026 before 07:00 (first commit at 07:04), before the box was opened.
 
 - **What is tested:** main 2.3 and scalp 1.5 with their default settings. For comparison only: v1.0, scalp 1.0 and random entries with the trend. If scalp 1.0 does better, the default stays 1.5 and the result is reported.
 - **What counts:** all 2026 candles, on the 17 known coins and the ten locked ones together. That is the only data that is new in time. The older years of the ten locked coins are shown separately, because those coins crash on the same days as the others.
@@ -69,7 +69,11 @@ Written on 26 December 2026 before the box was opened (opening planned for 13:30
 - Whatever comes out, no new version is built from it.
 - **The verdict is code:** [`research/verdict.py`](research/verdict.py), written before the opening. The whole procedure was rehearsed on 2025 candles moved forward by a year and gave back the known 2025 results.
 - **Added at 07:38, still before the opening, for comparison only:** main 2.3 on the eight default coins with and without the limit of three open trades.
-- **Already seen from 2026, before the box was opened:** v1's own results (its December paper trades and its check against the Pine script) and the trend of 40 coins on 26 December, which was down for 37 of them. Main 2.3 and scalp 1.5 had never been run on 2026.
+- **Added at 08:27, still before the opening: three ideas for a later version get their first honest test in the same go.** Their rules are fixed in [`next_ideas.py`](research/experiments/next_ideas.py). Nothing changes in 2.3 or 1.5; an idea that reaches its mark is worth building and following live.
+  1. Scalp 1.5 with a trigger of 1.0 instead of 1.25. Mark: at least +0.10 R and the 90% range above zero.
+  2. Main 2.3 with breakouts from calm markets only. Mark: at least 0.05 R better than without that filter.
+  3. Trading against the crowd (Binance's account ratio) on the 17 known coins. Mark: at least +0.05 R with t of 2 or more, and better than price alone.
+- **Already seen from 2026, before the box was opened:** v1's own results (its December paper trades and its check against the Pine script) and the trend of 40 coins on 26 December, which was down for 37 of them. Main 2.3 and scalp 1.5 had never been run on 2026, apart from the live paper run that started that morning.
 
 ---
 
