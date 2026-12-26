@@ -19,6 +19,7 @@ python scoreboard.py discovery     # one table for all versions
 | `candidates.py`, `feats.py`, `experiments/` | Ideas that were tried. Each file says at the top what it asks |
 | `scoreboard.py`, `yardsticks.py` | All versions side by side, and what random entries earn under the same conditions |
 | `get_futures.py`, `funding.py`, `perps_check.py` | The versions on futures prices, with the funding really paid |
+| `coindcx_costs.py` | Real cost of market orders on CoinDCX futures, from its public order book |
 | `risk_simulation.py` | Where the risk table in the main README comes from |
 | `open_lockbox.py`, `verdict.py` | The final check on sealed data |
 | `make_charts.py` | The pictures in the docs |
