@@ -1,8 +1,8 @@
 """The alerts of the two TradingView scripts without a paid TradingView plan: this program watches the coins itself.
 
     python alerts.py                                      the eight default coins, notifications on this Mac
-    python alerts.py BTC ETH SOL --main-risk 0.3 --scalp-risk 0.6
-    python alerts.py --max-main 3 --main-risk 0.2         never more than three main trades at once, later signals are left out
+    python alerts.py BTC ETH SOL --main-risk 0.24 --scalp-risk 0.48
+    python alerts.py --max-main 3 --main-risk 0.16        never more than three main trades at once, later signals are left out
     python alerts.py --longs-only                         no shorts, for spot accounts
     python alerts.py --steady --marks                     the other exit styles; --no-main or --no-scalp to leave one out
     python alerts.py --test                               send one test message and stop
@@ -11,6 +11,8 @@
 On the phone, through Telegram: create a bot with @BotFather, send it any message, then start this program with the token
 it gave you. The first start prints your chat number; after that use both.
     TELEGRAM_TOKEN=123:abc TELEGRAM_CHAT=4567 python alerts.py
+
+Risk per trade: see the table in the README. The defaults fit 8 to 10 coins with both editions on one account.
 
 It never sends an order and needs no exchange key. It only works while the computer is on (macOS: caffeinate -i python alerts.py).
 Signals, exits and stops come from engine_v2, the same rules as the scripts. They are kept in ../live/alerts.jsonl.
@@ -32,10 +34,10 @@ def num(x): return f"{x:.6g}" if abs(x) < 100_000 else f"{x:.0f}"
 
 def send(text, quiet=False):
     print(pd.Timestamp.now().strftime("%d %b %H:%M"), text, flush=True)
-    if sys.platform == "darwin" and not quiet:
-        title, _, body = text.partition(" | ")
-        subprocess.run(["osascript", "-e", "on run a", "-e", 'display notification (item 1 of a) with title (item 2 of a) sound name "Glass"',
-                        "-e", "end run", body or title, title], capture_output=True)
+    if sys.platform == "darwin":
+        title, _, body = text.partition(" | "); sound = "" if quiet else ' sound name "Glass"'
+        subprocess.run(["osascript", "-e", "on run a", "-e", "display notification (item 1 of a) with title (item 2 of a)" + sound, "-e", "end run", body or title, title],
+                       capture_output=True)
     if TOKEN and CHAT:
         for _ in range(3):
             try:
@@ -63,9 +65,9 @@ def words(e, sides, risk):
         return " | ".join(out + [f"position {min(100 * risk[v.edition] * e['size'] / e['risk_pct'], 500):.1f}% of the account"])
     who = f"{coin} {sides.get(e.get('id'), '')}".strip()
     if ev == "void": return f"{who} | no trade: the price opened beyond the stop"
-    if ev == "tp1": return f"{who} | TP1 reached, half closed" + (", move the stop to the entry price" if v.edition == "scalp" else "")
-    if ev == "leave": return f"{who} | " + ("4 hours are over, sell now" if e["why"] == "TIME" else "price crashed, close the short now")
-    if ev == "close": return f"{who} | trade over at {num(e['exit'])}, result {e['net_R']:+.1f} R"
+    if ev == "tp1": return f"{who} | TP1 reached: close half now" + (" and move the stop to the entry price" if v.edition == "scalp" else "")
+    if ev == "leave": return f"{who} | " + ("4 hours are over: sell now" if e["why"] == "TIME" else "price has crashed: close the short now")
+    if ev == "close": return f"{who} | trade over at {num(e['exit'])}, result {e['net_R']:+.1f} R" + ("" if e["why"] in ("TIME", "COVER") else " | close yours if it is still open")
     return None                                             # opened, or the trailing stop moved: that is in the daily note
 
 
@@ -89,10 +91,12 @@ def ready(tr, v, armed):
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("coins", nargs="*", default="BTC ETH SOL XRP BNB DOGE ADA LINK".split())
-    a.add_argument("--main-risk", type=float, default=.1, help="%% of the account per trade, main edition")
-    a.add_argument("--scalp-risk", type=float, default=.2, help="%% of the account per trade, scalp edition")
+    a.add_argument("--main-risk", type=float, help="%% of the account per main trade (0.08, or 0.1 without the scalp)")
+    a.add_argument("--scalp-risk", type=float, help="%% of the account per scalp (0.16, or 0.2 without the main edition)")
     a.add_argument("--max-main", type=int, default=999, help="most main trades open at once (the scalp has no limit: its later buys earn the most)")
-    for f in ("longs-only", "steady", "marks", "no-main", "no-scalp", "test", "report"): a.add_argument("--" + f, action="store_true")
+    for f, h in (("longs-only", "no shorts, for spot accounts"), ("steady", "main: sell half at a profit of 1 R"), ("marks", "scalp: two take-profits instead of 4 hours"),
+                 ("no-main", "leave out the main edition"), ("no-scalp", "leave out the scalp edition"), ("test", "send one test message and stop"), ("report", "show what became of the signals so far")):
+        a.add_argument("--" + f, action="store_true", help=h)
     a = a.parse_args()
     if TOKEN and not CHAT:
         got = requests.get(API % (TOKEN, "getUpdates"), timeout=15).json().get("result", [])
@@ -110,7 +114,9 @@ def main():
     wrong = [c.removesuffix("USDT") for c, x in info.items() if x.get("symbols", [{}])[0].get("status") != "TRADING"]
     if wrong: raise SystemExit("Not traded against USDT on Binance: " + ", ".join(wrong))
     old = [json.loads(x) for x in open(T.LEDGER)] if os.path.exists(T.LEDGER) else []
-    sides, risk, day = {e["id"]: e["side"] for e in old if e["ev"] == "signal"}, dict(main=a.main_risk, scalp=a.scalp_risk), [T.now() // V.STEP["1d"]]
+    share = .8 if len(use) == 2 else 1                                     # both editions on one account: a fifth less on each
+    risk = dict(main=a.main_risk or .1 * share, scalp=a.scalp_risk or .2 * share)
+    sides, day = {e["id"]: e["side"] for e in old if e["ev"] == "signal"}, [T.now() // V.STEP["1d"]]
 
     def tell(e):
         w = words(e, sides, risk)
@@ -126,8 +132,12 @@ def main():
         send("Daily note | still watching " + str(len(T.COINS)) + " coins | " + (" | ".join(open_) or "no open trades"), quiet=True)
 
     scalp, armed = [k for k in use if k[0] == "s"], {}
-    send("Watching | " + ", ".join(c.removesuffix("USDT") for c in T.COINS) + " | rules " + " and ".join(use), quiet=True)
-    T.main({k: V.VERSIONS[k] for k in use}, tell, after_scan, {k: a.max_main for k in use if k[0] == "v"}, a.longs_only)
+    send("Watching | " + ", ".join(c.removesuffix("USDT") for c in T.COINS) + " | risk per trade: " + ", ".join(f"{V.VERSIONS[k].edition} {risk[V.VERSIONS[k].edition]:.2g}%" for k in use)
+         + " | silent until something happens; Ctrl+C stops it", quiet=True)
+    try:
+        T.main({k: V.VERSIONS[k] for k in use}, tell, after_scan, {k: a.max_main for k in use if k[0] == "v"}, a.longs_only)
+    except KeyboardInterrupt:
+        print("Stopped. Signals from now on are not seen; trades that are open are picked up again at the next start.")
 
 
 if __name__ == "__main__":
