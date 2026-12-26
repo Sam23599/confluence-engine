@@ -148,9 +148,11 @@ if ended
 f_num(float x) =>                  // 6 significant digits: 33572.9, 0.0812345
     float p = na(x) or x == 0 ? 1 : math.pow(10, 5 - math.floor(math.log10(math.abs(x))))
     str.tostring(math.round(x * p) / p, "#.############")
+f_size(float px, float a1) =>       // position in % of the account
+    math.min(riskPct / (stopATR * a1 / px), 100 * maxLev)
 f_plan(string who, float px, float a1, float d, float size) =>
     string s = who + " fast-fall BUY (" + str.tostring(size, "0.0") + " daily ATRs down in 4 hours) | entry about " + f_num(px) + " | stop " + f_num(px - stopATR * a1) + " (" + str.tostring(100 * stopATR * a1 / px, "0.0") + "%)"
-    s + (marks ? " | TP1 " + f_num(px + tp1Part / 100 * d) + " (half, then stop to entry) | TP2 " + f_num(px + tp2Part / 100 * d) : "") + " | out after " + str.tostring(holdH) + " hours | position " + str.tostring(math.min(riskPct / (stopATR * a1 / px), 100 * maxLev), "0") + "% of the account"
+    s + (marks ? " | TP1 " + f_num(px + tp1Part / 100 * d) + " (half, then stop to entry) | TP2 " + f_num(px + tp2Part / 100 * d) : "") + " | sell after " + str.tostring(holdH) + " hours | position " + str.tostring(f_size(px, a1), "0.0") + "% of the account"
 
 f_readyText(string who, float size, float n, float px) =>
     who + " GET READY, no buy yet: " + str.tostring(size, "0.00") + " of the " + str.tostring(n, "0.00") + " daily ATRs needed | buy only if a candle closes at or below " + f_num(px)
@@ -174,13 +176,13 @@ if sig and not inPos
 if on
     string who = syminfo.ticker
     if marks and not halfOff
-        strategy.exit("TP1", from_entry = "Buy", qty_percent = 50, limit = tp1, stop = stopNow, comment_profit = "TP1", comment_loss = "Stop", alert_profit = who + " TP1 reached, half sold, move the stop to the entry price", alert_loss = who + " stop hit, first half closed")
+        strategy.exit("TP1", from_entry = "Buy", qty_percent = 50, limit = tp1, stop = stopNow, comment_profit = "TP1", comment_loss = "Stop", alert_profit = who + " TP1 reached: sell half now and move the stop to the entry price", alert_loss = who + " stop hit: the trade is over, sell if you still hold it")
     if marks
-        strategy.exit("Rest", from_entry = "Buy", limit = tp2, stop = stopNow, comment_profit = "TP2", comment_loss = "Stop", alert_profit = who + " TP2 reached, trade closed", alert_loss = who + (halfOff ? " stop at the entry price hit, trade closed" : " stop hit, the rest is closed"))
+        strategy.exit("Rest", from_entry = "Buy", limit = tp2, stop = stopNow, comment_profit = "TP2", comment_loss = "Stop", alert_profit = who + " TP2 reached: the trade is over, sell if you still hold it", alert_loss = who + " stop hit: the trade is over, sell if you still hold it")
     else
-        strategy.exit("Rest", from_entry = "Buy", stop = stopNow, comment = "Stop", alert_message = who + " closed at the stop")
+        strategy.exit("Rest", from_entry = "Buy", stop = stopNow, comment = "Stop", alert_message = who + " stop hit: the trade is over, sell if you still hold it")
 if inPos and bar_index - entryBar >= holdBars
-    strategy.close("Buy", comment = "Time", alert_message = syminfo.ticker + " time is up, close the rest")
+    strategy.close("Buy", comment = "Time", alert_message = syminfo.ticker + " " + str.tostring(holdH) + " hours are over: sell now")
 
 // ───────────────────────────────────────────────────────────────────── drawings
 plot(chartOk ? trigger : na, "Buy trigger", color = color.new(#5b8def, 20), style = plot.style_linebr, linewidth = 2, offset = 1)      // drawn on the candle it is valid for
@@ -232,19 +234,19 @@ f_watch(string s) =>
         if buy
             alert(f_plan(syminfo.ticker(s), c, h1, d, size), alert.freq_once_per_bar_close)
         else if leave and not leave[1]
-            alert(syminfo.ticker(s) + " time is up, close the rest", alert.freq_once_per_bar_close)
+            alert(syminfo.ticker(s) + " " + str.tostring(holdH) + " hours are over: sell now", alert.freq_once_per_bar_close)
         else if near and chartOk
             alert(f_readyText(syminfo.ticker(s), size, n, c0 - n * a), alert.freq_once_per_bar_close)
-    [t, size, buy, held >= 0]
+    [t, size, buy, held >= 0, stp, f_size(c, h1)]
 
-[t1, s1, b1, o1] = f_watch(w1)
-[t2, s2, b2, o2] = f_watch(w2)
-[t3, s3, b3, o3] = f_watch(w3)
-[t4, s4, b4, o4] = f_watch(w4)
-[t5, s5, b5, o5] = f_watch(w5)
-[t6, s6, b6, o6] = f_watch(w6)
-[t7, s7, b7, o7] = f_watch(w7)
-[t8, s8, b8, o8] = f_watch(w8)
+[t1, s1, b1, o1, l1, z1] = f_watch(w1)
+[t2, s2, b2, o2, l2, z2] = f_watch(w2)
+[t3, s3, b3, o3, l3, z3] = f_watch(w3)
+[t4, s4, b4, o4, l4, z4] = f_watch(w4)
+[t5, s5, b5, o5, l5, z5] = f_watch(w5)
+[t6, s6, b6, o6, l6, z6] = f_watch(w6)
+[t7, s7, b7, o7, l7, z7] = f_watch(w7)
+[t8, s8, b8, o8, l8, z8] = f_watch(w8)
 
 // ───────────────────────────────────────────────────────────────────── dashboard
 f_word(float t) =>
@@ -269,11 +271,11 @@ if barstate.isfirst                 // merge once only: the manual says merging 
     for i = 1 to 7
         table.merge_cells(dash, 1, i, 2, i)
     table.merge_cells(dash, 0, 17, 2, 17)
-f_coin(int row, string s, float t, float size, bool buy, bool open_) =>
+f_coin(int row, string s, float t, float size, bool buy, bool open_, float stp, float z) =>
     float n = f_need(t)
     table.cell(dash, 0, row, syminfo.ticker(s), text_color = fg, text_size = ts, text_halign = text.align_left, bgcolor = bgc)
     table.cell(dash, 1, row, f_word(t), text_color = fg, text_size = ts, bgcolor = f_tone(t))
-    table.cell(dash, 2, row, buy ? "BUY NOW" : open_ ? "trade open" : na(t) or na(size) ? "no data" : na(n) ? "stand aside" : str.tostring(math.max(size, 0), "0.00") + " of " + str.tostring(n, "0.00"), text_color = buy ? color.white : fg, text_size = ts, bgcolor = buy ? #26a69a : not na(n) and size > 0.6 * n ? color.new(#f5a623, 50) : none)
+    table.cell(dash, 2, row, buy ? "BUY NOW, stop " + f_num(stp) + ", size " + str.tostring(z, "0.0") + "%" : open_ ? "trade open" : na(t) or na(size) ? "no data" : na(n) ? "stand aside" : str.tostring(math.max(size, 0), "0.00") + " of " + str.tostring(n, "0.00"), text_color = buy ? color.white : fg, text_size = ts, bgcolor = buy ? #26a69a : not na(n) and size > 0.6 * n ? color.new(#f5a623, 50) : none)
 
 if showDash and (barstate.islastconfirmedhistory or barstate.isrealtime)      // a strategy does not run on the open candle, so barstate.islast alone would leave the table empty until the first close
     string verdict = not chart.is_standard ? "Use normal candles" : not chartOk ? "Use a chart of 1 hour or less" : inPos ? "IN TRADE" : sig ? "BUY NOW (signal " + str.format_time(time_close, "HH:mm", "UTC") + " UTC)" : na(need) ? "STAND ASIDE: daily trend " + f_word(dTrend) : "WAIT for a fall"
@@ -283,7 +285,7 @@ if showDash and (barstate.islastconfirmedhistory or barstate.isrealtime)      //
     f_row(2, "Fall in 4 hours", str.tostring(math.max(fall, 0), "0.00") + (na(need) ? " daily ATRs" : " of " + str.tostring(need, "0.00") + " needed"), not na(need) and fall > 0.6 * need ? color.new(#f5a623, 50) : none)
     f_row(3, "Buy if it closes below", na(trigger) ? "-" : f_px(trigger) + "  (" + f_signed(100 * (trigger - close) / close, "0.0") + "%)", none)
     bool plan = sig and not inPos               // ordered on this close: show the plan while it can still be taken
-    f_row(4, "Entry / stop", inPos ? f_px(entry) + " / " + f_px(stopNow) : plan ? "about " + f_px(close) + " / " + f_px(stopNow) : "-", none)
+    f_row(4, "Entry / stop", inPos ? f_px(entry) + " / " + f_px(stopNow) : plan ? "about " + f_px(close) + " / " + f_px(stopNow) + ", size " + str.tostring(f_size(close, atr1), "0.0") + "%" : "-", none)
     f_row(5, "TP1 / TP2", (inPos or plan) and marks ? (halfOff ? "done" : f_px(tp1)) + " / " + f_px(tp2) : "-", none)
     int n = results.size()
     float won = 0.0
@@ -300,13 +302,13 @@ if showDash and (barstate.islastconfirmedhistory or barstate.isrealtime)      //
         table.cell(dash, 0, 8, "Watchlist", text_color = color.new(fg, 35), text_size = ts, text_halign = text.align_left, bgcolor = bgc)
         table.cell(dash, 1, 8, "Daily", text_color = color.new(fg, 35), text_size = ts, bgcolor = bgc)
         table.cell(dash, 2, 8, "Fall", text_color = color.new(fg, 35), text_size = ts, bgcolor = bgc)
-        f_coin(9, w1, t1, s1, b1, o1)
-        f_coin(10, w2, t2, s2, b2, o2)
-        f_coin(11, w3, t3, s3, b3, o3)
-        f_coin(12, w4, t4, s4, b4, o4)
-        f_coin(13, w5, t5, s5, b5, o5)
-        f_coin(14, w6, t6, s6, b6, o6)
-        f_coin(15, w7, t7, s7, b7, o7)
-        f_coin(16, w8, t8, s8, b8, o8)
+        f_coin(9, w1, t1, s1, b1, o1, l1, z1)
+        f_coin(10, w2, t2, s2, b2, o2, l2, z2)
+        f_coin(11, w3, t3, s3, b3, o3, l3, z3)
+        f_coin(12, w4, t4, s4, b4, o4, l4, z4)
+        f_coin(13, w5, t5, s5, b5, o5, l5, z5)
+        f_coin(14, w6, t6, s6, b6, o6, l6, z6)
+        f_coin(15, w7, t7, s7, b7, o7, l7, z7)
+        f_coin(16, w8, t8, s8, b8, o8, l8, z8)
     if not compact
         table.cell(dash, 0, 17, secs == 300 or secs == 900 ? "Rare by design: 10 to 20 buys a year per coin. Not financial advice." : "Tested on 5m and 15m charts only. Not financial advice.", text_color = color.new(fg, 35), text_size = size.tiny, text_halign = text.align_left)
