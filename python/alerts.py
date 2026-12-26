@@ -18,6 +18,7 @@ It never sends an order and needs no exchange key. It only works while the compu
 Signals, exits and stops come from engine_v2, the same rules as the scripts. They are kept in ../live/alerts.jsonl.
 """
 import argparse, json, os, subprocess, sys
+from dataclasses import replace
 import numpy as np
 import pandas as pd
 import requests
@@ -93,6 +94,7 @@ def main():
     a.add_argument("coins", nargs="*", default="BTC ETH SOL XRP BNB DOGE ADA LINK".split())
     a.add_argument("--main-risk", type=float, help="%% of the account per main trade (0.08, or 0.1 without the scalp)")
     a.add_argument("--scalp-risk", type=float, help="%% of the account per scalp (0.16, or 0.2 without the main edition)")
+    a.add_argument("--fall", type=float, default=1.25, help="fall that makes a scalp in a daily uptrend, in daily ATRs (1.25; 1.0 gives more signals and less profit on each)")
     a.add_argument("--max-main", type=int, default=999, help="most main trades open at once (the scalp has no limit: its later buys earn the most)")
     for f, h in (("longs-only", "no shorts, for spot accounts"), ("steady", "main: sell half at a profit of 1 R"), ("marks", "scalp: two take-profits instead of 4 hours"),
                  ("no-main", "leave out the main edition"), ("no-scalp", "leave out the scalp edition"), ("test", "send one test message and stop"), ("report", "show what became of the signals so far")):
@@ -124,7 +126,7 @@ def main():
 
     def after_scan(tr):
         if scalp:
-            for w in ready(tr, V.VERSIONS[scalp[0]], armed): send(w)
+            for w in ready(tr, rules[scalp[0]], armed): send(w)
         # once a day, silently: still running, and where the stops of the open trades belong now
         if T.now() // V.STEP["1d"] == day[0]: return
         day[0] = T.now() // V.STEP["1d"]
@@ -132,10 +134,11 @@ def main():
         send("Daily note | still watching " + str(len(T.COINS)) + " coins | " + (" | ".join(open_) or "no open trades"), quiet=True)
 
     scalp, armed = [k for k in use if k[0] == "s"], {}
+    rules = {k: replace(V.VERSIONS[k], fall_up=a.fall) if k in scalp else V.VERSIONS[k] for k in use}
     send("Watching | " + ", ".join(c.removesuffix("USDT") for c in T.COINS) + " | risk per trade: " + ", ".join(f"{V.VERSIONS[k].edition} {risk[V.VERSIONS[k].edition]:.2g}%" for k in use)
          + " | silent until something happens; Ctrl+C stops it", quiet=True)
     try:
-        T.main({k: V.VERSIONS[k] for k in use}, tell, after_scan, {k: a.max_main for k in use if k[0] == "v"}, a.longs_only)
+        T.main(rules, tell, after_scan, {k: a.max_main for k in use if k[0] == "v"}, a.longs_only)
     except KeyboardInterrupt:
         print("Stopped. Signals from now on are not seen; trades that are open are picked up again at the next start.")
 

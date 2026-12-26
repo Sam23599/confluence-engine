@@ -184,6 +184,7 @@ Two minutes late costs up to a third of the profit, five minutes almost half. If
 | You see | Why |
 | --- | --- |
 | No scalp signal for weeks | Normal. A coin is in a full daily downtrend about a third of the time, and then there are none. |
+| You want more scalps | Set *Daily trend up* to 1.0 in the script (`--fall 1.0` in `alerts.py`). That gives about 70% more signals, but each earned less: +0.35 R instead of +0.50 R in 2020 to 2024, +0.14 R instead of +0.36 R in 2025. Placed by hand a few minutes late, little of that is left. Below 0.9 there was nothing in 2025. |
 | Different trades on 5m and 1h (main) | About 8 in 10 are the same. The average result was alike. Follow one chart per coin. |
 | The watchlist and the coin's own chart differ slightly | The coin's own chart is the reference. The main watchlist speaks one candle later. |
 | "Use normal candles" | The chart is set to Heikin Ashi, Renko or similar. |
