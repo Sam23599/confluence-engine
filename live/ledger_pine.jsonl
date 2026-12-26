@@ -1,0 +1,30 @@
+{"at": "2026-12-26 03:35:45", "ev": "start", "coins": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "BNBUSDT", "DOGEUSDT", "ADAUSDT", "LINKUSDT"]}
+{"at": "2026-12-26 03:36:03", "ev": "run", "script": "scalp", "chart": "BTCUSDT", "candle": "2026-12-26 03:35", "alerts": 0, "secs": 3.8}
+{"at": "2026-12-26 03:40:17", "ev": "run", "script": "scalp", "chart": "BTCUSDT", "candle": "2026-12-26 03:40", "alerts": 0, "secs": 7.7}
+{"at": "2026-12-26 03:45:15", "ev": "run", "script": "scalp", "chart": "BTCUSDT", "candle": "2026-12-26 03:45", "alerts": 0, "secs": 6.5}
+{"at": "2026-12-26 03:50:18", "ev": "run", "script": "scalp", "chart": "BTCUSDT", "candle": "2026-12-26 03:50", "alerts": 0, "secs": 8.6}
+{"at": "2026-12-26 03:55:48", "ev": "run", "script": "scalp", "chart": "BTCUSDT", "candle": "2026-12-26 03:55", "alerts": 0, "secs": 39.4}
+{"at": "2026-12-26 04:00:54", "ev": "run", "script": "scalp", "chart": "BTCUSDT", "candle": "2026-12-26 04:00", "alerts": 0, "secs": 32.6}
+{"at": "2026-12-26 04:00:54", "ev": "dash", "script": "scalp", "candle": "2026-12-26 04:00", "rows": [["Confluence Engine Scalp 1.5", "STAND ASIDE: daily trend down"], ["Daily trend", "down"], ["Fall in 4 hours", "0.31 daily ATRs"], ["Buy if it closes below", "-"], ["Entry / stop", "-"], ["TP1 / TP2", "-"], ["BTCUSDT.P", "down", "stand aside"], ["ETHUSDT.P", "down", "stand aside"], ["SOLUSDT.P", "down", "stand aside"], ["XRPUSDT.P", "down", "stand aside"], ["BNBUSDT.P", "down", "stand aside"], ["DOGEUSDT.P", "down", "stand aside"], ["ADAUSDT.P", "down", "stand aside"], ["LINKUSDT.P", "down", "stand aside"]]}
+{"at": "2026-12-26 04:01:40", "ev": "run", "script": "main", "chart": "BTCUSDT", "candle": "2026-12-26 04:00", "alerts": 0, "secs": 45.1}
+{"at": "2026-12-26 04:01:40", "ev": "dash", "script": "main", "candle": "2026-12-26 04:00", "rows": [["Confluence Engine 2.3 Main", "WAIT"], ["Daily trend", "down"], ["4-hour trend", "mostly up"], ["Breakout: buy above", "60756.80  (+24.0%)"], ["Breakout: sell below", "42488.80  (-13.3%)"], ["Pullback", "ready: sell on a close below 47449.79"], ["BTCUSDT.P", "down", "mostly up", "sell below 47434.2 (-4.2%)"], ["ETHUSDT.P", "down", "mostly up", "sell below 1523.67 (-3.0%)"], ["SOLUSDT.P", "down", "mostly up", "sell below 59.3646 (-1.9%)"], ["XRPUSDT.P", "down", "mostly up", "sell below 0.783744 (-3.3%)"], ["BNBUSDT.P", "down", "mostly up", "sell below 454.209 (-2.1%)"], ["DOGEUSDT.P", "down", "mostly up", "sell below 0.0490248 (-1.4%)"], ["ADAUSDT.P", "down", "mostly up", "sell below 0.128537 (-0.7%)"], ["LINKUSDT.P", "down", "mostly up", "sell below 7.7306 (-2.0%)"]]}
+{"at": "2026-12-26 04:02:03", "ev": "run", "script": "main", "chart": "ETHUSDT", "candle": "2026-12-26 04:00", "alerts": 0, "secs": 23.8}
+{"at": "2026-12-26 04:02:30", "ev": "run", "script": "main", "chart": "SOLUSDT", "candle": "2026-12-26 04:00", "alerts": 0, "secs": 27.0}
+{"at": "2026-12-26 04:02:57", "ev": "run", "script": "main", "chart": "XRPUSDT", "candle": "2026-12-26 04:00", "alerts": 0, "secs": 26.3}
+{"at": "2026-12-26 04:03:17", "ev": "run", "script": "main", "chart": "BNBUSDT", "candle": "2026-12-26 04:00", "alerts": 0, "secs": 20.1}
+{"at": "2026-12-26 04:03:28", "ev": "run", "script": "main", "chart": "DOGEUSDT", "candle": "2026-12-26 04:00", "alerts": 0, "secs": 11.5}
+{"at": "2026-12-26 04:03:41", "ev": "alert", "script": "main", "chart": "ADAUSDT", "candle": "2026-12-26 04:00", "message": "ADAUSDT.P SHORT deep pullback | entry about 0.12830 | stop 0.13230 (3.1%) | then trail by 0.01066 | position 1.6% of the account (reduced risk for shorts)"}
+{"at": "2026-12-26 04:03:41", "ev": "run", "script": "main", "chart": "ADAUSDT", "candle": "2026-12-26 04:00", "alerts": 1, "secs": 13.0}
+{"at": "2026-12-26 04:03:56", "ev": "run", "script": "main", "chart": "LINKUSDT", "candle": "2026-12-26 04:00", "alerts": 0, "secs": 14.7}
+{"at": "2026-12-26 04:05:17", "ev": "run", "script": "scalp", "chart": "BTCUSDT", "candle": "2026-12-26 04:05", "alerts": 0, "secs": 8.3}
+{"at": "2026-12-26 04:10:15", "ev": "run", "script": "scalp", "chart": "BTCUSDT", "candle": "2026-12-26 04:10", "alerts": 0, "secs": 6.3}
+{"at": "2026-12-26 04:15:13", "ev": "run", "script": "scalp", "chart": "BTCUSDT", "candle": "2026-12-26 04:15", "alerts": 0, "secs": 4.2}
+{"at": "2026-12-26 04:20:13", "ev": "run", "script": "scalp", "chart": "BTCUSDT", "candle": "2026-12-26 04:20", "alerts": 0, "secs": 3.8}
+{"at": "2026-12-26 04:22:18", "ev": "start", "coins": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "BNBUSDT", "DOGEUSDT", "ADAUSDT", "LINKUSDT"]}
+{"at": "2026-12-26 04:22:36", "ev": "run", "script": "scalp", "chart": "BTCUSDT", "candle": "2026-12-26 04:20", "alerts": 0, "secs": 3.6}
+{"at": "2026-12-26 04:25:16", "ev": "run", "script": "scalp", "chart": "BTCUSDT", "candle": "2026-12-26 04:25", "alerts": 0, "secs": 7.2}
+{"at": "2026-12-26 04:30:27", "ev": "run", "script": "scalp", "chart": "BTCUSDT", "candle": "2026-12-26 04:30", "alerts": 0, "secs": 18.1}
+{"at": "2026-12-26 04:35:16", "ev": "run", "script": "scalp", "chart": "BTCUSDT", "candle": "2026-12-26 04:35", "alerts": 0, "secs": 7.4}
+{"at": "2026-12-26 04:40:14", "ev": "run", "script": "scalp", "chart": "BTCUSDT", "candle": "2026-12-26 04:40", "alerts": 0, "secs": 4.9}
+{"at": "2026-12-26 04:45:13", "ev": "run", "script": "scalp", "chart": "BTCUSDT", "candle": "2026-12-26 04:45", "alerts": 0, "secs": 4.2}
+{"at": "2026-12-26 04:50:14", "ev": "run", "script": "scalp", "chart": "BTCUSDT", "candle": "2026-12-26 04:50", "alerts": 0, "secs": 4.5}
