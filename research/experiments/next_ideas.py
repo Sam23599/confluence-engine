@@ -27,7 +27,7 @@ from experiments.oi_finalists import run
 
 def scalp(j):
     up, part, c = j; where, _, lo, hi = PARTS[part]; b = lab.bars(c, "5m", where); v = replace(V.VERSIONS["s1.5"], fall_up=up)
-    t = V.backtest(v, {k: b[k] for k in "tohlc"} | dict(step=b["step"]), first=max(lab.WARMUP["5m"], int(np.searchsorted(b["t"], lo))), keep_open=True); return t[t.t < hi].assign(sym=c, tf="5m", filled=True)
+    t = V.backtest(v, {k: b[k] for k in "tohlc"} | dict(step=b["step"]), first=max(lab.WARMUP["5m"], int(np.searchsorted(b["t"], lo))), keep_open=True); return t[t.t < hi].assign(sym=c, tf="5m", filled=True) if len(t) else t
 
 
 def dvol(name):

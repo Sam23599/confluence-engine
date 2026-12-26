@@ -11,7 +11,8 @@ from evaluate import MS
 
 ST, WEEK = 300_000, lab.WEEK; K = WEEK // ST; W0 = MS("2020-01-06"); NW = int((MS("2025-12-29") - W0) // WEEK); N = NW * K
 COINS = {1: ["BTCUSDT"], 3: lab.MAJORS[:3], 5: lab.MAJORS[:5], 8: [c + "USDT" for c in "BTC ETH SOL XRP BNB DOGE ADA LINK".split()], 10: lab.MAJORS}
-CAREFUL = {"v2.3": (.15, .10), "s1.5": (.10, .07)}                                       # average per unit of risk, and how unsure that is
+CAREFUL = {"v2.3": (.13, .09), "s1.5": (.10, .07)}      # average per unit of risk, and how unsure that is. Main: +0.15 before the locked box, +0.07 in 2026, weighed together
+                                                        # by their uncertainty. Scalp: as planned before it failed the locked box; it is not traded with money any more
 README = {"v2.3": {1: .5, 3: .3, 5: .2, 8: .1, 10: .1}, "s1.5": {1: 1., 3: .6, 5: .4, 8: .2, 10: .2}}     # % of the account per trade
 LEVELS = np.r_[np.arange(.02, .5, .02), np.arange(.5, 1.5, .05), np.arange(1.5, 4.01, .1)]
 

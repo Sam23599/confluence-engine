@@ -7,7 +7,7 @@ Ideas that failed are listed too, so nobody has to test them twice.
 
 ## Where things stand
 
-There are now two scripts, because two different things work:
+There are two scripts. In the final test on new data the main edition earned a little without proving itself. The scalp edition failed:
 
 | | **Main edition 2.3** | **Scalp edition 1.5** |
 | --- | --- | --- |
@@ -18,13 +18,14 @@ There are now two scripts, because two different things work:
 | Time in a trade | About 2 days, big winners for weeks | Up to 4 hours |
 | Signals | About 40 a year per coin | 10 to 20 a year per coin, none in a full downtrend |
 | Wins | About 1 in 3 | About 6 in 10 (5 in 10 in 2025) |
-| **Plan with, per trade** | **about +0.15 R** (could be −0.05 to +0.35) | **about +0.10 R** (could be 0 to +0.20), half of that when orders are placed by hand |
+| **Final test on 2026** | **In line, not proven:** +0.07 R | **Failed:** −0.18 R |
+| **Plan with, per trade** | **about +0.13 R** (could be 0 to +0.28) | **Nothing. Paper only** |
 
 R = the amount risked on one trade. +0.10 R means: risking $100 per trade makes $10 per trade on average, after costs.
 
-The last line is deliberately far below the tables further down. Results always shrink on new data, and an independent review put these two numbers on it. For comparison, v1.0 lost 0.14 R per trade.
+The last line is far below the tables further down, because results shrink on new data. Before the final test an independent review had put it at +0.15 R for the main edition and +0.10 R for the scalp.
 
-**The same rules on each chart,** average per unit of risk (number of trades):
+**The same rules on each chart** before the final test, average per unit of risk (number of trades):
 
 | | 2018 to 2019, 8 coins | 2020 to 2024, 10 coins | 2025, the same 10 | 2020 to 2025, 7 other coins |
 | --- | --- | --- | --- | --- |
@@ -36,7 +37,38 @@ The last line is deliberately far below the tables further down. Results always 
 
 ### The locked box
 
-*The box has not been opened yet.*
+Opened once, on 26 December 2026 at 09:53, after every rule, every mark and this page had been committed. 27 coins, 1 January to 25 December 2026.
+
+| | Trades | Weeks with a trade | Won | Average per unit of risk | 90% range | Expected | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Main 2.3** | 1,091 | 52 | 27% | +0.07 R | −0.20 to +0.37 | +0.15 R | **In line, not proven** |
+| **Scalp 1.5** | 102 | 21 | 37% | −0.18 R | −0.33 to −0.01 | +0.10 R | **Failed** |
+
+- **Main 2.3 earned a little, about half of what was expected.** On the eight default coins, at 0.1% risk per trade, the year ended at +2.3% of the account with a deepest fall of 7.4%. That is what the careful estimate had said (2 to 4% a year), and far less than the backtest. Random entries with the trend made +0.04 R, so the entry rules added little this year. The 17 known coins made +0.17 R, the ten new ones −0.11 R. Breakouts made +0.21 R, pullbacks −0.14 R.
+- **Scalp 1.5 lost money.** The crashes of 2026 did not bounce within four hours: 23 buys on 22 August cost 6.3 R, 11 buys on 29 October cost 8.9 R. Its relatives lost too: *Two take-profits* −0.14 R, scalp 1.0 −0.09 R. **It is for paper only until it has earned its way back on new data.**
+- **The year:** Bitcoin fell from 88,800 to 49,800, and an average coin was in a full daily downtrend on 58% of all days.
+
+| For comparison only, 2026 | Result |
+| --- | --- |
+| Main with four looks a day, joining trades up to 12 hours old | +0.09 R (always there: +0.07 R) |
+| Main on futures prices, ten coins | +0.06 R (422 trades) |
+| Scalp on futures prices, ten coins | −0.08 R (36 trades) |
+| Scalp by phone alert, eight coins | +0.10 R from 15 trades, too few to say anything |
+| Main on the eight default coins, never more than three trades open | −0.03 R instead of +0.13 R: the limit of three did not hold up |
+| Version 1 | −0.06 R on 15m (411 trades), +0.02 R on 1h (108), +0.06 R on 5m (607) |
+| Idea 1: scalp with a trigger of 1.0 | −0.09 R, missed its mark |
+| Idea 2: breakouts from calm markets only | −0.08 R instead of +0.07 R, missed |
+| Idea 3: trading against the crowd | −0.02 R, missed |
+| Idea 4: buying fear in a downtrend | −0.19 R, missed |
+
+**What follows from it**
+
+1. The numbers to plan with are lower: about +0.13 R for main (the old estimate and this year weighed together), nothing for the scalp.
+2. The limit of three open trades is no longer recommended.
+3. One year cannot tell version 1 and main 2.3 apart; the ranges overlap. The case for 2.3 rests on 2018 to 2025, where version 1 earned nothing or lost, while 2.3 had no losing year on the default coins.
+4. No new version is built from these results. The next honest evidence can only come from live trades.
+
+*Two things did not go as rehearsed. Version 1 took far too long on one of the new coins, so its row was made after the others, with candles from July 2025 on. And the script for the four ideas stopped at a coin without any scalp in 2026 and was repaired. Neither touches the verdicts.*
 
 
 
@@ -281,6 +313,8 @@ A trade-off, not a better edge: more wins, less profit per trade. By rule 4 it w
 
 ### s1.5: made for a person
 
+> **This version failed its [final test](#the-locked-box) on 2026: −0.18 R per trade. Paper only.**
+
 **Changed:** simpler. No weekend rule, the same risk on every trade, and "hold 4 hours" is the default exit again because it loses less when an order goes in late. What stays: 1.25 in a daily uptrend, 1.6 in a mixed market.
 
 | Data | Trades a year per coin | Won | Average per unit of risk | 90% range | Profit factor |
@@ -339,7 +373,7 @@ Changes that leave every signal and exit as it was:
 | Plus and minus signs relied on a number format TradingView does not document | The scripts write the sign themselves |
 | The main watchlist said "mixed" where the rows above said "mostly up" | Same words everywhere |
 | Without a paid TradingView plan there are no alerts at all | [`python/alerts.py`](python/alerts.py) sends the same alerts to a Mac or to Telegram |
-| Ten coins give more main signals than a person can handle | A limit of three open trades, first come first served, kept the profit per unit of fall in all four test groups with a third fewer trades: +0.57, +0.40, +0.31 and +0.58 R per trade instead of +0.49, +0.28, +0.25 and +0.49 R (2020 to 2024, 2025, 7 other coins, 2018 to 2019). It is advice in the guide and an option in `alerts.py`, not a new rule. For the scalp a limit hurts |
+| Ten coins give more main signals than a person can handle | A limit of three open trades, first come first served, did better in all four test groups before 2026: +0.57, +0.40, +0.31 and +0.58 R per trade instead of +0.49, +0.28, +0.25 and +0.49 R (2020 to 2024, 2025, 7 other coins, 2018 to 2019). **It did not hold up in the final test** (−0.03 instead of +0.13 R), so it is only an option in `alerts.py`, not advice |
 | The dashboards said BUY NOW, but not how much, and not how old a running trade was. Position sizes in the alerts were rounded to whole percent | Stop and size stand next to every BUY and SELL. A main trade shows its size as long as it can still be joined |
 | On a free plan a 5-minute chart holds 17 days, so the main script forgets longer trades there | The guide puts the main script on the 1-hour chart. Six of 2,165 trades ran longer than 17 days and made a fifth of the whole profit |
 | Two coins that fire on the same candle might have sent only one alert | The scripts use the alert mode that is documented to send every one. Found by running the real scripts on live-like candles, with five coins firing at once |
@@ -347,7 +381,6 @@ Changes that leave every signal and exit as it was:
 | Working out sizes, stops and exits takes time at every look | [`python/today.py`](python/today.py) prints the to-do list with quantities CoinDCX accepts |
 | Nobody sits at the chart all day | Tested for somebody who looks at the main script 1 to 5 times a day, joins what is up to 12 hours old and moves the stops then: four looks kept about 90% of the profit (+0.52 instead of +0.57 R, +0.29 instead of +0.33 R, +0.25 instead of +0.27 R, +0.45 instead of +0.48 R). The dashboard shows sizes for 12 hours, and the guide has the [routine](docs/GUIDE.md#main-in-a-few-looks-a-day) |
 | Exit alerts read like news ("trade closed") and could be overlooked | They now say what to do: "4 hours are over: sell now" |
-| Both editions on one account add up to too much risk | `alerts.py` takes a fifth less on each by itself; the risk table says so |
 | The scalp needs quick hands, but its alert came without warning | A GET READY alert when a fall is three quarters done. It announces 7 in 10 buys, typically 15 minutes ahead; 4 in 10 warnings are followed by a buy within 4 hours |
 | Some want more scalps than 10 to 20 a year per coin | Setting the trigger to 1.0 instead of 1.25 gives about 70% more. Each earned +0.19, +0.35, +0.14 and +0.30 R instead of +0.13, +0.50, +0.36 and +0.44 R (2018 to 2019, 2020 to 2024, 2025, 7 other coins). At 0.8 nothing was left in 2025. The default stays 1.25 |
 | A person who followed the documentation from a fresh copy got stuck at the install line and was told to ignore messages that close a trade | Guide rewritten: messages and what to do, words, install steps, the worst day |
@@ -377,11 +410,11 @@ About 3,600 variants were run on discovery data and 500 on the two checks, plus 
 | Filtering crashes by what the rest of the market does | No better than asking for a deeper fall |
 | The gap between futures and spot price as a sign of forced selling | Picks crashes no better than asking for a deeper fall |
 | Open interest, 2020 to 2025 (195 versions): crash buys after it drops, the same in a full downtrend, fading squeezes, trading against sharp drops, breakouts while it rises | Crash buys: no better than a deeper fall. Downtrend: +0.25 R up to 2024, then −0.3 to −0.6 R in 2025. The rest does not pay its costs |
-| Trading against the crowd: long when Binance's long/short account ratio is at a 30-day low, short at a 30-day high, for 24 hours | Two trades a week per coin and the only new idea that was positive everywhere, but small: +0.12 R on discovery, +0.05 and +0.04 R on the checks. Worth another look with new data |
+| Trading against the crowd: long when Binance's long/short account ratio is at a 30-day low, short at a 30-day high, for 24 hours | Positive everywhere before 2026, but small: +0.12 R on discovery, +0.05 and +0.04 R on the checks. In the final test −0.02 R |
 | The Coinbase premium (US demand) as a filter or trigger | Real information about the next 4 hours, but no larger than the costs: +0.12 R up to 2024, −0.04 R in 2025. As a filter for crash buys worse than a deeper fall |
-| Implied volatility (Deribit's DVOL) as a filter or trigger | Nothing for crash buys or trend trades. Buying at its 30-day high for 24 hours beats random entries, but not the same buy at a high of the ordinary ATR. In full downtrends it made +0.33, +0.16 and +0.27 R (discovery, 2025, 7 other coins) from few separate episodes: a lead, not a result |
+| Implied volatility (Deribit's DVOL) as a filter or trigger | Nothing for crash buys or trend trades. Buying at its 30-day high for 24 hours beats random entries, but not the same buy at a high of the ordinary ATR. In full downtrends it made +0.33, +0.16 and +0.27 R (discovery, 2025, 7 other coins) from few separate episodes. In the final test −0.19 R |
 | Trend trades only when Bitcoin's own trend agrees | Better on discovery, nothing on the other coins |
-| Breakouts only from calm markets | Better on both checks, but a third less profit on discovery. Worth another look with new data |
+| Breakouts only from calm markets | Better on both checks, but a third less profit on discovery. In the final test −0.08 R instead of +0.07 R |
 | A 30- or 40-day breakout range instead of 20 days | Same quality, fewer trades |
 | Buying only the strongest coins and selling only the weakest, ranked over 7, 30 or 90 days | +0.12, −0.14 and +0.18 R difference, all within chance |
 | Scalp with buy orders placed in advance (limit 0.75 to 2 daily ATRs lower, stop and target attached, four looks a day; 80 settings) | The best neighbourhood made +0.2 R with t just under 3 in 2020 to 2024, but about nothing in 2025 and +0.05 to +0.09 R on the seven other coins. Most of the edge is in buying after the fall, not in catching it |
@@ -395,7 +428,7 @@ About 3,600 variants were run on discovery data and 500 on the two checks, plus 
 - **A stop is not a guaranteed price.** On 10 October 2025 some coins fell 40 to 60% below their stops within one 5-minute candle. The tables count 1 R for each; the real loss could have been many times that.
 - **All coins crash together.** That day, ten coins hit 25 scalp stops in 25 minutes. The risk per trade must be small when several coins are followed; see the [risk table](README.md#how-much-to-risk).
 - **The main edition lives on a few trades.** About 1 trade in 35 makes the whole profit. Picking signals by feeling or closing winners early is likely to turn it into a loss. With eight coins the longest losing run was 15 to 26 trades in every year from 2020 to 2025.
-- **2025 alone proves nothing for the main edition:** its range includes zero.
-- **Taxes are not included.** A tax of 30% on every winning trade without subtracting the losing ones, as in India for spot crypto, turns the careful estimates into −0.08 R (main) and −0.03 R (scalp).
+- **2025 and 2026 alone prove nothing for the main edition:** both ranges include zero.
+- **Taxes are not included.** A tax of 30% on every winning trade without subtracting the losing ones, as in India for spot crypto, turns the careful estimate for the main edition into about −0.09 R.
 - **Survivors only.** All coins tested still exist. A rule that buys crashes would have kept buying a coin that never came back.
 - **Only crypto.** Stocks, forex and commodities are untested.
