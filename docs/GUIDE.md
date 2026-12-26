@@ -55,6 +55,7 @@ cd python
 python alerts.py --test                              # one test message
 python alerts.py                                     # the eight default coins, notifications on a Mac
 python alerts.py BTC ETH SOL --main-risk 0.3 --scalp-risk 0.6
+python alerts.py --max-main 3 --main-risk 0.2        # at most three main trades at once
 ```
 
 If the test message does not appear on a Mac, allow notifications for *Script Editor* in System Settings.
@@ -94,6 +95,8 @@ Put `caffeinate -i` in front of `python` to keep a Mac awake. After a break the 
 5. Do nothing else. No early profit. If you want some, choose *Steady* in the settings; it sells half at 1 R.
 
 There is no hurry: entering a few hours late changed little in the tests.
+
+**Too many signals?** Never skip by feeling; the one you leave out may be the one that pays for all the others. A fixed limit is fine: hold at most three main trades at once, take the first ones that come, and leave out the rest until one closes. In all four test groups that gave a higher average per trade and smaller falls, with a third fewer trades. It also allows twice the risk per trade, see the [risk table](../README.md#how-much-to-risk).
 
 **What it feels like:** two losers for every winner, often ten in a row, and now and then a trade that pays for all of them.
 

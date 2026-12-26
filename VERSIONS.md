@@ -67,6 +67,8 @@ Written on 26 December 2026 before the box was opened (opening planned for 13:30
 - **Pass:** the average is at or above the expected value and the whole 90% range is above zero.
 - **Anything else** is "in line, not proven".
 - Whatever comes out, no new version is built from it.
+- **The verdict is code:** [`research/verdict.py`](research/verdict.py), written before the opening. The whole procedure was rehearsed on 2025 candles moved forward by a year and gave back the known 2025 results.
+- **Added at 07:38, still before the opening, for comparison only:** main 2.3 on the eight default coins with and without the limit of three open trades.
 - **Already seen from 2026, before the box was opened:** v1's own results (its December paper trades and its check against the Pine script) and the trend of 40 coins on 26 December, which was down for 37 of them. Main 2.3 and scalp 1.5 had never been run on 2026.
 
 ---
@@ -314,11 +316,12 @@ Changes to the scripts that leave every signal and exit as it was:
 | Plus and minus signs relied on a number format TradingView does not document | The scripts write the sign themselves |
 | The main watchlist said "mixed" where the rows above said "mostly up" | Same words everywhere |
 | Without a paid TradingView plan there are no alerts at all | [`python/alerts.py`](python/alerts.py) sends the same alerts to a Mac or to Telegram |
+| Ten coins give more main signals than a person can handle | A limit of three open trades, first come first served, kept the profit per unit of fall in all four test groups with a third fewer trades: +0.57, +0.40, +0.31 and +0.58 R per trade instead of +0.49, +0.28, +0.25 and +0.49 R (2020 to 2024, 2025, 7 other coins, 2018 to 2019). It is advice in the guide and an option in `alerts.py`, not a new rule. For the scalp a limit hurts |
 | Nobody had seen the dashboards filled with eight real coins | Both scripts were run whole in the local Pine runtime; the pictures are in the [guide](docs/GUIDE.md) |
 
 ## Tried and rejected
 
-About 3,000 variants were run on discovery data and 230 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
+About 3,200 variants were run on discovery data and 290 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
 
 | Idea | Result |
 | --- | --- |
@@ -341,6 +344,8 @@ About 3,000 variants were run on discovery data and 230 on the two checks, plus 
 | Trend trades only when Bitcoin's own trend agrees | Better on discovery, nothing on the other coins |
 | Breakouts only from calm markets | Better on both checks, but a third less profit on discovery. Worth another look with new data |
 | A 30- or 40-day breakout range instead of 20 days | Same quality, fewer trades |
+| Buying only the strongest coins and selling only the weakest, ranked over 7, 30 or 90 days | +0.12, −0.14 and +0.18 R difference, all within chance |
+| Adding to winning trades | The additions earn as much as first entries, but the falls grow by the same factor. No better than a higher risk per trade |
 
 ## Known limits
 

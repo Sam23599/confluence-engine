@@ -34,7 +34,9 @@ Share of the account per trade. Coins fall together, so the more of them you fol
 | 3 | 0.3% | 0.6% |
 | 5 | 0.2% | 0.4% |
 | 8 to 10 | 0.1% | 0.2% |
+| 8 to 10, but never more than 3 main trades open at once | 0.2% | (no limit) |
 
+- **Too much to handle?** Hold at most three main trades at a time: take the first three, leave out later signals until one closes. In the tests this earned about the same per year with a third fewer trades. Don't do it with the scalp, where the later buys in a crash earn the most.
 - **Both scripts on one account:** take a fifth less on each.
 - **What to expect at these sizes:** the main edition about 2 to 4% a year, with a loss in 1 year out of 3. The scalp about 2% a year if its stops are filled at their price; if they are filled a quarter of the way down to the candle's low, 0.5 to 1%, and almost every second year is a loss.
 - **Falls:** the account stayed less than 20% below its peak in 19 of 20 simulated three-year periods.
