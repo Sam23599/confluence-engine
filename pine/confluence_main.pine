@@ -41,13 +41,15 @@
 //
 // Commission is 0.07% per order (0.14% per round trip). Change it in the Properties tab if your costs differ; on the gold and
 // silver charts 0.03 fits, because CoinDCX takes a fifth of the coins' fee there.
+// Leave the initial capital of 10,000,000 alone: every size is shown in % of your account, and with a small number TradingView would round
+// the test trades down to nothing.
 //@strategy_alert_message {{strategy.order.alert_message}}
-strategy("Confluence Engine 2.5 Main", shorttitle = "CE Main", overlay = true, initial_capital = 10000, pyramiding = 0, default_qty_type = strategy.fixed, default_qty_value = 1, commission_type = strategy.commission.percent, commission_value = 0.07, slippage = 0, margin_long = 10, margin_short = 10, calc_on_every_tick = false, process_orders_on_close = false, max_labels_count = 400)
+strategy("Confluence Engine 2.5 Main", shorttitle = "CE Main", overlay = true, initial_capital = 10000000, pyramiding = 0, default_qty_type = strategy.fixed, default_qty_value = 1, commission_type = strategy.commission.percent, commission_value = 0.07, slippage = 0, margin_long = 10, margin_short = 10, calc_on_every_tick = false, process_orders_on_close = false, max_labels_count = 400)
 
 // ───────────────────────────────────────────────────────────────────── inputs
 string G1 = "What to trade"
 bool useB = input.bool(true, "B: 20-day breakout", group = G1)
-bool useP = input.bool(true, "P: deep pullback", group = G1, tooltip = "Little time? Switch it off: a third fewer trades. In tests that cost about a quarter of the profit on the ten largest coins.")
+bool useP = input.bool(true, "P: deep pullback", group = G1, tooltip = "Little time? Switch it off: a third fewer trades. In tests that cost about a quarter of the profit on the ten largest coins. Change settings only while you hold no trade, because the script then works out its past trades again.")
 bool longs = input.bool(true, "Take longs", group = G1)
 bool shorts = input.bool(true, "Take shorts", group = G1)
 bool shortRules = input.bool(true, "Use the two rules for shorts", group = G1, tooltip = "No shorts while the daily trend is fully up, and close a short after a crash of 1.5 daily ATRs in 4 hours. A small help in 2020-2025, a small cost in 2018-2019.")
@@ -228,9 +230,12 @@ f_hourWatch(int n) =>
     float e = ta.ema(close, 200)
     int b = close > hh[1] ? 1 : close < ll[1] ? -1 : 0                                           // breakout at this close
     int x = close > e and close[1] <= e[1] ? 1 : close < e and close[1] >= e[1] ? -1 : 0         // crossed the EMA 200
+    int bx = 3 * b + x              // both in one number: TradingView allows 127 values from all requests of a script together
     float earlier = close[720]
-    [time[1], open[1], high[1], low[1], close[1], hh[1], ll[1], a[1], e[1], b[1], x[1], earlier[1], close[5]]       // close[5]: four hours before the last closed one
+    [time[1], open[1], high[1], low[1], close[1], hh[1], ll[1], a[1], e[1], bx[1], earlier[1], close[5]]            // close[5]: four hours before the last closed one
 
+bool pauses = nz(ta.barssince(time - time[1] > 86400000), 5000) < 1000      // a chart that closes at weekends would skip the coins' weekend trades
+bool watchOk = showWatch and chartOk and not pauses
 f_num(float x) =>                  // 6 significant digits: 33572.9, 0.0812345
     float p = na(x) or x == 0 ? 1 : math.pow(10, 5 - math.floor(math.log10(math.abs(x))))
     str.tostring(math.round(x * p) / p, "#.############")
@@ -238,7 +243,9 @@ f_watch(string s) =>
     string market = showWatch ? s : syminfo.tickerid     // watchlist off: only the chart's own data is loaded, once
     [tNow, daNow] = request.security(market, "D", f_big(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
     float qNow = request.security(market, "240", f_trendBefore(), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
-    [tm, o, h, l, c, hh, ll, a, e, b, x, ago, c4] = request.security(market, "60", f_hourWatch(days * 24), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    [tm, o, h, l, c, hh, ll, a, e, bx, ago, c4] = request.security(market, "60", f_hourWatch(days * 24), lookahead = barmerge.lookahead_on, ignore_invalid_symbol = true)
+    int b = math.round(bx / 3.0)
+    int x = bx - 3 * b
     float t = fixnan(tNow)          // while a market is closed the last values stay
     float q = fixnan(qNow)
     float da = fixnan(daNow)
@@ -287,7 +294,7 @@ f_watch(string s) =>
                 stp := c - g * stopATR * a
                 hrs := 0
                 sz := math.min(riskPct * (g == 1 ? 1.0 : shortSize / 100) / (stopATR * a / c), 100 * maxLev)
-    if showWatch and barstate.isconfirmed and barstate.isrealtime and syminfo.prefix(s) + ":" + syminfo.ticker(s) != syminfo.prefix + ":" + syminfo.ticker      // the chart's own coin has its own alerts
+    if watchOk and barstate.isconfirmed and barstate.isrealtime and syminfo.prefix(s) + ":" + syminfo.ticker(s) != syminfo.prefix + ":" + syminfo.ticker      // the chart's own coin has its own alerts
         if done != 0
             alert(syminfo.ticker(s) + (done == 1 ? " LONG" : " SHORT") + " is over (stop hit or short covered): close yours if it is still open", alert.freq_all)
         if g != 0
@@ -304,7 +311,7 @@ f_watch(string s) =>
     float dn = pS and px > av and (not monthRule or av < mo) ? av : useB and okS ? (monthRule ? math.min(lo, nz(mo, lo)) : lo) : na
     bool upNear = na(dn) or (not na(up) and up - px < px - dn)
     float level = held != 0 ? stp : upNear ? up : dn
-    [t, q, g, held, level, 100 * (level / px - 1), hrs + (secs == 3600 ? 1 : 0), sz]
+    [t, q, g, cover and held == -1 ? -2 : held, level, 100 * (level / px - 1), hrs + (secs == 3600 ? 1 : 0), sz]       // -2: a short the rules are closing
 
 [t1, q1, g1, h1, l1, d1, a1, z1] = f_watch(w1)
 [t2, q2, g2, h2, l2, d2, a2, z2] = f_watch(w2)
@@ -346,11 +353,12 @@ f_coin(int row, string s, float t, float q, int g, int held, float level, float 
     table.cell(dash, 0, row, syminfo.ticker(s), text_color = fg, text_size = ts, text_halign = text.align_left, bgcolor = bgc)
     table.cell(dash, 1, row, f_arrow(t), text_color = fg, text_size = ts, bgcolor = f_tone(t))
     table.cell(dash, 2, row, f_arrow(q), text_color = fg, text_size = ts, bgcolor = f_tone(q))
-    table.cell(dash, 3, row, na(level) ? "no data" : held != 0 ? (g == 1 ? "BUY NOW" : g == -1 ? "SELL NOW" : (held == 1 ? "long " : "short ") + str.tostring(age) + " h") + ", stop " + f_num(level) + f_size(age, z) : (dist > 0 ? "buy above " : "sell below ") + f_num(level) + " (" + f_signed(dist, "0.0") + "%)", text_color = g != 0 ? color.white : fg, text_size = ts, bgcolor = g == 1 ? #26a69a : g == -1 ? #ef5350 : held == 0 and math.abs(dist) < 1 ? color.new(#f5a623, 50) : none)
+    table.cell(dash, 3, row, na(level) ? "no data" : held == -2 ? "short: crashed, close it now" : held != 0 ? (g == 1 ? "BUY NOW" : g == -1 ? "SELL NOW" : (held == 1 ? "long " : "short ") + str.tostring(age) + " h") + ", stop " + f_num(level) + " (" + f_signed(dist, "0.0") + "%)" + f_size(age, z) : (dist > 0 ? "buy above " : "sell below ") + f_num(level) + " (" + f_signed(dist, "0.0") + "%)", text_color = g != 0 ? color.white : fg, text_size = ts, bgcolor = g == 1 ? #26a69a : g == -1 ? #ef5350 : held == -2 ? color.new(#f5a623, 50) : held == 0 and math.abs(dist) < 1 ? color.new(#f5a623, 50) : none)
 
 if showDash and (barstate.islastconfirmedhistory or barstate.isrealtime)      // a strategy does not run on the open candle, so barstate.islast alone would leave the table empty until the first close
     int age = int((bar_index - born) * secs / 3600)       // hours in which the market was open
-    string verdict = not chart.is_standard ? "Use normal candles" : not chartOk ? "Use a chart of 1 hour or less" : inPos ? (dir == 1 ? "IN LONG" : "IN SHORT") + " for " + str.tostring(age) + " h" : sig != 0 ? (sig == 1 ? "BUY NOW" : "SELL NOW") + " (signal " + str.format_time(time_close, "HH:mm", "UTC") + " UTC)" : "WAIT"
+    bool leaving = inPos and dir == -1 and crash          // the rules close this short at the next open
+    string verdict = not chart.is_standard ? "Use normal candles" : not chartOk ? "Use a chart of 1 hour or less" : leaving ? "CLOSE THE SHORT NOW" : inPos ? (dir == 1 ? "IN LONG" : "IN SHORT") + " for " + str.tostring(age) + " h" : sig != 0 ? (sig == 1 ? "BUY NOW" : "SELL NOW") + " (signal " + str.format_time(time_close, "HH:mm", "UTC") + " UTC)" : "WAIT"
     color vc = inPos or sig != 0 ? (dir == 1 ? #26a69a : #ef5350) : color.new(color.gray, 30)
     table.cell(dash, 0, 0, "Confluence Engine 2.5 Main", text_color = fg, text_size = ts, text_halign = text.align_left, bgcolor = bgc)
     table.cell(dash, 1, 0, verdict, text_color = color.white, text_size = ts, bgcolor = vc)
@@ -365,7 +373,7 @@ if showDash and (barstate.islastconfirmedhistory or barstate.isrealtime)      //
     f_row(5, "Pullback", not useP ? "off" : armL ? (close < e200 ? "ready: buy on a close above " : "armed, but price is already above ") + f_px(e200) : armS ? (close > e200 ? "ready: sell on a close below " : "armed, but price is already below ") + f_px(e200) : "not set up", armL and close < e200 ? color.new(#26a69a, 55) : armS and close > e200 ? color.new(#ef5350, 55) : none)
     float openR = inPos ? (close - entry) * dir / risk : na
     bool plan = sig != 0 and not inPos          // ordered on this close: show the plan while it can still be taken
-    f_row(6, "Entry", inPos or plan ? (inPos ? f_px(entry) : "about " + f_px(close)) + "  (" + (trig == "B" ? "breakout" : "pullback") + ")" + f_size(age, sizePct) : "-", none)
+    f_row(6, "Entry", inPos or plan ? (inPos ? f_px(entry) : "about " + f_px(close)) + "  (" + (trig == "B" ? "breakout" : "pullback") + ")" + (leaving ? "" : f_size(age, sizePct)) : "-", none)
     f_row(7, "Stop now", inPos ? f_px(stopNow) + "  (" + f_signed((stopNow - entry) * dir / risk, "0.0") + " R)" : plan ? f_px(stopNow) + "  (" + str.tostring(100 * risk / close, "0.0") + "% away)" : "-", none)
     f_row(8, "Open result", inPos ? f_signed(openR, "0.0") + " R" + (halfOff ? ", half already closed" : "") : "-", inPos ? f_tone(openR) : none)
     int n = results.size()
@@ -380,7 +388,9 @@ if showDash and (barstate.islastconfirmedhistory or barstate.isrealtime)      //
     f_row(9, "Trades since " + str.format_time(chartStart, "d MMM yyyy", "UTC"), str.tostring(n) + (n > 0 ? ", won " + str.tostring(100 * won / n, "0") + "%" + (n < 30 ? " (too few to judge)" : "") : ""), none)
     f_row(10, "Average result", n > 0 ? f_signed((gain - loss) / n, "0.00") + " R after costs" : "-", none)
     f_row(11, "Won / lost", n > 0 and loss > 0 ? str.tostring(gain / loss, "0.00") + " (above 1 = profit)" : "-", none)
-    if showWatch and not compact
+    if showWatch and not watchOk and not compact
+        table.cell(dash, 0, 12, "Watchlist: open the script on a coin's chart, 1 hour or less", text_color = color.new(fg, 35), text_size = ts, text_halign = text.align_left, bgcolor = bgc)
+    if watchOk and not compact
         table.cell(dash, 0, 12, secs == 3600 ? "Watchlist (1 hour late)" : "Watchlist", text_color = color.new(fg, 35), text_size = ts, text_halign = text.align_left, bgcolor = bgc)
         table.cell(dash, 1, 12, "Daily", text_color = color.new(fg, 35), text_size = ts, bgcolor = bgc)
         table.cell(dash, 2, 12, "4-hour", text_color = color.new(fg, 35), text_size = ts, bgcolor = bgc)

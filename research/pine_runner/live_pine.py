@@ -29,7 +29,7 @@ def refresh(tf):
 def run(script, chart, tf, last):
     """One run of a script; returns its table rows, its alerts on the last closed candle and that candle's opening time."""
     tmp = tempfile.mkdtemp(); src = open(os.path.join(ROOT, "pine", script), encoding="utf-8").read()
-    src, n = re.subn(r"if showWatch and barstate\.isconfirmed and barstate\.isrealtime and ", "if showWatch and ", src); assert n == 1       # the runtime treats every candle as history
+    src, n = re.subn(r"if (showWatch|watchOk) and barstate\.isconfirmed and barstate\.isrealtime and ", r"if \1 and ", src); assert n == 1       # the runtime treats every candle as history
     open(os.path.join(tmp, script), "w", encoding="utf-8").write(src); out = os.path.join(tmp, "out.json")
     for c in COINS + list(METALS) * (tf == "1h"):
         for f in dict.fromkeys((tf, "1h", "4h", "1d")):

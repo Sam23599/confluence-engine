@@ -36,7 +36,7 @@ def write(path, b, times=None):
 if __name__ == "__main__":
     ms = lambda s: int(pd.Timestamp(s).timestamp() * 1000); lo, hi, start = ms("2020-06-01"), ms("2025-01-01"), ms("2021-12-01"); tmp = tempfile.mkdtemp(); names = ["XAUUSD", "XAGUSD"]
     btc = lab.bars("BTCUSDT", "1h", "open"); k = (btc["t"] >= start) & (btc["t"] < hi); btc = {x: btc[x][k] for x in "tohlc"}; write(os.path.join(tmp, "BTCUSDT.csv"), btc)
-    src = open(SCRIPT, encoding="utf-8").read(); src, n = re.subn(r"if showWatch and barstate\.isconfirmed and barstate\.isrealtime and ", "if showWatch and ", src); assert n == 1
+    src = open(SCRIPT, encoding="utf-8").read(); src, n = re.subn(r"if (showWatch|watchOk) and barstate\.isconfirmed and barstate\.isrealtime and ", r"if \1 and ", src); assert n == 1
     first = next(x for x in src.splitlines() if x.endswith("= f_watch(w1)"))
     for j in range(3, 9): src = src.replace(f"= f_watch(w{j})", "= f_none()")                       # two metals only, to save memory
     src = src.replace(first, "f_none() =>\n    [float(na), float(na), 0, 0, float(na), float(na), 0, float(na)]\n" + first); open(os.path.join(tmp, "s.pine"), "w", encoding="utf-8").write(src)

@@ -24,7 +24,7 @@ from dataclasses import replace
 import numpy as np
 import pandas as pd
 import requests
-import engine_v2 as V, paper_v2 as T
+import engine_v2 as V, paper_v2 as T, today
 
 TOKEN, CHAT = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT")
 API = "https://api.telegram.org/bot%s/%s"
@@ -112,6 +112,19 @@ def ready(tr, v, armed):
     return out
 
 
+def running(version, coins, longs_only):
+    """The trades the main rules hold right now on these coins, as ledger lines. Without them a program started in the middle of a trade would announce
+    entries the scripts do not take."""
+    out = []
+    for c in coins:
+        p, _, px = today.state(c, V.VERSIONS[version])
+        if p is None or p.leave or (px - p.stop) * p.dir <= 0 or longs_only and p.dir < 0: continue
+        t = p.since; out.append(dict(ev="signal", at=pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M:%S"), version=version, coin=c, id=f"{version}|{c}|{t - V.HOUR}|{p.s.key}", setup=p.s.key,
+                                      side="LONG" if p.dir == 1 else "SHORT", candle=T.ts(t - V.HOUR), price=float(p.ref), stop=float(p.ref - p.dir * p.risk), tp1=p.tp1, tp2=None, fall=0.0,
+                                      risk_pct=round(100 * p.risk / p.ref, 2), size=p.size, t=t, lag_s=round((T.now() - t) / 1000), px=px, stop_now=float(p.stop)))
+    return out
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("coins", nargs="*", default="BTC ETH SOL XRP BNB DOGE XAU XAG".split())
@@ -187,6 +200,14 @@ def main():
             if e["coin"] not in trading: send(f"NOT FOLLOWED | {what} | this coin has no prices here, look after the trade yourself"); continue
             rules.setdefault(e["version"], V.VERSIONS[e["version"]]); T.COINS += [e["coin"]] * (e["coin"] not in T.COINS)
             send(f"Still following | {what} until it is over", quiet=True)
+    # trades the rules hold already: those that can still be joined are told, the others only named
+    open_now = {(e["version"], e["coin"]) for e in old if e["ev"] == "signal" and e["id"] not in ended}; known = {e["id"] for e in old if e["ev"] == "signal"}; version = next((k for k in use if k[0] == "v"), None); late, taken = [], sum(k[0] == version for k in open_now)
+    for e in running(version, [c for c in T.COINS if (version, c) in T.ONLY and (version, c) not in open_now], a.longs_only) if version else ():
+        if e["id"] in known: continue
+        with open(T.LEDGER, "a") as f: f.write(json.dumps({k: x for k, x in e.items() if k not in ("px", "stop_now")}) + "\n")
+        if lateness(e) <= LATE["main"] and taken < a.max_main: send(words(e, sides, risk)); taken += 1
+        else: T.MISSED.add(e["id"]); sides[e["id"]] = e["side"]; late.append(f"{e['coin']} {e['side']}")
+    if late: send("Already running | " + ", ".join(late) + " | too late to join, nothing more is said about them", quiet=True)
     try:
         T.main(rules, tell, after_scan, {k: a.max_main for k in use if k[0] == "v"}, a.longs_only)
     except KeyboardInterrupt:

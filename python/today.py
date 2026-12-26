@@ -1,4 +1,4 @@
-"""Your to-do list for one look at the market, main edition: what can still be joined, where the stops belong, what is over.
+"""Your to-do list for one look at the market, main edition: what is over, where the stops belong, what can still be joined.
 
     python today.py --account 500                       account size in USDT, the eight default markets: six coins, gold (XAU) and silver (XAG)
     python today.py --inr 40000 BTC ETH SOL --risk 0.3  account size in rupees, own coins, 0.3% risk per trade
@@ -35,8 +35,9 @@ def levels(h, r):
     return buy, sell, pull, avg if long_ and px < avg else buy, avg if short and px > avg else None if d > .9 else sell
 
 
-def state(coin):
+def state(coin, v=None):
     """The rules' trade on this coin: the open one, or the last one that ended. One trade at a time over the last four months."""
+    v = v or globals()["v"]
     now = T.now(); arr = {}
     for tf in ("1h", "4h", "1d"):
         a = T.get(coin, tf, T.first(coin, tf)); arr[tf] = dict(t=a[:, 0].astype("int64"), o=a[:, 1], h=a[:, 2], l=a[:, 3], c=a[:, 4], step=V.STEP[tf])
@@ -71,23 +72,25 @@ def main():
     except requests.RequestException: raise SystemExit("Binance cannot be reached, or one of the coins does not exist there.")
     now = T.now(); ago = lambda t: f"{(now - t) / V.HOUR:.0f} h ago"; join, hold, over, quiet = [], [], [], []
     for c, (p, last, px) in st.items():
+        if last is not None and now - last.ended < 24 * V.HOUR:
+            over.append(f"{c:5s} {'LONG' if last.dir == 1 else 'SHORT'} ended {ago(last.ended)}" + (" (a new trade in the same direction has begun since)" if p is not None and p.dir == last.dir else ""))
         if p is not None:
             side = "LONG" if p.dir == 1 else "SHORT"; away = 100 * (p.stop / px - 1)
-            if p.leave: over.append(f"{c:5s} {side}: price has crashed, close the short now and cancel its stop"); continue
+            if p.leave: over.append(f"{c:5s} {side}: price has crashed, close the short now"); continue
+            if (px - p.stop) * p.dir <= 0: over.append(f"{c:5s} {side}: the price of {num(px)} is already beyond the stop of {num(p.stop)}, close it now. Don't join"); continue
             if p.age >= a.hours: hold.append(f"{c:5s} {side}: stop now {num(p.stop)} ({away:+.1f}% from the price of {num(px)})"); continue
             line = f"{c:5s} {'buy (LONG)' if p.dir == 1 else 'sell short (SHORT)'} at market, about {num(px)}, stop {num(p.stop)} ({away:+.1f}%), signal {p.age} h ago{' (hours of trading)' if c + 'USDT' in T.metals.COINS else ''}"
-            if (px - p.stop) * p.dir <= 0: line = f"{c:5s} {side}: the price is already beyond the stop, leave it out"
-            elif money:
+            if money:
                 q = money * a.risk / 100 * p.size / p.risk; info = {} if a.spot else ask("/exchange/v1/derivatives/futures/data/instrument", pair=f"B-{c}_USDT", margin_currency_short_name="INR" if a.inr else "USDT").get("instrument", {})
                 step, least = float(info.get("quantity_increment") or 0), float(info.get("min_notional") or 0)
                 if step: q = np.floor(q / step + 1e-9) * step
+                if not step and not a.spot: line += "\n      CoinDCX's order sizes cannot be read now: round the quantity down yourself and check the smallest order"
                 line += f"\n      quantity {q:.8g} {c} = {q * px:,.2f} USDT, you lose about {q * abs(px - p.stop):,.2f} USDT if the stop is hit"
                 if q * px < least or q <= 0: line += f"\n      TOO SMALL for CoinDCX (at least {least:.0f} USDT): leave it out, don't round up. A small account follows fewer coins with more risk on each, see the README"
             join.append(line)
-        elif last is not None and now - last.ended < 24 * V.HOUR: over.append(f"{c:5s} {'LONG' if last.dir == 1 else 'SHORT'} ended {ago(last.ended)}: close it if you still hold it, and cancel its stop")
         else: quiet.append(c)
     print(f"\n{pd.to_datetime(now, unit='ms'):%d %B %Y %H:%M} UTC ({pd.to_datetime(now, unit='ms') + pd.Timedelta(hours=5.5):%H:%M} in India), main edition{', breakouts only' if a.breakouts else ''}, risk {a.risk}% per trade")
-    for head, x in (("1. JOIN (already in it? Then only set your stop to the number shown)", join), ("2. MOVE YOUR STOP, if you hold it (too old to join)", hold), ("3. OVER in the last 24 hours", over)): print(f"\n{head}\n   " + ("\n   ".join(x) or "nothing"))
+    for head, x in (("1. CLOSE, if you still hold it, and cancel its stop order", over), ("2. MOVE YOUR STOP, if you hold it (too old to join)", hold), ("3. JOIN, if you have not taken it yet (already in it? Then only move your stop)", join)): print(f"\n{head}\n   " + ("\n   ".join(x) or "nothing"))
     near = []
     for c in quiet:
         px = st[c][2]; _, _, _, up, dn = levels(*NOW[c + "USDT"]); near += [(abs(x / px - 1), f"{c} {w} {num(x)} ({100 * (x / px - 1):+.1f}%)") for w, x in (("buy above", up), ("sell below", dn)) if x]

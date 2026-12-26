@@ -29,8 +29,10 @@
 // last candle that has fully closed.
 //
 // Commission is 0.07% per order (0.14% per round trip). Change it in the Properties tab if your costs differ.
+// Leave the initial capital of 10,000,000 alone: every size is shown in % of your account, and with a small number TradingView would round
+// the test trades down to nothing.
 //@strategy_alert_message {{strategy.order.alert_message}}
-strategy("Confluence Engine Scalp 1.5", shorttitle = "CE Scalp", overlay = true, initial_capital = 10000, pyramiding = 0, default_qty_type = strategy.fixed, default_qty_value = 1, commission_type = strategy.commission.percent, commission_value = 0.07, slippage = 0, margin_long = 10, margin_short = 10, calc_on_every_tick = false, process_orders_on_close = false, max_labels_count = 400)
+strategy("Confluence Engine Scalp 1.5", shorttitle = "CE Scalp", overlay = true, initial_capital = 10000000, pyramiding = 0, default_qty_type = strategy.fixed, default_qty_value = 1, commission_type = strategy.commission.percent, commission_value = 0.07, slippage = 0, margin_long = 10, margin_short = 10, calc_on_every_tick = false, process_orders_on_close = false, max_labels_count = 400)
 
 // ───────────────────────────────────────────────────────────────────── inputs
 string G1 = "Size of the fall that triggers a buy (daily ATRs in 4 hours)"

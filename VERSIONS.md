@@ -533,7 +533,14 @@ Before the final versions were frozen, four independent reviews tried to break t
 | Statistics | The scalp edge is not a product of searching (chance about 0.3%); the main edition is mostly trend following; tables here overstate the future | The "plan with" numbers, much lower default risk, honest labels, repaired yearly rates |
 | TradingView behaviour | The scalp watchlist missed 29% of the buys, the ones that earned the most; the dashboard would have been empty until the first live candle closed; exit alerts would have been lost | Both watchlists rebuilt (they now announce every engine trade and nothing else), dashboard, alerts, position size in every alert |
 
-Two more came after the rules were frozen. Somebody who had never seen the project followed the documentation from a fresh copy and found 25 problems, from an install line that failed to a missing position size. Somebody else tried to break the alert program and found 12 weak spots, such as open trades that were dropped after a restart with other coins. All are fixed.
+Four more came after the rules were frozen:
+
+| Review | Worst finding | Now |
+| --- | --- | --- |
+| A new reader follows the documentation from a fresh copy (25 points) | The install line failed, a position size was missing | Fixed |
+| An attempt to break the alert program (12 points) | Open trades were dropped after a restart with other coins | Fixed |
+| A second new reader, after the final test (25 points) | A trade shows its size for 12 hours, so somebody who looks four times a day could buy it twice | Guide rewritten, the scalp moved to [its own page](docs/SCALP.md) |
+| A last look at script and programs before use (9 points) | With a small *Initial capital* TradingView would round the test trades down to nothing and the chart's own signals would have been wrong. A short that the rules were just closing was still offered for joining | The script counts with 10 million, sizes are in %. The row says *close it now*. The to-do list puts closing first, and `alerts.py` takes over trades that are already running when it starts |
 
 The final Pine scripts were then compared with the Python engine again, trade by trade: about 2,000 trades on ten coins, all the same except a few from 2020, when DOGE and SOL cost so little that one price step mattered.
 
@@ -572,6 +579,7 @@ About 3,600 variants were run on discovery data and 500 on the two checks, plus 
 | Machine learning (boosted trees, ridge) on up to 57 readings | Picks crashes no better than the plain size of the fall |
 | Leaving a trade when a trend score turns, instead of a trailing stop | Best of all on discovery, worse on both checks |
 | Tight trailing stops, break-even stops, fixed targets for trend trades | All earn less; the few big winners pay for everything |
+| A smaller position when a late join is further from its stop, or leaving such trades out | Worst losses shrink from 3 to 4 R to little more than 1 R, but the average falls too, for example +0.45 instead of +0.52 R (2020 to 2024) and +0.05 instead of +0.09 R (2026). Trades that have already run are the better ones |
 | Wider trailing stops (12, 16 or 20 ATR instead of 8) and longer ranges (30 to 60 days) for the main edition | [More per trade](research/experiments/wider_trail.py), for example +0.33 instead of +0.18 R for breakouts in 2026, but the falls grow faster: on the default account the yearly profit for each unit of deepest fall drops from 2.1 to 1.4 |
 | [Scalping only while Bitcoin is above its 200-day average](research/experiments/scalp_regime.py) | The trades it leaves out earned nothing on any set of data (208 trades, −0.11 R on average), so it would be a small gain. But it does not save the scalp: 2026 was lost above the average as well (−0.21 R), and on the ten largest coins too (−0.28 R) |
 | Following breakouts or strong candles on 5m and 15m | Loses at every level of volatility |

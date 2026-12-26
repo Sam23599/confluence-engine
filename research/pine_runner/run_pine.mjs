@@ -12,7 +12,7 @@
 // The candle file has the columns time (ms, UTC), open, high, low, close, volume. Higher timeframes that the script
 // asks for are built from the same candles on the UTC grid. Output: strategy trades (if any), alerts and plots.
 // closedTrades holds one row per closed part of a position (a position closed at TP1 and TP2 gives two rows).
-// Set MINTICK=0.0001 (for example) for coins whose price step is not 0.01.
+// Set MINTICK=0.0001 (for example) for coins whose price step is not 0.01, and MINCONTRACT=0.001 (or 1) to see what the smallest order size does.
 // Needs the PineTS runtime:  npm install   (in this folder; used for testing only, not part of the script)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -54,7 +54,7 @@ class LocalProvider extends BaseProvider {
         const tick = Number(process.env.MINTICK || 0.01);
         return { ticker: symbol, tickerid: 'BINANCE:' + symbol, root: symbol, prefix: 'BINANCE', description: symbol, type: 'crypto',
                  currency: 'USDT', basecurrency: symbol.replace('USDT', ''), timezone: 'Etc/UTC', session: '24x7', mintick: tick,
-                 minmove: 1, pricescale: Math.round(1 / tick), pointvalue: 1, volumetype: 'base', mincontract: 0.000001 };
+                 minmove: 1, pricescale: Math.round(1 / tick), pointvalue: 1, volumetype: 'base', mincontract: Number(process.env.MINCONTRACT || 0.000001) };
     }
 }
 

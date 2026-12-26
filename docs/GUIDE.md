@@ -31,7 +31,8 @@ From pasting the main script to the first trade. The exact rules are in [RULES.m
 4. Delete the example, paste, press **Save** and name it *CE Main*. Then press **Add to chart**.
 5. **Open the script's settings:**
    - **Inputs:** set *Risk per trade* to the number in the [risk table](../README.md#how-much-to-risk). The watchlist comes with six coins, gold and silver. If you follow fewer than eight, ignore the other rows. **Other coins? Only from the ten with the largest turnover.** Small coins earned much less in every year and lost in 2026. [`python largest.py`](../python/largest.py) lists the ten; look again once a year, in the first days of January.
-   - **Properties:** set *Initial capital* to your account. The script counts in dollars: for Rs 40,000 enter about 377. *Commission* is right for coin futures (0.07% per order: CoinDCX takes 0.059% including GST, the rest is for the small loss between the price you see and the price you get). Leave *On realtime bar tick* and *On order fill* unticked.
+   - **Properties:** leave *Initial capital* at 10,000,000. Every size is shown in % of your account, so the script does not need to know it. *Commission* is right for coin futures (0.07% per order: CoinDCX takes 0.059% including GST, the rest is for the small loss between the price you see and the price you get). Leave *On realtime bar tick* and *On order fill* unticked.
+   - Later on, change settings only while you hold no trade. The script works out its past trades again after every change.
    - **Spot account?** Untick *Take shorts*. SELL means opening a short there, not selling coins you own. Take the `.P` off the coins, and put two more coins in the places of gold and silver.
 
 **Leverage:** choose 3x or less in the exchange's order form. The liquidation price must lie beyond the stop, otherwise the exchange closes the trade before the stop does. At 3x there is about 30% of room; in 99 of 100 trades the first stop was within 16% of the price. The script's own *Maximum leverage* only limits the size of a position; leave it.
@@ -61,16 +62,16 @@ This tests your routine, not the profit. Ten trades say nothing about profit: of
 
 You don't have to sit at the chart. Look three to five times a day, for example at 08:00, 13:00, 18:00 and 23:00. At each look:
 
-1. **Join** every trade whose row shows a *size* and that **you have not taken yet**. Use the price of now, and the size and the stop shown. The size is the position in % of your account; for a short it is already halved.
-   - A size stays for 12 hours, so you will see the same trade at two or three looks. **Take it once.**
-   - Your stop was hit, but the row still shows the trade? Stay out until a new one begins.
-   - A trade without a size is too old to join. Leave it alone.
+1. **Close** what the script has closed: a coin you still hold whose row no longer shows a trade in your direction, or says *close it now*. The same if the price is already beyond the stop shown. Cancel its stop order too, or it may open a new position later.
 2. **Move the stop** of every trade you hold to the stop shown. Once a day is enough. Never move it away from the price.
-3. **Close** what the script has closed: a coin you still hold whose row no longer shows a trade in your direction. Cancel its stop order too, or it may open a new position later.
+3. **Join** every trade whose row shows a *size* and that **you have not taken yet**. Use the price of now, and the size and the stop shown. The size is the position in % of your account; for a short it is already halved.
+   - A size stays for 12 hours, so you will see the same trade at two or three looks. **Take it once.** The hours tell trades apart: "long 3 h" after "long 9 h" is a new one.
+   - Your stop was hit, but the row still shows the same trade? Stay out until a new one begins.
+   - A trade without a size is too old to join. Leave it alone.
 
 Between the looks do nothing. No early profit.
 
-**The stop has to rest at the exchange all the time.** That is what makes this safe while you are away. On CoinDCX, attach it in the order form while you place the order. It is [triggered by the mark price](https://support.coindcx.com/articles/order-placing-positions/how-can-i-set-take-profit-tp-and-stop-loss-sl-for-my-position/6a59d40f440a197f3d1c49ec) and filled at the market, so it can come a little earlier, later or worse than on the chart. If you join late, the stop can be further away than at the signal; then you lose a little more than planned.
+**The stop has to rest at the exchange all the time.** That is what makes this safe while you are away. On CoinDCX, attach it in the order form while you place the order. It is [triggered by the mark price](https://support.coindcx.com/articles/order-placing-positions/how-can-i-set-take-profit-tp-and-stop-loss-sl-for-my-position/6a59d40f440a197f3d1c49ec) and filled at the market, so it can come a little earlier, later or worse than on the chart. If you join late, the stop can be further away than at the signal; then a hit costs more than planned, in 1 of 20 joins more than twice as much, at worst three to four times. Making such positions smaller did not help in the tests: trades that had already run were the better ones.
 
 **What you give up by looking only now and then:** in [the tests](../research/experiments/looks_main.py) three to five looks a day kept about 90% of the profit, on gold and silver too, and in 2026 all of it. One look at 21:00 kept most of it as well; then set *Show the size of a running trade for* to 24.
 
@@ -88,7 +89,7 @@ python today.py --inr 40000 SOL BNB XAU --risk 0.3
 
 Without names it takes the script's eight markets, without `--risk` 0.1%. `--account 400` is the account in USDT. It sends nothing to the exchange and does not know what you hold. It is [installed](#alerts-without-a-paid-plan) like `alerts.py`.
 
-**Too many signals?** Untick *P: deep pullback* in the script's settings. That leaves about three signals a week instead of five. [In the tests](../VERSIONS.md#little-time-breakouts-only) it cost nothing over all new data, but about a quarter of the profit on the ten largest coins. Then use `python today.py --breakouts` and `python alerts.py --breakouts`. If that is still too much, follow fewer markets. But take every signal of those and never skip by feeling: the one you leave out may be the one that pays for all the others. A limit of three open trades is no way out: in 2026 it turned +0.13 R into −0.03 R.
+**Too many signals?** Untick *P: deep pullback* in the script's settings, at a moment when you hold no trade. That leaves about three signals a week instead of five. [In the tests](../VERSIONS.md#little-time-breakouts-only) it cost nothing over all new data, but about a quarter of the profit on the ten largest coins. Then use `python today.py --breakouts` and `python alerts.py --breakouts`. If that is still too much, follow fewer markets. But take every signal of those and never skip by feeling: the one you leave out may be the one that pays for all the others. A limit of three open trades is no way out: in 2026 it turned +0.13 R into −0.03 R.
 
 **What it feels like:** two losers for every winner, in 2026 almost three. Ten losses in a row are normal; with eight coins the longest losing run was 15 to 26 trades in every year from 2020 to 2025. Then one trade pays for all of them.
 
@@ -108,9 +109,9 @@ Without names it takes the script's eight markets, without `--risk` 0.1%. `--acc
 - **Breakout rows:** the prices an hour has to close beyond, and how far away they are. They can be further away than the blue line; then the price of 30 days ago decides.
 - **Pullback:** "ready" and a price when a pullback is set up. An hour that closes beyond that price is a signal.
 - **Stop now:** where your stop belongs at the moment. −1.0 R means the full risk is still on; a plus sign means the stop has passed the entry price.
-- **Watchlist:** the nearest price that would make a trade, or the trade that is running. Orange means less than 1% away. On a 1-hour chart it is one hour behind, which does not matter for this script.
+- **Watchlist:** the nearest price that would make a trade, or the trade that is running, with its stop and how far away that is. Orange means less than 1% away. On a 1-hour chart it is one hour behind, which does not matter for this script. It needs the chart of a coin: gold's own chart closes at weekends and would miss trades.
 
-**Steady** in the settings sells half at 1 R. It wins almost half of its trades, but makes only about half the profit.
+**Steady** in the settings sells half at 1 R. It wins almost half of its trades, but makes only about half the profit. It works on the chart's own coin; the watchlist does not show its take-profits.
 
 ## Gold and silver
 
@@ -153,7 +154,7 @@ If the Mac offers to install *command line developer tools*, press *Install*, wa
 | `python alerts.py --report` | What became of the signals so far |
 | `caffeinate -i python alerts.py` | The same, and the Mac does not fall asleep |
 
-After the first lines the program is silent, except for one line each full hour (half past in India). That is normal. Ctrl+C stops it; so does closing the lid or the Terminal window. On its first start it knows no older trades. If the computer slept, it tells you afterwards what happened: a main trade that can still be joined comes with the price and stop of now, the rest is marked as missed. After a restart it looks forward only, but follows every trade that was open to its end. A second copy is refused, because everything would come twice.
+After the first lines the program is silent, except for one line each full hour (half past in India). That is normal. Ctrl+C stops it; so does closing the lid or the Terminal window. At the start it tells you which running trades can still be joined and names the others. If the computer slept, it tells you afterwards what happened: a main trade that can still be joined comes with the price and stop of now, the rest is marked as missed. After a restart it follows every trade that was open to its end. A second copy is refused, because everything would come twice.
 
 **On your phone, through Telegram**
 
