@@ -57,4 +57,6 @@ if __name__ == "__main__":
     a = pd.concat(lab.pmap(job, L, 6), ignore_index=True); none = a[a.net.isna()]; f = a[a.net.notna()]; have = set(zip(f.sym, f.year)); print("without futures at the start of the year:", " ".join(f"{s} {y}" for s, y in zip(none.sym, none.year)) or "none")
     s = pd.concat([x for x in lab.pmap(spot, [(c, y, p, "v2.3") for c, y, p in L if (c, y) in have], 6) if len(x)], ignore_index=True)
     for title, t in (("spot prices     ", s), ("futures prices  ", f), ("after funding   ", f.assign(net=f.funded))): print(title, line(t), "| " + "  ".join(f"{y}: {(x['size'] * x.net).sum() / x['size'].sum():+.2f}" for y, x in t.groupby("year")))
+    six = {c + "USDT" for c in "BTC ETH SOL XRP BNB DOGE".split()}; g = f.assign(net=f.funded)                                    # added after the first run
+    for n, x in (("the script's six coins, in the years they were among the ten", g[g.sym.isin(six)]), ("the other coins of the ten", g[~g.sym.isin(six)])): print(f"{n}, after funding: {line(x)}")
     for d, n in ((1, "longs"), (-1, "shorts")): x = f[f.dir == d]; print(f"funding paid by {n}: {(x['size'] * (x.net - x.funded)).sum() / x['size'].sum():+.3f} R per unit of risk")

@@ -10,7 +10,8 @@
 // the watchlist are. In tests on the lists of every December since 2018 the ten largest earned in each year, smaller coins much less,
 // and in 2026 they lost.
 //
-// GOLD AND SILVER are watchlist markets 7 and 8. Their own charts are OANDA:XAUUSD and OANDA:XAGUSD. Do not use the futures charts
+// GOLD AND SILVER are watchlist markets 7 and 8. They are optional: once funding is paid, they changed next to nothing for the account.
+// If you have little time, follow only the six coins. The charts of gold and silver are OANDA:XAUUSD and OANDA:XAGUSD. Do not use the futures charts
 // (BINANCE:XAUUSDT.P): those also trade at weekends, hardly move then, and the stops would end up far too close. The futures price is
 // usually 0.1 to 0.3% above the chart, so place the stop at the same distance in % from your own price.
 //
@@ -29,8 +30,8 @@
 // WHAT TO EXPECT
 //   Final test on 2026, a year these rules had never seen: +0.07 R per trade on 27 coins (R = the amount risked), +0.24 R on the
 //   ten largest. That is a profit, but less than in the years the rules were made on, and too little to prove them. On gold,
-//   silver and oil, never looked at before, the same rules made +0.11 R per trade from 2009 to 2025. Plan with 2 to 3% a year at
-//   the default risk, before tax, and with a loss in 1 year out of 3.
+//   silver and oil, never looked at before, the same rules made +0.11 R per trade from 2009 to 2025, but only without funding.
+//   Plan with 1 to 2% a year at the default risk after funding and before tax, and with a loss in 1 year out of 3 or more.
 //   This is trend following: about 2 trades in 3 lose, and about 1 trade in 35 makes the whole profit. Picking signals by
 //   feeling or closing winners early is likely to turn it into a loss. If the signals are too many, switch off P in the settings.
 //   There is no hurry: looking at the chart four times a day, joining what is up to 12 hours old and moving the stops then,

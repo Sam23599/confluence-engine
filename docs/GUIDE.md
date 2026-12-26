@@ -30,7 +30,7 @@ From pasting the main script to the first trade. The exact rules are in [RULES.m
 3. **Open the Pine Editor** (the *Pine* icon in the toolbar on the right). Click the script's name at its top, then **Create new** and **Strategy**. Don't paste into a script that is already open, or you overwrite it.
 4. Delete the example, paste, press **Save** and name it *CE Main*. Then press **Add to chart**.
 5. **Open the script's settings:**
-   - **Inputs:** set *Risk per trade* to the number in the [risk table](../README.md#how-much-to-risk). The watchlist comes with six coins, gold and silver. If you follow fewer than eight, ignore the other rows. **Other coins? Only from the ten with the largest turnover.** Small coins earned much less in every year and lost in 2026. [`python largest.py`](../python/largest.py) lists the ten; look again once a year, in the first days of January.
+   - **Inputs:** set *Risk per trade* to the number in the [risk table](../README.md#how-much-to-risk). The watchlist comes with six coins, gold and silver. Gold and silver are [optional](#gold-and-silver). If you follow fewer than eight markets, ignore the other rows. **Other coins? Only from the ten with the largest turnover.** Small coins earned much less in every year and lost in 2026. [`python largest.py`](../python/largest.py) lists the ten; look again once a year, in the first days of January.
    - **Properties:** leave *Initial capital* at 10,000,000. Every size is shown in % of your account, so the script does not need to know it. *Commission* is right for coin futures (0.07% per order: CoinDCX takes 0.059% including GST, the rest is for the small loss between the price you see and the price you get). Leave *On realtime bar tick* and *On order fill* unticked.
    - Later on, change settings only while you hold no trade. The script works out its past trades again after every change.
    - **Spot account?** Untick *Take shorts*. SELL means opening a short there, not selling coins you own. Take the `.P` off the coins, and put two more coins in the places of gold and silver.
@@ -87,9 +87,9 @@ Between the looks do nothing. No early profit.
 python today.py --inr 40000 SOL BNB XAU --risk 0.3
 ```
 
-Without names it takes the script's eight markets, without `--risk` 0.1%. `--account 400` is the account in USDT. It sends nothing to the exchange and does not know what you hold. It is [installed](#alerts-without-a-paid-plan) like `alerts.py`.
+Without names it takes the script's eight markets, without `--risk` 0.1%. `python today.py BTC ETH SOL XRP BNB DOGE` leaves out gold and silver. `--account 400` is the account in USDT. It sends nothing to the exchange and does not know what you hold. It is [installed](#alerts-without-a-paid-plan) like `alerts.py`.
 
-**Too many signals?** Untick *P: deep pullback* in the script's settings, at a moment when you hold no trade. That leaves about three signals a week instead of five. [In the tests](../VERSIONS.md#little-time-breakouts-only) it cost nothing over all new data, but about a quarter of the profit on the ten largest coins. Then use `python today.py --breakouts` and `python alerts.py --breakouts`. If that is still too much, follow fewer markets. But take every signal of those and never skip by feeling: the one you leave out may be the one that pays for all the others. A limit of three open trades is no way out: in 2026 it turned +0.13 R into −0.03 R.
+**Too many signals?** First leave out gold and silver: a fifth fewer trades, and [nothing lost that the tests could prove](../VERSIONS.md#correction-gold-and-silver-are-optional). Still too many? Untick *P: deep pullback* in the script's settings, at a moment when you hold no trade. With all eight markets that leaves about three signals a week instead of five. [In the tests](../VERSIONS.md#little-time-breakouts-only) it cost nothing over all new data, but about a quarter of the profit on the ten largest coins. Then use `python today.py --breakouts` and `python alerts.py --breakouts`. If that is still too much, follow fewer markets. But take every signal of those and never skip by feeling: the one you leave out may be the one that pays for all the others. A limit of three open trades is no way out: in 2026 it turned +0.13 R into −0.03 R.
 
 **What it feels like:** two losers for every winner, in 2026 almost three. Ten losses in a row are normal; with eight coins the longest losing run was 15 to 26 trades in every year from 2020 to 2025. Then one trade pays for all of them.
 
@@ -115,13 +115,13 @@ Without names it takes the script's eight markets, without `--risk` 0.1%. `--acc
 
 ## Gold and silver
 
-They move on their own, not with the coins, and CoinDCX takes only 0.0118% per order for them, a fifth of the fee for coins. That is [a special offer since June 2026](https://coindcx.com/blog/announcements/coindcx-lowers-commodity-trading-brokerage) without an end date, so look at the fee in the order form now and then. In the tests, putting them in the places of ADA and LINK kept the profit and made the deepest fall a third smaller.
+**They are optional.** They move on their own, not with the coins, and CoinDCX takes only 0.0118% per order for them, a fifth of the fee for coins. That is [a special offer since June 2026](https://coindcx.com/blog/announcements/coindcx-lowers-commodity-trading-brokerage) without an end date, so look at the fee in the order form now and then. But funding takes a third to a half of what they earn, and then their profit is [not proven](../VERSIONS.md#correction-gold-and-silver-are-optional). With everything paid, the six coins alone did about as well from 2021 to 2026: +6.8% a year with a deepest fall of 4.9%, against +7.2% and 6.1% with gold and silver. So take them if you want something that is not a coin, and leave them out if you have little time.
 
 - **At the exchange** they are the futures **XAU** and **XAG**, in the same list as the coins.
 - **On TradingView** they are `OANDA:XAUUSD` and `OANDA:XAGUSD`, already set as watchlist markets 7 and 8. Don't use the futures chart (`BINANCE:XAUUSDT.P`): it also runs at weekends, when gold hardly moves. The average candle shrinks then, and the stops end up far too close.
 - **Prices differ a little.** The futures price is usually 0.1 to 0.3% above the chart. Place the stop at the same distance in % from the price you got. `today.py` does this for you, it reads the futures price.
 - **Hours:** gold trades from Monday 04:30 to Saturday 03:30 in India (an hour earlier in the American summer), with a break of one hour each night. New signals come only in these hours. Your stop at the exchange works at weekends too.
-- **Funding:** who holds a long often pays a little every four hours. In early 2026, when everybody wanted gold, that took a quarter of the planned risk per trade; since June about a twentieth.
+- **Funding:** who holds a long often pays a little every four hours. In early 2026, when everybody wanted gold, that took a quarter of the planned risk per trade; since June about a twentieth. CoinDCX's rates were the same as Binance's when compared on 26 December 2026.
 
 ## Alerts
 

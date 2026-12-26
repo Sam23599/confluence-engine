@@ -21,6 +21,7 @@ python scoreboard.py discovery     # one table for all versions
 | `get_before_2018.py`, `experiments/before_2018.py` | The second exam: Bitfinex candles from 2013 to 2017 |
 | `get_commodities.py`, `experiments/commodities.py` | The third exam: gold, silver and oil from 2009 on |
 | `experiments/by_turnover.py`, `scalp_by_turnover.py`, `turnover_futures.py` | Both editions on the coins that were large at the time, dead ones included; on futures prices with funding |
+| `experiments/what_is_left.py`, `gold_funding.py`, `which_list.py` | What a CoinDCX trader with four looks a day keeps once every cost is paid; the gold exam with funding; which markets belong on the list |
 | `metals_lab.py`, `experiments/metals_*.py` | Round 4: day trades on gold, silver and oil, with their own three parts, costs and marks |
 | `get_futures.py`, `funding.py`, `perps_check.py` | The versions on futures prices, with the funding really paid |
 | `coindcx_costs.py` | Real cost of market orders on CoinDCX futures, from its public order book |

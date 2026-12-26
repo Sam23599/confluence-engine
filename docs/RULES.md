@@ -19,7 +19,7 @@ This page describes **main edition 2.5** and **scalp edition 1.5**, in words. Th
 
 ## Main edition, version 2.5
 
-**Markets:** coins that were among the ten with the largest turnover against USDT on Binance in the last December (stable coins do not count), looked up once a year; and gold and silver.
+**Markets:** coins that were among the ten with the largest turnover against USDT on Binance in the last December (stable coins do not count), looked up once a year. Gold and silver are optional.
 
 Read on 1-hour candles. On 5m and 15m charts the breakout is checked only on the candle that completes an hour.
 

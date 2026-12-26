@@ -14,7 +14,7 @@ There are two scripts. In the final test on new data the main edition earned a l
 | Script to paste | [`pine/confluence_main.pine`](pine/confluence_main.pine) | [`pine/confluence_scalp.pine`](pine/confluence_scalp.pine) |
 | Idea | Follow a trend that is already days old and give it room | Buy a crash inside a healthy market, sell the rebound |
 | Chart | 1h; 5m and 15m work too, but not on a free TradingView plan | 5m (15m works, about a third less profit) |
-| Markets | Six of the ten largest coins, gold and silver | Eight coins |
+| Markets | Six of the ten largest coins; gold and silver are [optional](#correction-gold-and-silver-are-optional) | Eight coins |
 | Direction | Long and short | Buys only |
 | Time in a trade | About 2 days, big winners for weeks | Up to 4 hours |
 | Signals | About 40 a year per coin, 30 on gold and silver | 10 to 20 a year per coin, none in a full downtrend |
@@ -22,8 +22,8 @@ There are two scripts. In the final test on new data the main edition earned a l
 | **Final test: coins in 2026** | **In line, not proven:** +0.07 R | **Failed:** −0.18 R |
 | 30 more coins in 2026 | A loss: −0.09 R. Only [the ten largest coins](#v25-only-the-ten-largest-coins) are worth following | |
 | Second test: coins from 2013 to 2017 | Passed: +0.91 R | Passed: +0.25 R |
-| Third test: gold, silver and oil, 2009 to 2025 | Passed, but only just: +0.11 R | Failed: −0.04 R |
-| **Plan with, per trade** | **about +0.13 R** on the ten largest coins, gold and silver (could be 0 to +0.28) | **Nothing. Paper only** |
+| Third test: gold, silver and oil, 2009 to 2025 | +0.11 R. With funding +0.03 to +0.07 R: not proven | Failed: −0.04 R |
+| **Plan with, per trade** | **about +0.13 R** on the ten largest coins before funding, **about +0.08 R** after funding and with a few looks a day. It could be zero | **Nothing. Paper only** |
 
 R = the amount risked on one trade. +0.10 R means: risking $100 per trade makes $10 per trade on average, after costs.
 
@@ -67,7 +67,7 @@ Opened once, on 26 December 2026 at 09:53, after every rule, every mark and this
 
 **What follows from it**
 
-1. The numbers to plan with are lower: about +0.13 R for main (the old estimate and this year weighed together), nothing for the scalp.
+1. The numbers to plan with are lower: about +0.13 R for main before funding (the old estimate and this year weighed together), nothing for the scalp.
 2. The limit of three open trades is no longer recommended.
 3. One year cannot tell version 1 and main 2.3 apart; the ranges overlap. The case for 2.3 rests on 2018 to 2025, where version 1 earned nothing or lost, while 2.3 had no losing year on the default coins.
 4. No new version is built from these results. The next honest evidence can only come from live trades, or from data this project has never touched.
@@ -293,6 +293,8 @@ In strong years most of the profit is plain trend following; the entry rules mat
 
 ### v2.4: two markets that are not coins
 
+> **Corrected on the same day:** gold and silver are optional. The comparison below left out funding and the simplest alternative, see [the correction](#correction-gold-and-silver-are-optional).
+
 **Gap in 2.3:** all eight markets of the watchlist are coins. Coins rise and fall together, and in 2026 they offered little: +2.3% for the year with a fall of 7.4% on the way.
 
 **The way out:** CoinDCX also lists futures on gold (XAU), silver (XAG), oil, gas and copper, and takes 0.0118% per order for them instead of 0.059% (tax included). Buying and selling 500 USDT cost 0.02% on gold and 0.05% on silver, against 0.12 to 0.14% on coins.
@@ -323,7 +325,7 @@ In strong years most of the profit is plain trend following; the entry rules mat
 | 2.3: eight coins | +3.4% | +8.7% | +24.8% | +21.7% | +3.7% | +11.8% | +11.7% | +10.3% | +2.3% |
 | **2.4: six coins, gold and silver** | +1.6% | +11.1% | +22.7% | +17.2% | +3.3% | +6.3% | +12.8% | +14.7% | +4.9% |
 
-**What it brings:** about the same profit with a third less fall. The yearly numbers flatter: the rules were made on the coins' years up to 2025, and gold and silver were added after their 2026 had been seen. On a Bitcoin chart, which never closes, [167 of 170 gold and silver trades](research/pine_runner/check_metals.py) of 2022 to 2024 come out exactly as on their own charts.
+**What it seemed to bring:** about the same profit with a third less fall. The yearly numbers flatter: the rules were made on the coins' years up to 2025, and gold and silver were added after their 2026 had been seen. On a Bitcoin chart, which never closes, [167 of 170 gold and silver trades](research/pine_runner/check_metals.py) of 2022 to 2024 come out exactly as on their own charts.
 
 **Read it with care**
 
@@ -333,11 +335,30 @@ In strong years most of the profit is plain trend following; the entry rules mat
 - **No live signal yet.** The market opens again on Monday, 28 December, at 04:30 in India.
 - Gold and silver were picked after seeing that they did best of the four, so part of their +0.19 R is luck.
 - On their own they are nothing to live on. They lost in 2021, 2022 and 2023.
-- **Funding is not in these numbers.** In the gold rush of early 2026 a gold long paid 0.25 R per trade on average. At the rates since June it would be about 0.05 R.
+- **Funding is not in these numbers.** In the gold rush of early 2026 a gold long paid 0.25 R per trade on average. At the rates since June it would be about 0.05 R. The correction below counts it.
 - **Leave out the closed hours.** The futures trade at weekends and on American holidays too, but hardly move then; the average candle shrinks and with it every stop. On the gold token PAXG the same rules made +0.07 R with the weekends and +0.16 R without (June 2021 to 2025). That is why the charts are OANDA's.
 - Copper and gas are too new to judge. In their first nine months they lost.
 
 *Two faults in the data, found after the first run. The source's clock was first read an hour wrong from March to November; repaired, the average went from +0.12 to +0.11 R. And the oil candles jump whenever the source changes to the next contract month; without those jumps it is +0.11 R again (+0.01 to +0.21), with +0.07 R on Brent and −0.04 R on US oil. The verdict is the same each time.*
+
+#### Correction: gold and silver are optional
+
+A check of [all costs together](research/experiments/what_is_left.py), a few hours later, found two gaps in this comparison:
+
+- **The exam passed only without funding.** The stops on gold and silver are tight, so the positions are large, and funding is paid on the whole position. Take 0.005% every 8 hours for longs, about what gold has cost since July, and all four markets together make +0.07 R (−0.02 to +0.17). Take 0.01%, the average of 2026, and it is +0.03 R. Both mean [not proven](research/experiments/gold_funding.py). Gold and silver alone keep +0.14 or +0.09 R of their +0.19 R.
+- **Nobody had looked at the six coins alone.** On futures prices, with CoinDCX's costs, funding and four looks a day:
+
+| At 0.1% risk per trade, 2021 to 2026 | Per year | Deepest fall | 2026 |
+| --- | --- | --- | --- |
+| 2.3: eight coins | +7.3% | 7.1% | +1.6% |
+| 2.4: six coins, gold and silver | +7.2% | 6.1% | +4.3% |
+| **The six coins alone** | **+6.8%** | **4.9%** | **+2.8%** |
+
+So the smaller fall came from leaving out ADA and LINK, not from gold and silver.
+
+These six coins were picked in 2026, which flatters all three rows. [On the lists known at the time](research/experiments/which_list.py) the six largest coins made +4.1% a year alone and +3.5 to +3.8% with gold and silver, at the same deepest fall of 6%. With two, three, eight or ten coins, gold and silver changed the result by −0.4 to +1.4 points. The rule was written down before: they stay default markets only if they improve the six largest coins. They did not.
+
+**What follows:** gold and silver keep their two rows in the script, and nobody has to trade them. If you have little time, follow the six coins only. That is a fifth fewer trades.
 
 ### v2.5: only the ten largest coins
 
@@ -358,6 +379,8 @@ In strong years most of the profit is plain trend following; the entry rules mat
 **Passed:** the ten largest coins were ahead in all seven years that can be compared, and made money in every one of the eight. Inside the ten there is no clear order (places 3 to 5 +0.19 R, 6 to 8 +0.48 R). Only Bitcoin and Ether stand out: +0.72 R, above zero in each year.
 
 **For a futures trader** a quarter less is left. The same lists on [futures prices and with the funding that was really paid](research/experiments/turnover_futures.py), 2021 to 2026: +0.28 R (+0.11 to +0.45) instead of +0.37 R on spot prices, and +0.18 R instead of +0.24 R in 2026. Longs paid 0.05 R per trade in funding, shorts almost nothing.
+
+**The script's six did better than the rest of the ten.** After funding they made +0.40 R in the years they were on the list, the other coins of the ten +0.10 R (−0.06 to +0.29). The six were picked in 2026, when it was known which coins had done well. So the fair number is the one for all ten, +0.28 R. Do not expect more from a newcomer that takes the place of one of the six.
 
 **Changed:** a rule for choosing coins. Follow only coins that were among the ten with the largest turnover in the last December, and look again once a year. [`python largest.py`](python/largest.py) lists them. The six coins of the script are on the list, so nothing changes in the script itself.
 
@@ -582,6 +605,7 @@ Changes that leave every signal and exit as it was:
 | Signals came from spot charts, the trades go to a futures exchange | The watchlists and Python tools use Binance futures prices. CoinDCX futures candles are identical to them (five coins, one week). On futures prices the main edition made +0.35 R instead of +0.39 R per trade, +0.32 R after funding |
 | Working out sizes, stops and exits takes time at every look | [`python/today.py`](python/today.py) prints the to-do list with quantities CoinDCX accepts |
 | Nobody sits at the chart all day | Tested for somebody who looks at the main script 1 to 5 times a day, joins what is up to 12 hours old and moves the stops then: four looks kept about 90% of the profit (+0.52 instead of +0.57 R, +0.29 instead of +0.33 R, +0.25 instead of +0.27 R, +0.45 instead of +0.48 R). The dashboard shows sizes for 12 hours, and the guide has the [routine](docs/GUIDE.md#main-in-a-few-looks-a-day) |
+| Every cost had been tested on its own, never all together | [Everything at once](research/experiments/what_is_left.py) for a CoinDCX trader with four looks a day: the script's eight markets kept 80% of the ideal result from 2021 to 2026, +0.32 instead of +0.40 R, and all of it in 2026 (+0.22 R). In the weak years 2022, 2023 and 2026 it took about 0.05 R per trade. That much comes off the number to plan with |
 | Exit alerts read like news ("trade closed") and could be overlooked | They now say what to do: "4 hours are over: sell now" |
 | The scalp needs quick hands, but its alert came without warning | A GET READY alert when a fall is three quarters done. It announces 7 in 10 buys, typically 15 minutes ahead; 4 in 10 warnings are followed by a buy within 4 hours |
 | Some want more scalps than 10 to 20 a year per coin | Setting the trigger to 1.0 instead of 1.25 gives about 70% more. Each earned +0.19, +0.35, +0.14 and +0.30 R instead of +0.13, +0.50, +0.36 and +0.44 R (2018 to 2019, 2020 to 2024, 2025, 7 other coins). At 0.8 nothing was left in 2025. The default stays 1.25 |
