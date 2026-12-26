@@ -192,12 +192,15 @@ def main(versions=None, tell=None, after_scan=None, limit=None):
                 slot = now() // V.STEP["5m"]
                 t0 = time.time()
                 for coin in COINS:
-                    for tf in ("1d", "4h", "1h", "5m"):
-                        a = tr.c[coin, tf]
-                        if now() >= a[-1, 0] + 2 * V.STEP[tf]:      # a new candle of this timeframe has closed
-                            tr.fetch(coin, tf)
-                    for v in tr.versions.values():
-                        tr.run(v, coin)
+                    try:                                            # one coin in trouble must not hold up the others
+                        for tf in ("1d", "4h", "1h", "5m"):
+                            a = tr.c[coin, tf]
+                            if now() >= a[-1, 0] + 2 * V.STEP[tf]:  # a new candle of this timeframe has closed
+                                tr.fetch(coin, tf)
+                        for v in tr.versions.values():
+                            tr.run(v, coin)
+                    except Exception:
+                        print("error on", coin, traceback.format_exc(), flush=True)
                 tr.status(started)
                 if after_scan:
                     after_scan(tr)
