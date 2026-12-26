@@ -6,11 +6,11 @@
                                                                     get on CoinDCX at that moment, next to the futures price at the close of the signal candle, written to live/shadow_coindcx.jsonl
 
 Cost of an order = average price paid against the middle of the best bid and ask, in %. A round trip = buying and selling, plus twice the fee of 0.059%
-(taker, GST included, read from CoinDCX's contract data)."""
+(taker, GST included, read from CoinDCX's contract data); gold (XAU) and silver (XAG): 0.0118%, a special offer since June 2026."""
 import csv, json, os, sys, time
 import numpy as np, pandas as pd, requests
 
-HERE = os.path.dirname(os.path.abspath(__file__)); FILE = os.path.join(HERE, "..", "data", "research", "coindcx_costs.csv"); COINS = "BTC ETH SOL XRP BNB DOGE ADA LINK".split(); SIZES = (50, 500, 5000); FEE = .059
+HERE = os.path.dirname(os.path.abspath(__file__)); FILE = os.path.join(HERE, "..", "data", "research", "coindcx_costs.csv"); COINS = "BTC ETH SOL XRP BNB DOGE ADA LINK XAU XAG".split(); SIZES = (50, 500, 5000); FEE = dict.fromkeys(COINS, .059) | dict(XAU=.0118, XAG=.0118)
 
 
 def cost(book, usd):
@@ -56,5 +56,5 @@ if __name__ == "__main__":
                     if new: w.writerow(["time", "coin", "mid", "spread"] + [f"cost{s}" for s in SIZES])
                     w.writerow([pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M:%S"), c, r[0][0], round(r[0][1], 5)] + [round(x[2], 5) for x in r])
             time.sleep(wait)
-    d = pd.read_csv(FILE); g = d.groupby("coin"); t = pd.DataFrame({"samples": g.size(), "spread %": g.spread.median()} | {f"round trip {s} USDT %": 2 * (g[f"cost{s}"].median() + FEE) for s in SIZES} | {"worst of 20, 500 USDT %": 2 * (g.cost500.quantile(.95) + FEE)})
-    print(t.loc[[c for c in COINS if c in t.index]].round(3).to_string()); print(f"\nassumed in all tests: 0.14%   ({d.time.min()} to {d.time.max()} UTC)")
+    d = pd.read_csv(FILE); g = d.groupby("coin"); fee = pd.Series(FEE); t = pd.DataFrame({"samples": g.size(), "spread %": g.spread.median()} | {f"round trip {s} USDT %": 2 * (g[f"cost{s}"].median() + fee) for s in SIZES} | {"worst of 20, 500 USDT %": 2 * (g.cost500.quantile(.95) + fee)})
+    print(t.loc[[c for c in COINS if c in t.index]].round(3).to_string()); print(f"\nassumed in all tests: 0.14%, gold and silver 0.06%   ({d.time.min()} to {d.time.max()} UTC)")
