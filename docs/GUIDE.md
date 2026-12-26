@@ -3,7 +3,7 @@
 From pasting the main script to the first trade. The exact rules are in [RULES.md](RULES.md), how they came about and how they tested in [VERSIONS.md](../VERSIONS.md). The scalp script has [its own page](SCALP.md), version 1 [its own old guide](GUIDE_V1.md).
 
 > **Before you use real money**
-> - **Use the main script only.** In its final test, on prices of 2026 that it had never seen, it made a small profit: +0.07 R per trade, about half of what was expected. That proves nothing yet. The scalp script lost money and is for paper only.
+> - **Use the main script only.** In its final test, on prices of 2026 that it had never seen, it made a small profit: +0.07 R per trade before funding, about half of what was expected. That proves nothing yet. The scalp script lost money and is for paper only.
 > - Nobody has run these scripts on tradingview.com yet. Do the [five-minute check](#five-minute-check) first.
 > - Then [practise on paper](#start-on-paper) for a few weeks.
 
@@ -81,17 +81,21 @@ Between the looks do nothing. No early profit.
 
 **Between the looks** the three price alerts of a [free TradingView plan](https://www.tradingview.com/pricing/) can help: put them on the prices in the orange rows. When one rings, wait until the hour has closed.
 
-**A to-do list for each look.** [`python/today.py`](../python/today.py) does the sums: what to join, the quantity CoinDCX accepts, where each stop belongs, what is over, and which prices are worth a price alert. For Rs 40,000 and three markets:
+**A to-do list for each look.** [`python/today.py`](../python/today.py) does the sums: what to join, the quantity CoinDCX accepts, where each stop belongs, what is over, and which prices are worth a price alert. For Rs 40,000 and three coins:
 
 ```bash
-python today.py --inr 40000 SOL BNB XAU --risk 0.3
+python today.py --inr 40000 SOL BNB XRP --risk 0.3
 ```
 
 Without names it takes the script's eight markets, without `--risk` 0.1%. `python today.py BTC ETH SOL XRP BNB DOGE` leaves out gold and silver. `--account 400` is the account in USDT. It sends nothing to the exchange and does not know what you hold. It is [installed](#alerts-without-a-paid-plan) like `alerts.py`.
 
-**Too many signals? Follow fewer markets.** Two or three mean one or two signals a week instead of five, and it cost next to nothing in [the tests](../research/experiments/which_list.py): with the risk set to the same deepest fall of 6%, the two largest coins made +5.0% a year from 2021 to 2026, three +4.4%, six +4.1%, eight +7.6% and ten +6.1%, after funding. Take the risk from the [table](../README.md#how-much-to-risk), choose the markets once, and then take **every** signal. Never skip by feeling: the one you leave out may be the one that pays for all the others.
+**Too many signals?** Three ways, in this order:
 
-**You want to follow all of them and still trade less?** Untick *P: deep pullback* in the script's settings, at a moment when you hold no trade. That leaves about three signals a week. [In the tests](../VERSIONS.md#little-time-breakouts-only) it cost nothing over all new data, but about a quarter of the profit on the ten largest coins. Then use `python today.py --breakouts` and `python alerts.py --breakouts`. A limit of three open trades is no way out: in 2026 it turned +0.13 R into −0.03 R.
+1. **Leave out gold and silver.** A fifth fewer trades, and [nothing lost that the tests could prove](../VERSIONS.md#correction-gold-and-silver-are-optional).
+2. **Follow only two or three coins,** at 0.3% risk: one or two signals a week instead of five. That has a price. For the same deepest fall [they earned about a third less](../research/experiments/which_list.py) than the eight or ten largest coins. And with 0.3% the falls are deeper than with eight markets at 0.1%: typically 10% instead of 7% within three years.
+3. **Switch off pullbacks** if you want to keep all markets: untick *P: deep pullback* in the script's settings, at a moment when you hold no trade, and use `python today.py --breakouts` and `python alerts.py --breakouts`. About three signals a week are left, but on the ten largest coins that [cost about a quarter of the profit](../VERSIONS.md#little-time-breakouts-only).
+
+Choose once, and then take **every** signal. Never skip by feeling: the one you leave out may be the one that pays for all the others. A limit of three open trades is no way out either: in 2026 it turned +0.13 R into −0.03 R.
 
 **What it feels like:** two losers for every winner, in 2026 almost three. Ten losses in a row are normal; with eight coins the longest losing run was 15 to 26 trades in every year from 2020 to 2025. Then one trade pays for all of them.
 
@@ -117,11 +121,11 @@ Without names it takes the script's eight markets, without `--risk` 0.1%. `pytho
 
 ## Gold and silver
 
-**They are optional.** They move on their own, not with the coins, and CoinDCX takes only 0.0118% per order for them, a fifth of the fee for coins. That is [a special offer since June 2026](https://coindcx.com/blog/announcements/coindcx-lowers-commodity-trading-brokerage) without an end date, so look at the fee in the order form now and then. But funding takes a third to a half of what they earn, and then their profit is [not proven](../VERSIONS.md#correction-gold-and-silver-are-optional). With everything paid, the six coins alone did about as well from 2021 to 2026: +6.8% a year with a deepest fall of 4.9%, against +7.2% and 6.1% with gold and silver. So take them if you want something that is not a coin, and leave them out if you have little time.
+**They are optional.** They move on their own, not with the coins, and CoinDCX takes only 0.0118% per order for them, a fifth of the fee for coins. That is [a special offer since June 2026](https://coindcx.com/blog/announcements/coindcx-lowers-commodity-trading-brokerage) without an end date, so look at the fee in the order form now and then. But funding takes a third to a half of what they earn, and then their profit is [not proven](../VERSIONS.md#correction-gold-and-silver-are-optional). With everything paid, the six coins alone did about as well from 2021 to 2026: +6.8% a year with a deepest fall of 4.9%, against +7.2% and 6.1% with gold and silver. (These are mostly the years the rules were made on, so all of this looks far too good. Plan with 1 to 2% a year.) So take them if you want something that is not a coin, and leave them out if you have little time.
 
-- **At the exchange** they are the futures **XAU** and **XAG**, in the same list as the coins.
+- **At the exchange** they are the futures **XAU** and **XAG**, in the same list as the coins. Their stops are tight, so the positions are large: at 0.3% risk a gold position is typically 39% of the account. Keep half of your money at the exchange then, at 0.1% a quarter.
 - **On TradingView** they are `OANDA:XAUUSD` and `OANDA:XAGUSD`, already set as watchlist markets 7 and 8. Don't use the futures chart (`BINANCE:XAUUSDT.P`): it also runs at weekends, when gold hardly moves. The average candle shrinks then, and the stops end up far too close.
-- **Prices differ a little.** The futures price is usually 0.1 to 0.3% above the chart. Place the stop at the same distance in % from the price you got. `today.py` does this for you, it reads the futures price.
+- **Prices differ a little.** The futures price is usually 0.1 to 0.3% above the chart. So use the % that stands next to the stop: place your stop that far from the futures price **of now**. The same later, when you move it: always from the price of now, not from your entry price. `today.py` does this for you, it reads the futures price.
 - **Hours:** gold trades from Monday 04:30 to Saturday 03:30 in India (an hour earlier in the American summer), with a break of one hour each night. New signals come only in these hours. Your stop at the exchange works at weekends too.
 - **Funding:** who holds a long often pays a little every four hours. In early 2026, when everybody wanted gold, that took a quarter of the planned risk per trade; since June about a twentieth. CoinDCX's rates were the same as Binance's when compared on 26 December 2026.
 
@@ -151,7 +155,7 @@ If the Mac offers to install *command line developer tools*, press *Install*, wa
 | `python alerts.py` | The script's six coins, gold (XAU) and silver (XAG). Messages of the scalp begin with **PAPER** |
 | `python alerts.py --no-scalp` | The main edition only |
 | `python alerts.py --breakouts` | The main edition without pullbacks: a third fewer trades |
-| `python alerts.py SOL BNB XAU --main-risk 0.3` | Your own markets and risk, see the [risk table](../README.md#how-much-to-risk) |
+| `python alerts.py SOL BNB XRP --main-risk 0.3` | Your own markets and risk, see the [risk table](../README.md#how-much-to-risk) |
 | `python alerts.py --spot --longs-only` | Spot prices and no shorts, for a spot account |
 | `python alerts.py --report` | What became of the signals so far |
 | `caffeinate -i python alerts.py` | The same, and the Mac does not fall asleep |

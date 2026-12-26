@@ -4,7 +4,7 @@
 
 > **Paper only.** In the final test the scalp lost: 102 trades in 2026, 37% won, −0.18 R on average. The crashes of that year did not bounce within four hours. Both exits and the easier trigger lost too. Before that it had worked for seven years in a row, [also on coins that have died since](../VERSIONS.md#the-scalp-without-hindsight). In 2026 the price did not rise after the signals at any time between five minutes and two days, so no other exit would have helped. That looks more like the end than like a pause. The numbers below from 2020 to 2025 look better than they are, because the rules were chosen on those years.
 >
-> **When may it come back?** After 100 closed trades in 25 different weeks with an average of +0.10 R or more. [`python/paper_v2.py`](../python/paper_v2.py) keeps the record on 40 coins, but only while it is running: start `python paper_v2.py` on a computer that stays on, and ask now and then with `python paper_v2.py report`. It will take half a year or longer. Then start with half the risk.
+> **When may it come back?** After 100 closed trades in 25 different weeks with an average of +0.10 R or more. [`python/paper_v2.py`](../python/paper_v2.py) keeps the record on 40 coins, but only while it is running: start `python paper_v2.py` on a computer that stays on, and ask now and then with `python paper_v2.py report`. It will take half a year or longer. Then start with half the risk. That is the least, not a proof: a scalp that earns nothing passes this mark by luck now and then. A fair verdict takes about 1,000 trades.
 
 ## What it does
 

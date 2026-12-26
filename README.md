@@ -14,7 +14,7 @@ Two trading strategies for TradingView (Pine Script v6), and the Python engine t
 | Direction | Long and short (shorts need a futures account) | Buys only |
 | Signals per market | 30 to 40 a year | 4 to 20 a year, none in a falling market |
 | Wins | About 1 in 3, in 2026 about 1 in 4; the winners are large | About 6 in 10 before 2026, 4 in 10 in 2026 |
-| Your time | [3 to 5 short looks a day](docs/GUIDE.md#main-in-a-few-looks-a-day) are enough. Still too much? [Two or three markets](docs/GUIDE.md#main-in-a-few-looks-a-day) did about as well for the same risk | An order within minutes, at any hour: by hand hardly possible |
+| Your time | [3 to 5 short looks a day](docs/GUIDE.md#main-in-a-few-looks-a-day) are enough. Still too much? [Two or three coins](docs/GUIDE.md#main-in-a-few-looks-a-day) are far less work, but for the same fall they earned about a third less | An order within minutes, at any hour: by hand hardly possible |
 | Plan with, per trade | About +0.08 R on large coins, with funding paid and a few looks a day (+0.13 R without both). It could be zero | Nothing |
 
 R is the amount you risk on one trade, so +0.10 R is $10 for every $100 risked. Unless something else is said, results are after trading costs, but before funding and tax. Funding took about 0.04 R per trade on coins, and 0.05 to 0.1 R on gold and silver.
@@ -38,14 +38,14 @@ As a share of the account per trade, for the main edition. *Account* means all t
 | Markets you follow | Risk per trade |
 | --- | --- |
 | 1 | 0.5% |
-| 3 | 0.3% |
-| 5 | 0.2% |
-| 8 to 10 | 0.1% (default) |
+| 2 or 3 | 0.3% |
+| 4 or 5 | 0.2% |
+| 6 to 10 | 0.1% (default) |
 
 - **Shorts risk half of that.** The script and the Python programs already do this, so never double it.
-- **Small accounts:** CoinDCX takes no futures order below $60 for BTC, $24 for ETH and $6 for the other default markets. With less than $1,000 follow only three at 0.3%, for example SOL, BNB and gold; about $250 is enough for that. From $1,200 on, BTC, ETH and gold at 0.3% are a good three: those two coins did best in the tests. All eight at 0.1% need about $3,400. Never round a position up.
-- **What to expect:** a typical year brings 1 to 2% after funding and before tax. After the first month 6 in 10 are in the red, after three months half, after a year still 4 in 10.
-- **That is less than a bank pays.** A one-year deposit at India's largest bank [earns 6.5%](https://www.businessworld.in/article/sbi-raises-fd-rates-by-up-to-30-bps-from-december-15-638317) (December 2026), without work or risk. So see this as something next to a deposit, not instead of one. The positions are small enough for that: at the default risk and 3 times leverage, a quarter of the money at the exchange was always enough in [the tests](research/experiments/exposure.py).
+- **Small accounts:** CoinDCX takes no futures order below $60 for BTC, $24 for ETH and $6 for the other default markets. With less than $1,000 follow only three at 0.3%, for example SOL, BNB and XRP; about $250 is enough for that. From $1,200 on, BTC, ETH and SOL at 0.3% are a good three: Bitcoin and Ether did best in the tests. All eight at 0.1% need about $3,400. Never round a position up.
+- **What to expect:** a typical year brings 1 to 2% after funding and before tax, with eight markets at 0.1% as well as with three coins at 0.3%. But with three the falls are deeper: typically 10% instead of 7% at some point within three years. After the first month 6 in 10 are in the red, after three months half, after a year still 4 in 10.
+- **That is less than a bank pays.** A one-year deposit at India's largest bank [earns 6.5%](https://www.businessworld.in/article/sbi-raises-fd-rates-by-up-to-30-bps-from-december-15-638317) (December 2026), without work or risk. So see this as something next to a deposit, not instead of one. The positions are small enough for that: with coins, the risk from the table and 3 times leverage, a quarter of the money at the exchange was always enough in [the tests](research/experiments/exposure.py). Gold needs more, see the [guide](docs/GUIDE.md#gold-and-silver).
 - **Stop and review** when the account is 15% below its peak.
 - **Why not risk more?** At 2% per trade on ten coins, the typical worst fall within one year was 74% of the account.
 - **A stop is not a guaranteed price.** In a flash crash it can be filled far below.
@@ -65,8 +65,8 @@ These numbers come from [`research/risk_simulation.py`](research/risk_simulation
 | Smaller coins, places 21 to 40 | | +0.33 R | +0.41 R | −0.02 R | +0.08 R | +0.16 R | +0.17 R | **−0.05 R** |
 
 - **Only 2026 is a test.** The rules were made on the prices of 2020 to 2025, so those years look better than they are. One good year on ten coins is no proof.
-- **For you, about four fifths are left.** With [everything included](research/experiments/what_is_left.py), CoinDCX's costs, funding and only four looks a day, the script's eight markets kept 80% of the ideal result from 2021 to 2026, and all of it in 2026.
-- **On futures a quarter less is left,** [after the funding that was really paid](research/experiments/turnover_futures.py): +0.28 R instead of +0.37 R from 2021 to 2026, and +0.18 R instead of +0.24 R in 2026.
+- **What is left for you.** With [every cost included](research/experiments/what_is_left.py), CoinDCX's fees, funding and only four looks a day, the script's eight markets kept 80% of the ideal result from 2021 to 2026. In weak years that is about 0.05 R less per trade, which is a lot when you expect only +0.13 R. That is why the number to plan with is +0.08 R.
+- **The ten largest coins on futures prices and after funding** kept [three quarters](research/experiments/turnover_futures.py): +0.28 R instead of +0.37 R from 2021 to 2026, and +0.18 R instead of +0.24 R in 2026.
 - **Stay with the large coins.** They were ahead in every year. In the final test on 2026 27 coins together made +0.07 R, and 30 more, mostly small ones, lost 0.09 R. [`python largest.py`](python/largest.py) names the ten largest.
 - **It is mostly trend following, and that pays less and less.** Random entries with the trend made +0.74 R in 2013 to 2017 and little since 2024. A few trades a year make the whole profit.
 - **Two tests on other data** it had never seen: seven coins from 2013 to 2017 (+0.91 R, easier markets), and gold, silver and oil from 2009 to 2025: +0.11 R, about as much as random entries with the trend. That passed only without funding; with it, +0.03 to +0.07 R prove nothing.
@@ -102,7 +102,7 @@ How to install and start the Python side is in the [guide](docs/GUIDE.md#alerts-
 
 ## Limits
 
-- **Taxes are not included.** Where every winning trade is taxed and losing trades cannot be subtracted, the careful estimate turns into a loss: at 30% about −0.09 R per trade, even before funding. India taxes spot crypto [this way](https://www.incometaxindia.gov.in/w/section-115bbh). For futures CoinDCX says there is [no fixed 30%](https://support.coindcx.com/articles/tax-in-crypto/what-tax-rate-is-applicable-on-gains-from-crypto-futures-and-options/6a578c07733d5685554f01fb), but advisers disagree. Ask yours before you use real money.
+- **Taxes are not included.** Where every winning trade is taxed and losing trades cannot be subtracted, the careful estimate turns into a loss: at 30% about −0.12 R per trade. India taxes spot crypto [this way](https://www.incometaxindia.gov.in/w/section-115bbh). For futures CoinDCX says there is [no fixed 30%](https://support.coindcx.com/articles/tax-in-crypto/what-tax-rate-is-applicable-on-gains-from-crypto-futures-and-options/6a578c07733d5685554f01fb), but advisers disagree. Ask yours before you use real money.
 - Both scripts passed TradingView's own compiler on 26 December 2026 and match the Python engine trade by trade in a local Pine runtime. The averages and ATRs they are built from agreed with TradingView's own numbers that day, for eight coins. That is still not the same as having run on tradingview.com.
 - Besides large coins the main edition earned a little on gold and silver ([not proven once funding is paid](VERSIONS.md#correction-gold-and-silver-are-optional)), next to nothing on oil, and nothing on small coins, currencies and stock indices.
 - This is a research project, not financial advice. Simulated results do not predict future ones, and trading with leverage can lose more than you planned.

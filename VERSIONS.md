@@ -358,9 +358,9 @@ So the smaller fall came from leaving out ADA and LINK, not from gold and silver
 
 These six coins were picked in 2026, which flatters all three rows. [On the lists known at the time](research/experiments/which_list.py) the six largest coins made +4.1% a year alone and +3.5 to +3.8% with gold and silver, at the same deepest fall of 6%. With two, three, eight or ten coins, gold and silver changed the result by −0.4 to +1.4 points. The rule was written down before: they stay default markets only if they improve the six largest coins. They did not.
 
-**What follows:** gold and silver keep their two rows in the script, and nobody has to trade them. If you have little time, follow the six coins only. That is a fifth fewer trades.
+**What follows:** gold and silver keep their two rows in the script, and nobody has to trade them. Somebody with little time leaves them out first. That is a fifth fewer trades.
 
-The same test says something more useful: **the number of markets hardly matters.** At the same deepest fall of 6%, the two largest coins made +5.0% a year, three +4.4%, six +4.1%, eight +7.6% and ten +6.1%. There is no order in these numbers. So somebody with little time loses nothing by following two or three markets with more risk on each.
+The same test shows **what fewer markets cost.** At the same deepest fall of 6%, the two largest coins made +5.0% a year, three +4.4%, six +4.1%, eight +7.6% and ten +6.1%. So two to six coins earned about a third less than eight or ten. That is the price of less work. The risk behind these numbers is also smaller than in the README's table: 0.17% per trade with three coins, not 0.3%.
 
 ### v2.5: only the ten largest coins
 
@@ -382,11 +382,11 @@ The same test says something more useful: **the number of markets hardly matters
 
 **For a futures trader** a quarter less is left. The same lists on [futures prices and with the funding that was really paid](research/experiments/turnover_futures.py), 2021 to 2026: +0.28 R (+0.11 to +0.45) instead of +0.37 R on spot prices, and +0.18 R instead of +0.24 R in 2026. Longs paid 0.05 R per trade in funding, shorts almost nothing.
 
-**The script's six did better than the rest of the ten.** After funding they made +0.40 R in the years they were on the list, the other coins of the ten +0.10 R (−0.06 to +0.29). The six were picked in 2026, when it was known which coins had done well. So the fair number is the one for all ten, +0.28 R. Do not expect more from a newcomer that takes the place of one of the six.
+**The script's six did better than the rest of the ten.** After funding they made +0.40 R in the years they were on the list, the other coins of the ten +0.10 R (−0.06 to +0.29). The six were picked in 2026, when it was known which coins had done well. In those years all ten together made +0.28 R. Plan with far less, and expect nothing special from a newcomer that takes the place of one of the six.
 
 **Changed:** a rule for choosing coins. Follow only coins that were among the ten with the largest turnover in the last December, and look again once a year. [`python largest.py`](python/largest.py) lists them. The six coins of the script are on the list, so nothing changes in the script itself.
 
-**Read it with care:** the choice of coins is free of hindsight here, the rules are not. They were made on 2020 to 2025 and partly on the same coins. Only 2026 is new to the rules, but it is the year that suggested the idea. So the number to plan with stays at +0.13 R, and it is meant for the ten largest coins only. On small coins plan with nothing. Before the final test it was promised that no version would be built from its results. The idea for this one did come from 2026; the signals and exits are untouched, and the rule was tested on the seven years before.
+**Read it with care:** the choice of coins is free of hindsight here, the rules are not. They were made on 2020 to 2025 and partly on the same coins. Only 2026 is new to the rules, but it is the year that suggested the idea. So the number to plan with stays at +0.13 R before funding, about +0.08 R after funding and with a few looks a day, and it is meant for the ten largest coins only. On small coins plan with nothing. Before the final test it was promised that no version would be built from its results. The idea for this one did come from 2026; the signals and exits are untouched, and the rule was tested on the seven years before.
 
 ### Little time? Breakouts only
 
@@ -410,7 +410,7 @@ The same test says something more useful: **the number of markets hardly matters
 - On the account (2.4, 0.1% risk, 2018 to 2026): 163 instead of 257 trades a year, +9.0% instead of +10.6% a year, deepest fall 4.3% instead of 5.1%.
 - **On [the ten largest coins](#v25-only-the-ten-largest-coins) of each year pullbacks did help:** +11.1% instead of +8.1% a year from 2019 to 2026, and +6.3% instead of +4.9% in 2026. So with large coins leaving them out costs about a quarter of the profit.
 
-**So:** if you have little time, switch off *P: deep pullback* in the script's settings, and use `--breakouts` with `today.py` and `alerts.py`. The live record follows both from now on (`v2.3` and `v2.3 breakouts`).
+**So:** with little time, first leave out gold and silver, then [follow fewer coins](docs/GUIDE.md#main-in-a-few-looks-a-day). Whoever wants to keep all markets can switch off *P: deep pullback* in the script's settings, and use `--breakouts` with `today.py` and `alerts.py`. The live record follows both from now on (`v2.3` and `v2.3 breakouts`).
 
 **Why it is not the default:** all this was seen after the tests were over, so it got [a clean one](research/experiments/fresh_markets.py): eight currency pairs and four stock indices, 2010 to 2025, loaded for this question only, marks written down before. The answer is open. Pullbacks made −0.03 R, breakouts +0.02 R, and the difference of 0.04 R could be chance (−0.05 to +0.13). On the side that test showed that the main edition earns nothing on currencies and stock indices.
 
@@ -607,7 +607,7 @@ Changes that leave every signal and exit as it was:
 | Signals came from spot charts, the trades go to a futures exchange | The watchlists and Python tools use Binance futures prices. CoinDCX futures candles are identical to them (five coins, one week). On futures prices the main edition made +0.35 R instead of +0.39 R per trade, +0.32 R after funding |
 | Working out sizes, stops and exits takes time at every look | [`python/today.py`](python/today.py) prints the to-do list with quantities CoinDCX accepts |
 | Nobody sits at the chart all day | Tested for somebody who looks at the main script 1 to 5 times a day, joins what is up to 12 hours old and moves the stops then: four looks kept about 90% of the profit (+0.52 instead of +0.57 R, +0.29 instead of +0.33 R, +0.25 instead of +0.27 R, +0.45 instead of +0.48 R). The dashboard shows sizes for 12 hours, and the guide has the [routine](docs/GUIDE.md#main-in-a-few-looks-a-day) |
-| Every cost had been tested on its own, never all together | [Everything at once](research/experiments/what_is_left.py) for a CoinDCX trader with four looks a day: the script's eight markets kept 80% of the ideal result from 2021 to 2026, +0.32 instead of +0.40 R, and all of it in 2026 (+0.22 R). In the weak years 2022, 2023 and 2026 it took about 0.05 R per trade. That much comes off the number to plan with |
+| Every cost had been tested on its own, never all together | [Everything at once](research/experiments/what_is_left.py) for a CoinDCX trader with four looks a day: the script's eight markets kept 80% of the ideal result from 2021 to 2026, +0.32 instead of +0.40 R. In the weaker years it took 0.03 R per trade (2022), 0.10 R (2023) and nothing (2026). So about 0.05 R comes off the number to plan with |
 | Exit alerts read like news ("trade closed") and could be overlooked | They now say what to do: "4 hours are over: sell now" |
 | The scalp needs quick hands, but its alert came without warning | A GET READY alert when a fall is three quarters done. It announces 7 in 10 buys, typically 15 minutes ahead; 4 in 10 warnings are followed by a buy within 4 hours |
 | Some want more scalps than 10 to 20 a year per coin | Setting the trigger to 1.0 instead of 1.25 gives about 70% more. Each earned +0.19, +0.35, +0.14 and +0.30 R instead of +0.13, +0.50, +0.36 and +0.44 R (2018 to 2019, 2020 to 2024, 2025, 7 other coins). At 0.8 nothing was left in 2025. The default stays 1.25 |
@@ -661,6 +661,6 @@ About 3,600 variants were run on discovery data and 500 on the two checks, plus 
 - **All coins crash together.** That day, ten coins hit 25 scalp stops in 25 minutes. The risk per trade must be small when several coins are followed; see the [risk table](README.md#how-much-to-risk).
 - **The main edition lives on a few trades.** About 1 trade in 35 makes the whole profit. Picking signals by feeling or closing winners early is likely to turn it into a loss. With eight coins the longest losing run was 15 to 26 trades in every year from 2020 to 2025.
 - **2025 and 2026 alone prove nothing for the main edition:** both ranges include zero.
-- **Taxes are not included.** A tax of 30% on every winning trade without subtracting the losing ones, as in India for spot crypto, turns the careful estimate for the main edition into about −0.09 R.
+- **Taxes are not included.** A tax of 30% on every winning trade without subtracting the losing ones, as in India for spot crypto, turns the careful estimate for the main edition into about −0.09 R before funding and −0.12 R after it.
 - **Survivors only,** except in the tests [by turnover](#v25-only-the-ten-largest-coins): the other tests used coins that still exist.
 - **It is made for the largest coins.** On gold and silver it is [not proven once funding is paid](#correction-gold-and-silver-are-optional), on oil it earned next to nothing, and on [currencies and stock indices](research/experiments/fresh_markets.py) nothing at all.

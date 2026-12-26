@@ -13,7 +13,8 @@
 // GOLD AND SILVER are watchlist markets 7 and 8. They are optional: once funding is paid, they changed next to nothing for the account.
 // If you have little time, follow only the six coins. The charts of gold and silver are OANDA:XAUUSD and OANDA:XAGUSD. Do not use the futures charts
 // (BINANCE:XAUUSDT.P): those also trade at weekends, hardly move then, and the stops would end up far too close. The futures price is
-// usually 0.1 to 0.3% above the chart, so place the stop at the same distance in % from your own price.
+// usually 0.1 to 0.3% above the chart. So use the % next to the stop, and count it from the futures price of now, also when you move the
+// stop later.
 //
 // WHAT OPENS A TRADE
 //   B  20-day breakout   an hour closes above the highest high (below the lowest low) of the last 20 days
@@ -29,11 +30,13 @@
 //
 // WHAT TO EXPECT
 //   Final test on 2026, a year these rules had never seen: +0.07 R per trade on 27 coins (R = the amount risked), +0.24 R on the
-//   ten largest. That is a profit, but less than in the years the rules were made on, and too little to prove them. On gold,
+//   ten largest, or +0.18 R on futures after funding. That is a profit, but less than in the years the rules were made on, and too little to prove them. On gold,
 //   silver and oil, never looked at before, the same rules made +0.11 R per trade from 2009 to 2025, but only without funding.
-//   Plan with 1 to 2% a year at the default risk after funding and before tax, and with a loss in 1 year out of 3 or more.
+//   Plan with 1 to 2% a year at the default risk after funding and before tax, and with a loss in 4 years out of 10.
 //   This is trend following: about 2 trades in 3 lose, and about 1 trade in 35 makes the whole profit. Picking signals by
-//   feeling or closing winners early is likely to turn it into a loss. If the signals are too many, switch off P in the settings.
+//   feeling or closing winners early is likely to turn it into a loss.
+//   Too many signals? First leave out gold and silver. Then follow only two or three coins. Switching off P comes last: on the
+//   largest coins it costs about a quarter of the profit.
 //   There is no hurry: looking at the chart four times a day, joining what is up to 12 hours old and moving the stops then,
 //   kept about 90% of the profit in tests.
 //
