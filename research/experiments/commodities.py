@@ -12,6 +12,8 @@ Marks:  pass = average of +0.10 R or more and the whole 90% range above zero; fa
 Then:   if main passes, does it help next to the coins? Correlation of the months, and yearly result and deepest fall of both together.
 What may follow: more markets on the watchlist. The rules stay as they are.
 Added after the first run and before 2026 was read, for comparison with the coins only: the year 2026, same marks (`... commodities 2026`).
+Repaired after both runs: the source's clock follows summer time, so the first candles were an hour late from March to November and Friday's last
+hour was missing. First results, on the wrong clock: main +0.124 R [+0.029, +0.223], 2026 +0.83 R. The numbers in VERSIONS.md are the repaired ones.
 
     python get_commodities.py
     python -m experiments.commodities
@@ -22,8 +24,8 @@ import numpy as np, pandas as pd
 import candidates as C, lab, scoreboard as S
 from evaluate import MS
 
-WHERE, MARKETS, LO, HI, COST = "commodities", ["XAUUSD", "XAGUSD", "WTIUSD", "BCOUSD"], MS("2009-01-01"), MS("2026-01-01"), .06
-if "2026" in sys.argv: WHERE, MARKETS, LO, HI = "commodities-2026", ["XAUUSD", "XAGUSD", "BCOUSD"], MS("2026-01-01"), MS("2027-01-01")         # the source has no US oil after 2023
+WHERE, MARKETS, LO, HI, COST = os.path.join(os.environ.get("METALS_OUT", ""), "commodities"), ["XAUUSD", "XAGUSD", "WTIUSD", "BCOUSD"], MS("2009-01-01"), MS("2026-01-01"), .06
+if "2026" in sys.argv: WHERE, MARKETS, LO, HI = WHERE + "-2026", ["XAUUSD", "XAGUSD", "BCOUSD"], MS("2026-01-01"), MS("2027-01-01")         # the source has no US oil after 2023
 
 
 def after_costs(t, cost=COST): return t.gross - cost / (100 * (t.ref - t.stop).abs() / t.ref)
@@ -50,7 +52,7 @@ def chance(j):
 if __name__ == "__main__":
     for name in ("v2.3", "v2.3 steady", "s1.5", "s1.5 marks"):
         t = pd.concat([x for x in lab.pmap(S.v2_trades, [(name, c, WHERE, LO, HI) for c in MARKETS], 4) if len(x)], ignore_index=True); net = after_costs(t); r = stats(t, net); w = t["size"]
-        lab.trial("commodities", f"{name} {WHERE}", t.assign(net=net), where=WHERE, quiet=True)
+        lab.trial("commodities", f"{name} {os.path.basename(WHERE)}", t.assign(net=net), where=os.path.basename(WHERE), quiet=True)
         print(f"\n{name}: {len(t)} trades, {r[3]} weeks, won {100 * (net > 0).mean():.0f}%, per unit of risk {r[0]:+.3f} [{r[1]:+.3f}, {r[2]:+.3f}]  ->  {verdict(*r)}")
         print(f"   before costs {(w * t.gross).sum() / w.sum():+.3f}   at 0.10% {(w * after_costs(t, .10)).sum() / w.sum():+.3f}   at 0.14% {(w * after_costs(t, .14)).sum() / w.sum():+.3f}   median stop {100 * ((t.ref - t.stop).abs() / t.ref).median():.2f}% away")
         d = pd.DataFrame(dict(y=pd.to_datetime(t.t, unit="ms").dt.year, s=t.sym, side=np.where(t.dir == 1, "long", "short"), setup=t.setup, w=w, r=w * net)); line = lambda k: "  ".join(f"{a}: {x.r.sum() / x.w.sum():+.2f} ({len(x)})" for a, x in d.groupby(k))

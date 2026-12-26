@@ -12,7 +12,7 @@ import numpy as np, pandas as pd, requests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NEW = "2026" in sys.argv
-OUT = os.path.join(HERE, "..", "data", "research", "commodities-2026" if NEW else "commodities")
+OUT = os.path.join(os.environ.get("METALS_OUT") or os.path.join(HERE, "..", "data", "research"), "commodities-2026" if NEW else "commodities")
 PAIRS = {"XAUUSD": "gold", "XAGUSD": "silver", "WTIUSD": "US crude oil", "BCOUSD": "Brent crude oil"}
 STEP = 300_000
 
@@ -30,8 +30,8 @@ def year(job):
         except (requests.RequestException, zipfile.BadZipFile, StopIteration):
             time.sleep(5 + 10 * k)
     else: return None
-    ny = pd.to_datetime(d.t, format="%Y%m%d %H%M%S").dt.tz_localize("Etc/GMT+5").dt.tz_convert("America/New_York").dt.tz_localize(None)      # quotes come in EST all year
-    d["t"] = (ny + pd.Timedelta(hours=7)).astype("datetime64[ms]").astype("int64")
+    # The quotes come in New York time, summer time included: gold is closed from 17:00 to 18:00 all year. (The source calls it "EST without summer time".)
+    d["t"] = (pd.to_datetime(d.t, format="%Y%m%d %H%M%S") + pd.Timedelta(hours=7)).astype("datetime64[ms]").astype("int64")
     return d
 
 

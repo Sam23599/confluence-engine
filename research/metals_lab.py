@@ -98,4 +98,4 @@ if __name__ == "__main__" and "split" in sys.argv:
     for part, (lo, hi) in PARTS.items():
         d = os.path.join(lab.ROOT, "metals-" + part); os.makedirs(d, exist_ok=True); a, z = (int(pd.Timestamp(x).timestamp() * 1000) for x in (lo, hi)); a -= 400 * DAY if part != "discovery" else 0
         for s in MARKETS:
-            q = np.load(os.path.join(lab.ROOT, "commodities-2026" if part == "final" else "commodities", s + "_5m.npz")); k = (q["t"] >= a) & (q["t"] < z); np.savez_compressed(os.path.join(d, s + "_5m.npz"), **{x: q[x][k] for x in q.files}); print(part, s, int(k.sum()))
+            q = np.load(os.path.join(lab.ROOT, "commodities-2026" if part == "final" else "commodities", s + "_5m.npz")); k = (q["t"] >= a) & (q["t"] < z); f = os.path.join(d, s + "_5m.npz"); np.savez_compressed(f + ".new.npz", **{x: q[x][k] for x in q.files}); os.replace(f + ".new.npz", f); print(part, s, int(k.sum()))
