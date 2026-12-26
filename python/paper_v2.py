@@ -76,6 +76,16 @@ def download(source, coin, tf, start):
     return np.array(out, float).reshape(-1, 5)
 
 
+def alone(program, ledger=None):
+    """A second copy would write every signal twice into the same ledger. The lock goes away with the program; keep the result in a variable."""
+    f = open(ledger or LEDGER, "a")
+    try:
+        import fcntl; fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except ImportError: pass                                    # Windows
+    except OSError: raise SystemExit(f"{program} is already running, perhaps in the background. A second copy would do everything twice.")
+    return f
+
+
 def read():
     """The ledger. A line that was cut off (power failure) is left out; the trade it ended is then simply followed again."""
     out = []
@@ -292,4 +302,9 @@ def report():
 
 
 if __name__ == "__main__":
-    report() if "report" in sys.argv[1:] else main()
+    if sys.argv[1:] == ["report"]: report()
+    elif sys.argv[1:]: print(__doc__)                           # --help or a typing error: nothing is started
+    else:
+        lock = alone("paper_v2.py")
+        try: main()
+        except KeyboardInterrupt: print("Stopped. Open trades are picked up again at the next start.")

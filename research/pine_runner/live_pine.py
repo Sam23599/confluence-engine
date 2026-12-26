@@ -78,8 +78,10 @@ def compare(python_ledger=os.path.join(ROOT, "live", "alerts.jsonl")):
 
 
 if __name__ == "__main__":
-    if "compare" in sys.argv: compare(); raise SystemExit
-    if "once" in sys.argv: round_(True, show=True); raise SystemExit
+    if sys.argv[1:] == ["compare"]: compare(); raise SystemExit
+    if sys.argv[1:] == ["once"]: round_(True, show=True); raise SystemExit
+    if sys.argv[1:]: raise SystemExit(__doc__)
+    lock = T.alone("live_pine.py", LEDGER)
     log(ev="start", coins=COINS); print("running", flush=True); hour = T.now() // V.HOUR
     while True:
         try:

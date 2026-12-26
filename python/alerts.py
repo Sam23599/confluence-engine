@@ -148,11 +148,7 @@ def main():
     T.LEDGER, T.STATUS = (os.path.join(T.HERE, "..", "live", f) for f in ("alerts.jsonl", "status_alerts.json"))
     if a.report: return T.report() if os.path.exists(T.LEDGER) else print("Nothing recorded yet.")
     if not use: raise SystemExit("--no-main and --no-scalp together leave nothing to watch.")
-    lock = open(T.LEDGER, "a")
-    try:
-        import fcntl; fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except ImportError: pass                                               # Windows
-    except OSError: raise SystemExit("alerts.py is already running, perhaps in the background. A second copy would send everything twice.")
+    lock = T.alone("alerts.py")
     T.SOURCE = T.SPOT if a.spot else T.FUTURES
     try:
         info = requests.get(T.SOURCE.replace("klines", "exchangeInfo"), timeout=30).json()["symbols"]

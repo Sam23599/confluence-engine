@@ -34,6 +34,7 @@ def coin(name, scalp):
 
 
 if __name__ == "__main__":
+    if any(x[0] == "-" and x not in ("--spot", "--scalp") for x in sys.argv[1:]): raise SystemExit(__doc__)
     T.SOURCE = T.SPOT if "--spot" in sys.argv else T.FUTURES; scalp = "--scalp" in sys.argv
     names = [T.symbol(x).removesuffix("USDT") for x in sys.argv[1:] if x[0] != "-"] or "BTC ETH SOL XRP BNB DOGE".split() + (["ADA", "LINK"] if scalp else []) + ["XAU", "XAG"] * ("--spot" not in sys.argv)
     rows = {n: coin(n + "USDT", scalp) for n in names}; india = pd.Timedelta(hours=5.5)
