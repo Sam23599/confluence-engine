@@ -19,12 +19,14 @@ python scoreboard.py discovery     # one table for all versions
 | `candidates.py`, `feats.py`, `experiments/` | Ideas that were tried. Each file says at the top what it asks |
 | `scoreboard.py`, `yardsticks.py` | All versions side by side, and what random entries earn under the same conditions |
 | `get_before_2018.py`, `experiments/before_2018.py` | The second exam: Bitfinex candles from 2013 to 2017 |
+| `get_commodities.py`, `experiments/commodities.py` | The third exam: gold, silver and oil from 2009 on |
+| `metals_lab.py`, `experiments/metals_*.py` | Round 4: day trades on gold, silver and oil, with their own three parts, costs and marks |
 | `get_futures.py`, `funding.py`, `perps_check.py` | The versions on futures prices, with the funding really paid |
 | `coindcx_costs.py` | Real cost of market orders on CoinDCX futures, from its public order book |
 | `risk_simulation.py` | Where the risk table in the main README comes from |
 | `open_lockbox.py`, `verdict.py` | The final check on sealed data |
 | `make_charts.py` | The pictures in the docs |
-| `pine_runner/` | Runs the Pine scripts outside TradingView (`npm install` first). `tv_compile.py` asks TradingView's compiler, `compare_v2.py` compares every trade with the Python engine, `check_watchlist.py` the alerts, `tv_values.py` holds the averages and ATRs next to TradingView's own, `dashboard.mjs` fills the dashboard |
+| `pine_runner/` | Runs the Pine scripts outside TradingView (`npm install` first). `tv_compile.py` asks TradingView's compiler, `compare_v2.py` compares every trade with the Python engine, `check_watchlist.py` the alerts, `check_metals.py` gold and silver on a chart that never closes, `tv_values.py` holds the averages and ATRs next to TradingView's own, `dashboard.mjs` fills the dashboard |
 
 ## Testing a new idea
 

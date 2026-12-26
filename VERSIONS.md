@@ -115,7 +115,10 @@ Written on 26 December 2026, before any experiment. Testing many ideas on the sa
 | Check 2 | TRX, NEAR, SUI, UNI, ZEC, BCH, DOT | 2020 to 2025 | The same, on coins the idea was not built on |
 | Old years | The eight coins that existed | 2018 to 2019 | Added late; looked at once the rules were nearly final |
 | Locked box | All 17 above, plus SHIB, PEPE, APT, ARB, ATOM, ETC, XLM, AAVE, HBAR, FIL | 2026, and the ten new coins' older years | Opened once, at the end |
-| Live | 40 pairs | From 26 December 2026 | Signals written down before their outcome exists |
+| Second exam | BTC, LTC, ETH, ETC, ZEC, XMR, DASH in dollars | 2013 to 2017 | Loaded once, after the locked box |
+| Third exam | Gold, silver, US oil, Brent | 2009 to 2025, and 2026 | Loaded once for the main edition and the scalp |
+| Round 4 | The same four | Three parts: to 2018, to 2022, to November 2026 | Finding, checking and last test of day trades |
+| Live | 40 pairs, gold and silver | From 26 December 2026 | Signals written down before their outcome exists |
 
 1. **Charts:** 5m, 15m and 1h, because those are the ones to be traded.
 2. **Cost:** 0.14% of position value per round trip, the same as v1. All results are after costs.

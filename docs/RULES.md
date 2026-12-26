@@ -1,10 +1,10 @@
 # Exact rules
 
-This page describes **main edition 2.3** and **scalp edition 1.5**, in words. The Python engine ([`python/engine_v2.py`](../python/engine_v2.py)) and the Pine scripts in [`pine/`](../pine/) follow it; where they disagree with it, that is a bug. An independent rebuild from this text (of the versions before these two) reproduced every single trade.
+This page describes **main edition 2.4** and **scalp edition 1.5**, in words. The main edition has the rules of 2.3; new in 2.4 are only two markets, gold and silver. The Python engine ([`python/engine_v2.py`](../python/engine_v2.py)) and the Pine scripts in [`pine/`](../pine/) follow it; where they disagree with it, that is a bug. An independent rebuild from this text (of the versions before these two) reproduced every single trade.
 
 ## Shared definitions
 
-- **Candles** are UTC. A candle is named by its opening time. A signal is read when a candle closes and filled at the **open of the next candle**.
+- **Candles** are UTC. For gold and silver they are those of the charts OANDA:XAUUSD and OANDA:XAGUSD: a day starts at 18:00 in New York, 4-hour candles too, and the hours in which the market is closed do not exist. "480 one-hour candles" then means about 21 trading days. A candle is named by its opening time. A signal is read when a candle closes and filled at the **open of the next candle**.
 - **Higher-timeframe values** (1-hour, 4-hour, daily) come from the last candle of that timeframe that had fully closed **when the current chart candle opened**. One exception: on a 1-hour chart, 1-hour values come from the candle that just closed.
 - **EMA(n)**: exponential average with weight 2/(n+1), starting at the first close. **ATR**: 14-candle average true range with Wilder smoothing (weight 1/14), starting at the first candle's range.
 - **Trend** of a timeframe: three tests on its closes: close above EMA50, EMA20 above EMA50, close above EMA200. **Fully up** = all three true. **Fully down** = all three reversed. Anything else is **mixed**. A coin gets a trend from the 201st closed candle of that timeframe on; before that there is no trade that depends on it.
@@ -17,7 +17,7 @@ This page describes **main edition 2.3** and **scalp edition 1.5**, in words. Th
 - **Cost**: 0.14% of the entry value per round trip.
 - **Size**: each trade risks a set share of the account. A position is never larger than 5 times the account.
 
-## Main edition, version 2.3
+## Main edition, version 2.4
 
 Read on 1-hour candles. On 5m and 15m charts the breakout is checked only on the candle that completes an hour.
 
