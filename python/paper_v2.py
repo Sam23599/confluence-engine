@@ -1,0 +1,221 @@
+"""Live paper tracker for the second-generation versions (engine_v2.VERSIONS). No orders are sent, no API key is used.
+
+    python paper_v2.py            follow every version on live Binance candles until stopped (Ctrl-C); safe to restart
+    python paper_v2.py report     summary of what the ledger holds
+
+Every signal is written to ../live/ledger_v2.jsonl right after the candle that made it closes, before its outcome exists.
+Trades are then followed candle by candle with engine_v2.Position, the same code as the backtest. The ledger is only ever
+added to. If the computer sleeps, missed candles are processed in order afterwards; `lag_s` says how late a line was written.
+
+    start    versions and coins being followed
+    signal   version, coin, setup, side, close of the signal candle, planned stop and targets, size (risk as a share of the normal one)
+    open     filled at the open of the next candle
+    tp1      first take-profit reached, part of the position closed
+    stop     the trailing stop moved (logged when it moved by at least 0.25 R)
+    close    out: SL (first stop), TRAIL (trailing stop), ENTRY (stop moved to entry), TP2, TIME (time exit), COVER (short closed
+             after a crash); result in R before and after costs
+    void     price opened beyond the stop, so no trade was taken
+"""
+from __future__ import annotations
+import json, os, sys, time, traceback
+import numpy as np
+import pandas as pd
+import requests
+import engine_v2 as V
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+LEDGER = os.path.join(HERE, "..", "live", "ledger_v2.jsonl")
+STATUS = os.path.join(HERE, "..", "live", "status_v2.json")
+COINS = [c + "USDT" for c in (
+    "BTC ETH SOL XRP BNB DOGE ADA LINK LTC AVAX TRX NEAR SUI UNI ZEC BCH DOT PAXG SHIB PEPE APT ARB ATOM ETC XLM AAVE HBAR FIL "
+    "ICP INJ WLD ENA TAO FET OP ALGO VET TIA CRV XAUT").split()]
+KEEP = {"5m": 1500, "1h": 3000, "4h": 1500, "1d": 700}       # candles held in memory per timeframe
+_s = requests.Session()
+
+
+def now(): return int(time.time() * 1000)
+def ts(ms): return pd.to_datetime(ms, unit="ms").strftime("%Y-%m-%d %H:%M")
+
+
+def get(coin, tf, start):
+    """Closed candles from `start` (ms) on."""
+    out = []
+    while start + V.STEP[tf] <= now():
+        for k in range(7):
+            try:
+                r = _s.get("https://api.binance.com/api/v3/klines", params=dict(symbol=coin, interval=tf, startTime=start, limit=1000), timeout=20)
+                if r.status_code in (418, 429):
+                    time.sleep(int(r.headers.get("Retry-After", 30))); continue
+                r.raise_for_status(); break
+            except requests.RequestException:
+                if k == 6: raise
+                time.sleep(2 + 3 * k)
+        rows = [[int(b[0])] + [float(x) for x in b[1:5]] for b in r.json() if int(b[0]) + V.STEP[tf] <= now()]
+        out += rows
+        if len(rows) < 1000:
+            break
+        start = rows[-1][0] + V.STEP[tf]
+    return np.array(out, float).reshape(-1, 5)
+
+
+class Tracker:
+    def __init__(self):
+        self.c: dict = {}                       # (coin, timeframe) -> array of candles: t o h l c
+        self.pos: dict = {}                     # (version, coin) -> Position
+        self.plan: dict = {}                    # (version, coin) -> signal waiting for the next open
+        self.done: dict = {}                    # (version, coin) -> open time of the last chart candle processed
+        self.last_stop: dict = {}
+        self.old = [json.loads(x) for x in open(LEDGER)] if os.path.exists(LEDGER) else []
+
+    def log(self, ev, t=None, **kw):
+        rec = dict(ev=ev, at=pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M:%S"), **kw)
+        if t is not None:
+            rec.update(t=int(t), lag_s=round((now() - t) / 1000))
+        with open(LEDGER, "a") as f:
+            f.write(json.dumps(rec) + "\n")
+        if ev in ("signal", "tp1", "close"):
+            print(ev.upper(), *(kw.get(k, "") for k in ("version", "coin", "setup", "side", "why", "net_R")), flush=True)
+
+    # ---- candles
+    def fetch(self, coin, tf):
+        old = self.c.get((coin, tf))
+        start = int(old[-1, 0]) + V.STEP[tf] if old is not None and len(old) else now() - KEEP[tf] * V.STEP[tf]
+        new = get(coin, tf, start)
+        self.c[coin, tf] = new if old is None else np.concatenate([old, new])[-KEEP[tf] - 500:]
+        return len(new)
+
+    def arr(self, coin, tf):
+        a = self.c[coin, tf]
+        return dict(t=a[:, 0].astype("int64"), o=a[:, 1], h=a[:, 2], l=a[:, 3], c=a[:, 4], step=V.STEP[tf])
+
+    # ---- one version on one coin
+    def run(self, v: V.Version, coin):
+        key, step = (v.name, coin), V.STEP[v.chart]
+        chart = self.arr(coin, v.chart)
+        t = chart["t"]
+        first = self.done.get(key, int(t[-1]))
+        todo = np.flatnonzero(t > first)
+        if not len(todo):
+            return
+        higher = {tf: self.arr(coin, tf) for tf in ("1h", "4h", "1d")}
+        r = V.readings(chart, step, higher)
+        s = V.signals(v, r)
+        for j in todo:
+            close_t = int(t[j]) + step
+            plan = self.plan.pop(key, None)
+            if plan and key not in self.pos:
+                o = chart["o"][j]; d = plan["dir"]
+                if (o - plan["stop"]) * d <= 0:
+                    self.log("void", t[j], version=v.name, coin=coin, id=plan["id"], open=o)
+                else:
+                    self.pos[key] = V.Position(next(x for x in v.setups if x.key == plan["setup"]), d, plan["ref"], plan["stop"], o, int(t[j]), step, plan["fall"])
+                    self.pos[key].id = plan["id"]
+                    self.log("open", t[j], version=v.name, coin=coin, id=plan["id"], entry=o)
+            p = self.pos.get(key)
+            if p:
+                for ev in p.on_candle(int(t[j]), chart["o"][j], chart["h"][j], chart["l"][j], chart["c"][j], r["a1"][j], s["cover"][j]):
+                    if ev == "TP1":
+                        self.log("tp1", close_t, version=v.name, coin=coin, id=p.id, price=p.tp1, banked_R=round(p.got, 3))
+                    elif ev == "STOP" and abs(p.stop - self.last_stop.get(p.id, p.ref - p.dir * p.risk)) >= .25 * p.risk:
+                        self.last_stop[p.id] = p.stop
+                        self.log("stop", close_t, version=v.name, coin=coin, id=p.id, stop=p.stop)
+                if p.why:
+                    self.log("close", close_t, version=v.name, coin=coin, id=p.id, setup=p.s.key, side="LONG" if p.dir == 1 else "SHORT", why=p.why,
+                             exit=p.out, gross_R=round(p.gross, 3), net_R=round(p.net, 3), hours=round((p.t_out - p.t_in) / V.HOUR, 1))
+                    del self.pos[key]
+            if key not in self.pos and s["dir"][j]:
+                d, ref, stop = int(s["dir"][j]), float(chart["c"][j]), float(s["stop"][j])
+                su = v.setups[s["which"][j]]; fall = V.fall_price(r, j)
+                sid = f"{v.name}|{coin}|{int(t[j])}|{su.key}"
+                self.plan[key] = dict(id=sid, dir=d, ref=ref, stop=stop, setup=su.key, fall=fall)
+                p0 = V.Position(su, d, ref, stop, ref, 0, step, fall)                  # only to read the planned targets
+                self.log("signal", close_t, version=v.name, coin=coin, id=sid, setup=su.key, side="LONG" if d == 1 else "SHORT", candle=ts(t[j]),
+                         price=ref, stop=stop, tp1=p0.tp1, tp2=p0.tp2, fall=fall, risk_pct=round(100 * abs(ref - stop) / ref, 2), size=float(s["size"][j]))
+            self.done[key] = int(t[j])
+
+    # ---- restart: put open trades back by replaying their candles
+    def restore(self):
+        sig = {e["id"]: e for e in self.old if e["ev"] == "signal"}
+        ended = {e["id"] for e in self.old if e["ev"] in ("close", "void")}
+        for sid, e in sig.items():
+            v = V.VERSIONS.get(e["version"])
+            if sid in ended or v is None or e["coin"] not in COINS:
+                continue
+            key, t0 = (e["version"], e["coin"]), int(sid.split("|")[2])
+            self.done[key] = t0
+            self.plan[key] = dict(id=sid, dir=1 if e["side"] == "LONG" else -1, ref=e["price"], stop=e["stop"], setup=e["setup"], fall=e.get("fall", 0.0))
+        # what was already logged for these trades must not be logged again
+        seen = {(x["ev"], x["id"]) for x in self.old if "id" in x}
+        real, count = self.log, [0]
+        def quiet(ev, t=None, **kw):
+            if (ev, kw.get("id")) in seen and ev != "close":
+                count[0] += 1
+            else:
+                real(ev, t, **kw)
+        self.log = quiet
+        for (name, coin) in list(self.plan):
+            self.run(V.VERSIONS[name], coin)
+        self.log = real
+        print(f"restored {len(self.pos)} open trades, {count[0]} known lines skipped", flush=True)
+
+    def status(self, started):
+        with open(STATUS, "w") as f:
+            json.dump(dict(heartbeat=pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M:%S"), started=started, coins=len(COINS),
+                           versions=list(V.VERSIONS), open=[dict(version=k[0], coin=k[1], side=p.dir, setup=p.s.key, entry=p.entry, stop=p.stop,
+                                                                 since=ts(p.t_in)) for k, p in self.pos.items()]), f, indent=1)
+
+
+def main():
+    tr, started = Tracker(), pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M:%S")
+    for coin in COINS:
+        for tf in KEEP:
+            tr.fetch(coin, tf)
+    tr.restore()
+    for v in V.VERSIONS.values():                                   # start at the newest closed candle, no back-dated signals
+        for coin in COINS:
+            tr.done.setdefault((v.name, coin), int(tr.c[coin, v.chart][-1, 0]))
+    tr.log("start", versions={v.name: v.note for v in V.VERSIONS.values()}, coins=COINS)
+    print(started, "following", len(COINS), "coins,", len(V.VERSIONS), "versions", flush=True)
+    slot = now() // V.STEP["5m"]
+    while True:
+        try:
+            if now() // V.STEP["5m"] != slot:
+                slot = now() // V.STEP["5m"]
+                t0 = time.time()
+                for coin in COINS:
+                    for tf in ("1d", "4h", "1h", "5m"):
+                        a = tr.c[coin, tf]
+                        if now() >= a[-1, 0] + 2 * V.STEP[tf]:      # a new candle of this timeframe has closed
+                            tr.fetch(coin, tf)
+                    for v in V.VERSIONS.values():
+                        tr.run(v, coin)
+                tr.status(started)
+                if slot % 12 == 0:
+                    print(f"{pd.Timestamp.now(tz='UTC'):%H:%M:%S} scan {time.time() - t0:.0f}s, open trades {len(tr.pos)}", flush=True)
+        except Exception:
+            print("loop error", traceback.format_exc(), flush=True)
+        time.sleep(300 - (time.time() - 3) % 300)                   # wake 3 seconds after each 5-minute boundary
+
+
+def report():
+    ev = [json.loads(x) for x in open(LEDGER)]
+    sig = {e["id"]: dict(e) for e in ev if e["ev"] == "signal"}
+    for e in ev:
+        if e["ev"] in ("open", "close", "void", "tp1") and e["id"] in sig:
+            sig[e["id"]][e["ev"]] = e
+    print("R = result in units of the risk of that trade; the total counts half-size trades as half.\n")
+    print("| Version | Signals | Filled | Closed | Won | Average after costs | Total | Still open |\n" + "| --- " * 8 + "|")
+    for name in sorted({s["version"] for s in sig.values()}):
+        g = [s for s in sig.values() if s["version"] == name]; cl = [s["close"]["net_R"] for s in g if "close" in s]
+        op = sum("open" in s and "close" not in s for s in g)
+        print(f"| {name} | {len(g)} | {sum('open' in s for s in g)} | {len(cl)} | {sum(x > 0 for x in cl)} | "
+              + (f"{np.mean(cl):+.2f} R | {sum(s['close']['net_R'] * s.get('size', 1) for s in g if 'close' in s):+.1f} R" if cl else "- | -") + f" | {op} |")
+    print("\n| Signal candle (UTC) | Version | Coin | Setup | Side | Price | Stop | Result |\n" + "| --- " * 8 + "|")
+    for s in sorted(sig.values(), key=lambda s: s["t"]):
+        c = s.get("close")
+        res = f"{c['net_R']:+.2f} R ({c['why']}, {c['hours']} h)" if c else "open" if "open" in s else "void" if "void" in s else "waiting"
+        print(f"| {s['candle']} | {s['version']} | {s['coin']} | {V.SETUP_NAMES[s['setup']]} | {s['side']} | {s['price']:.6g} | {s['stop']:.6g} | {res} |")
+
+
+if __name__ == "__main__":
+    report() if "report" in sys.argv[1:] else main()

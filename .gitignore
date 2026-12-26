@@ -15,5 +15,12 @@ venv/
 
 # live tracker runtime files (the ledger itself is kept)
 live/status.json
+live/status_v2.json
 live/*.log
 live/*.pid
+
+# research run state and scratch output
+research/.run_state.md
+research/out/
+research/pine_runner/node_modules/
+research/.history.log
