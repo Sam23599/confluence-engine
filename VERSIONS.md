@@ -3,7 +3,7 @@
 Each version says what was wrong with the one before it, what changed, and what the change did to the results.
 Ideas that failed are listed too, so nobody has to test them twice.
 
-**Contents:** [Where things stand](#where-things-stand) · [Test rules](#test-rules) · Main edition: [v1.0](#v10-the-starting-point) · [v1.1](#v11-same-setups-better-exits) · [v2.0](#v20-one-simple-entry) · [v2.1](#v21-a-second-setup) · [v2.2](#v22-rules-for-shorts) · [v2.3](#v23-trade-with-the-month) · [v2.4](#v24-two-markets-that-are-not-coins) · Scalp edition: [s1.0](#s10-the-one-short-term-edge) · [s1.1](#s11-only-the-deep-falls) · [s1.2](#s12-take-profits-and-weekends) · [s1.3](#s13-risk-by-depth) · [s1.4](#s14-stricter-in-mixed-markets) · [s1.5](#s15-made-for-a-person) · [What the reviews found](#what-the-reviews-found) · [After the rules were frozen](#after-the-rules-were-frozen) · [Tried and rejected](#tried-and-rejected) · [Known limits](#known-limits)
+**Contents:** [Where things stand](#where-things-stand) · [Test rules](#test-rules) · Main edition: [v1.0](#v10-the-starting-point) · [v1.1](#v11-same-setups-better-exits) · [v2.0](#v20-one-simple-entry) · [v2.1](#v21-a-second-setup) · [v2.2](#v22-rules-for-shorts) · [v2.3](#v23-trade-with-the-month) · [v2.4](#v24-two-markets-that-are-not-coins) · Scalp edition: [s1.0](#s10-the-one-short-term-edge) · [s1.1](#s11-only-the-deep-falls) · [s1.2](#s12-take-profits-and-weekends) · [s1.3](#s13-risk-by-depth) · [s1.4](#s14-stricter-in-mixed-markets) · [s1.5](#s15-made-for-a-person) · [round 4](#round-4-looking-for-a-better-scalp) · [What the reviews found](#what-the-reviews-found) · [After the rules were frozen](#after-the-rules-were-frozen) · [Tried and rejected](#tried-and-rejected) · [Known limits](#known-limits)
 
 ## Where things stand
 
@@ -314,7 +314,7 @@ In strong years most of the profit is plain trend following; the entry rules mat
 - **Leave out the closed hours.** The futures trade at weekends and on American holidays too, but hardly move then; the average candle shrinks and with it every stop. On the gold token PAXG the same rules made +0.07 R with the weekends and +0.16 R without (June 2021 to 2025). That is why the charts are OANDA's.
 - Copper and gas are too new to judge. In their first nine months they lost.
 
-*Two faults in the data, found after the first run. The source's clock was first read an hour wrong from March to November; repaired, the average went from +0.12 to +0.11 R. And the oil candles jump whenever the source changes to the next contract month; without those jumps it is +0.12 R again (+0.02 to +0.22), with +0.08 R on Brent and −0.02 R on US oil. The verdict is the same each time.*
+*Two faults in the data, found after the first run. The source's clock was first read an hour wrong from March to November; repaired, the average went from +0.12 to +0.11 R. And the oil candles jump whenever the source changes to the next contract month; without those jumps it is +0.11 R again (+0.01 to +0.21), with +0.07 R on Brent and −0.04 R on US oil. The verdict is the same each time.*
 
 ---
 
@@ -424,6 +424,31 @@ Random buys in an uptrend with the same exits lose 0.04 to 0.11 R on all four gr
 
 If stops are filled a quarter of the way down to the candle's low instead of at the stop price, "hold 4 hours" keeps +0.46 R and +0.41 R. On futures prices it is about the same as on spot.
 
+### Round 4: looking for a better scalp
+
+**Gap:** scalp 1.5 failed on 2026, and short trades on coins die of the fee. Gold, silver and oil cost a fifth to trade on CoinDCX, and their sessions open at fixed hours, which would suit somebody with a few short looks a day.
+
+**The test:** [`metals_lab.py`](research/metals_lab.py) fixed data, costs and marks before the first idea. Candles up to 2018 to build on, 2019 to 2022 for one check run per finalist, 2023 to November 2026 for a last test. Four families of ideas, 2,263 variants, five finalists:
+
+| Family | Variants | Finalist | Up to 2018 | Check, 2019 to 2022 |
+| --- | --- | --- | --- | --- |
+| Breakouts at fixed hours | 1,406 | [Gold, silver:](research/experiments/metals_sessions_final.py) after a quiet day, orders at the ten-day high and low in the morning, everything closed in the evening | +0.16 R (t 3.6) | +0.09 R (t 1.2): missed |
+| Going with a move | 293 | [All four:](research/experiments/metals_momentum.py) orders at the edges of a narrow ten-day range, out a day later | +0.21 R (t 3.8) | +0.07 R (t 1.0): missed |
+| | | [All four:](research/experiments/metals_momentum.py) on a big day, go with it in the last hour before the settlement | +0.26 R (t 3.5) | +0.01 R (t 0.1): missed |
+| Going against a move | 270 | [None](research/experiments/metals_reversion.py) | | |
+| Fixed times | 294 | [Gold:](research/experiments/metals_clock.py) sell at the London open while below the 20-day mean, out at the afternoon fix | +0.11 R (t 3.1) | −0.12 R (t −2.4): failed |
+| | | [Gold, silver:](research/experiments/metals_clock.py) the same after a day that rose | +0.10 R (t 3.4) | −0.05 R (t −1.3): failed |
+
+**Result: nothing passed, so there is no new scalp.** The mark for the check was t 1.65. The last part of the data was not opened.
+
+**What it teaches**
+
+- After 2,263 tries the best ones look good by luck alone. Every finalist lost half of its result or more on new data. Keep that in mind when somebody shows you one great backtest.
+- Gold really did fall from the London open to the afternoon fix, year after year until 2018. Since then it no longer does.
+- Breakouts pay more the longer the range is: nothing on hours, a little on ten days, most on twenty. That is what the main edition already does.
+
+*A few minutes of the variant log were lost by mistake (26 December, 11:03 to 11:07). The numbers of variants come from the scripts' own printouts.*
+
 ---
 
 ## What the reviews found
@@ -467,7 +492,7 @@ Changes that leave every signal and exit as it was:
 
 ## Tried and rejected
 
-About 3,600 variants were run on discovery data and 4300 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
+About 3,600 variants were run on discovery data and 500 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
 
 | Idea | Result |
 | --- | --- |
