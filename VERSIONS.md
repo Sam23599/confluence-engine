@@ -13,7 +13,7 @@ There are now two scripts, because two different things work:
 | --- | --- | --- |
 | Script to paste | [`pine/confluence_main.pine`](pine/confluence_main.pine) | [`pine/confluence_scalp.pine`](pine/confluence_scalp.pine) |
 | Idea | Follow a trend that is already days old and give it room | Buy a crash inside a healthy market, sell the rebound |
-| Chart | 5m, 15m or 1h | 5m (15m works, about a third less profit) |
+| Chart | 1h; 5m and 15m work too, but not on a free TradingView plan | 5m (15m works, about a third less profit) |
 | Direction | Long and short | Buys only |
 | Time in a trade | About 2 days, big winners for weeks | Up to 4 hours |
 | Signals | About 40 a year per coin | 10 to 20 a year per coin, none in a full downtrend |
@@ -83,6 +83,10 @@ Written on 26 December 2026 before 07:00 (first commit at 07:04), before the box
   1. Scalp 1.5 with a trigger of 1.0 instead of 1.25. Mark: at least +0.10 R and the 90% range above zero.
   2. Main 2.3 with breakouts from calm markets only. Mark: at least 0.05 R better than without that filter.
   3. Trading against the crowd (Binance's account ratio) on the 17 known coins. Mark: at least +0.05 R with t of 2 or more, and better than price alone.
+- **Added at 09:27, still before the opening, for comparison only:** the way these scripts are really going to be used, by hand on a futures exchange.
+  1. Main 2.3 with four looks a day (08, 13, 18 and 23 h in India), joining trades up to 12 hours old ([`looks_main.py`](research/experiments/looks_main.py)).
+  2. Scalp 1.5 by phone alert: 5 minutes late, 07 to 23 h, at most three trades at once, on the eight default coins ([`scalp_phone.py`](research/experiments/scalp_phone.py)).
+  3. Main 2.3 and scalp 1.5 on futures instead of spot prices, ten coins.
 - **Already seen from 2026, before the box was opened:** v1's own results (its December paper trades and its check against the Pine script) and the trend of 40 coins on 26 December, which was down for 37 of them. Main 2.3 and scalp 1.5 had never been run on 2026, apart from the live paper run that started that morning.
 
 ---
@@ -334,6 +338,7 @@ Changes that leave every signal and exit as it was:
 | Without a paid TradingView plan there are no alerts at all | [`python/alerts.py`](python/alerts.py) sends the same alerts to a Mac or to Telegram |
 | Ten coins give more main signals than a person can handle | A limit of three open trades, first come first served, kept the profit per unit of fall in all four test groups with a third fewer trades: +0.57, +0.40, +0.31 and +0.58 R per trade instead of +0.49, +0.28, +0.25 and +0.49 R (2020 to 2024, 2025, 7 other coins, 2018 to 2019). It is advice in the guide and an option in `alerts.py`, not a new rule. For the scalp a limit hurts |
 | The dashboards said BUY NOW, but not how much, and not how old a running trade was. Position sizes in the alerts were rounded to whole percent | Stop and size stand next to every BUY and SELL. A main trade shows its size as long as it can still be joined |
+| On a free plan a 5-minute chart holds 17 days, so the main script forgets longer trades there | The guide puts the main script on the 1-hour chart. Six of 2,165 trades ran longer than 17 days and made a fifth of the whole profit |
 | Two coins that fire on the same candle might have sent only one alert | The scripts use the alert mode that is documented to send every one. Found by running the real scripts on live-like candles, with five coins firing at once |
 | Signals came from spot charts, the trades go to a futures exchange | The watchlists and Python tools use Binance futures prices. CoinDCX futures candles are identical to them (five coins, one week). On futures prices the main edition made +0.35 R instead of +0.39 R per trade, +0.32 R after funding |
 | Working out sizes, stops and exits takes time at every look | [`python/today.py`](python/today.py) prints the to-do list with quantities CoinDCX accepts |
@@ -348,7 +353,7 @@ Changes that leave every signal and exit as it was:
 
 ## Tried and rejected
 
-About 3,600 variants were run on discovery data and 450 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
+About 3,600 variants were run on discovery data and 490 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
 
 | Idea | Result |
 | --- | --- |

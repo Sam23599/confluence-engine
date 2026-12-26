@@ -21,7 +21,8 @@ LOCKED = ["SHIBUSDT", "PEPEUSDT", "APTUSDT", "ARBUSDT", "ATOMUSDT", "ETCUSDT", "
 PARTS.update({"lock-2026": ("all", lab.MAJORS + lab.VALID_COINS + LOCKED, MS("2026-01-01"), MS("2027-01-01")),
               "lock-2026-known": ("all", lab.MAJORS + lab.VALID_COINS, MS("2026-01-01"), MS("2027-01-01")),
               "lock-2026-new": ("all", LOCKED, MS("2026-01-01"), MS("2027-01-01")),
-              "lock-older-years": ("all", LOCKED, MS("2020-01-01"), MS("2026-01-01")), "gold": ("all", ["PAXGUSDT"], MS("2020-01-01"), MS("2027-01-01"))})
+              "lock-older-years": ("all", LOCKED, MS("2020-01-01"), MS("2026-01-01")), "gold": ("all", ["PAXGUSDT"], MS("2020-01-01"), MS("2027-01-01")),
+              "lock-2026-futures": ("futures", lab.MAJORS, MS("2026-01-01"), MS("2027-01-01"))})
 
 
 def v1_trades(job):

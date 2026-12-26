@@ -6,7 +6,7 @@ Two crypto trading strategies for TradingView (Pine Script v6), and the Python e
 | --- | --- | --- |
 | Paste this file | [`pine/confluence_main.pine`](pine/confluence_main.pine) | [`pine/confluence_scalp.pine`](pine/confluence_scalp.pine) |
 | Idea | Follow a trend that is already days old | Buy a crash in a healthy market, sell 4 hours later |
-| Chart | 5m, 15m or 1h | 5m; 15m works, with about a third less profit |
+| Chart | 1h (5m and 15m work too, but not on a free TradingView plan) | 5m; 15m works, with about a third less profit |
 | Direction | Long and short (shorts need a futures account) | Buys only |
 | Signals per coin | About 40 a year | 10 to 20 a year, none in a falling market |
 | Wins | About 1 in 3; the winners are large | About 6 in 10 (5 in 10 in 2025) |

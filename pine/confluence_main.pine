@@ -1,8 +1,9 @@
 //@version=6
 // Confluence Engine 2.3 - MAIN edition. Trend trades, long and short, held for days.
 //
-// Use it on a 5-minute, 15-minute or 1-hour chart with normal candles. All decisions come from 1-hour, 4-hour and daily
-// candles: about 8 in 10 trades are the same on each chart and the average result was alike. Trade ONE chart per coin.
+// Use it on a 1-hour chart with normal candles. 5 and 15 minutes work too: all decisions come from 1-hour, 4-hour and daily
+// candles, about 8 in 10 trades are the same and the average result was alike. But on a free plan a 5-minute chart holds only
+// 17 days, and the script forgets trades that run longer, which are the best ones. Trade ONE chart per coin.
 // Futures traders use the futures chart (BINANCE:BTCUSDT.P), so that the stops fit the prices of their exchange.
 //
 // WHAT OPENS A TRADE

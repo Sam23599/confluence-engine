@@ -10,7 +10,7 @@ From pasting a script to placing the first trade. The exact rules are in [RULES.
 
 | You want | Use | Chart | How often it speaks, eight coins, 2021 to 2025 |
 | --- | --- | --- | --- |
-| Few decisions, trades that run for days, long and short | [`confluence_main.pine`](../pine/confluence_main.pine) | 5m, 15m or 1h | About 6 signals a week, almost no week without one |
+| Few decisions, trades that run for days, long and short | [`confluence_main.pine`](../pine/confluence_main.pine) | **1h**. 5m and 15m work too, but not on a free plan | About 6 signals a week, almost no week without one |
 | Short trades of up to 4 hours after a crash, buys only | [`confluence_scalp.pine`](../pine/confluence_scalp.pine) | 5m | About 2 a week, but in bursts: 6 weeks in 10 had none, the busiest had 32, and in 2022 it was silent for 160 days |
 
 If you want several scalps every day: nothing tested here made money at that pace.
@@ -28,8 +28,9 @@ If you want several scalps every day: nothing tested here made money at that pac
 
 ## Set it up
 
-1. Open **BINANCE:BTCUSDT.P** (the futures chart, with `.P`) on a 5-minute chart with normal candles, not Heikin Ashi.
-   - **CoinDCX futures** show exactly the same prices as Binance futures: compared over a week on five coins, every hourly candle was identical. So the script's stops fit your exchange.
+1. Open **BINANCE:BTCUSDT.P** (the futures chart, with `.P`) with normal candles, not Heikin Ashi: **1 hour for the main script, 5 minutes for the scalp**.
+   - **Free plan:** it loads 5,000 candles. On a 5-minute chart that is 17 days, and the main script would forget a trade that runs longer. Only 6 of 2,165 trades did, but they made a fifth of the whole profit. On a 1-hour chart nothing is forgotten.
+   - **CoinDCX futures** show the same prices as Binance futures: over a week, on five coins, every hourly candle was identical. One difference: a stop you attach there is [triggered by the mark price](https://support.coindcx.com/articles/order-placing-positions/how-can-i-set-take-profit-tp-and-stop-loss-sl-for-my-position/6a59d40f440a197f3d1c49ec) and filled at the market, so it can come a little earlier, later or worse than on the chart.
    - On a spot account use `BINANCE:BTCUSDT` and take the `.P` off the eight watchlist coins too.
 2. Open the **Pine Editor** (the *Pine* icon in the toolbar on the right). Click the script's name at its top, then **Create new** and **Strategy**. Don't paste into a script that is already open, or you overwrite it.
 3. Delete the example, paste the whole file, press **Save** and name it *CE Main* or *CE Scalp*. Then press **Add to chart**.
@@ -38,7 +39,9 @@ If you want several scalps every day: nothing tested here made money at that pac
    - **Spot account?** Untick *Take shorts* in the main script. SELL there means opening a short, not selling coins you own.
    - **Properties:** set *Initial capital* to your account and check *Commission* (0.07% per order fits futures: CoinDCX takes 0.059% including GST, the rest is for the small loss between the price you see and the price you get; use 0.10% or more on spot). Leave *On realtime bar tick* and *On order fill* unticked.
 
-Both scripts fit on one 5-minute chart. Their dashboards sit in different corners. A free plan allows two indicators per chart, so remove *Volume* first if TradingView refuses the second script.
+If you use both, open the scalp in a second browser tab: a free plan has one chart per tab.
+
+**Leverage:** the liquidation price must lie beyond the stop, otherwise the exchange closes the trade before the stop does. The positions here are small, so set it to 3 times at most. That leaves about 30% of room; in 99 of 100 main trades the first stop was within 16% of the price.
 
 The scripts only simulate trades on the chart. They never send an order. Your real order and your real stop have to be placed at your exchange.
 
@@ -47,7 +50,7 @@ The scripts only simulate trades on the chart. They never send an order. Your re
 1. The dashboard appears at once and there is no red mark next to the script's name.
 2. Every watchlist row shows a trend. "no data" means a wrong coin name.
 3. Switch to a 1-minute chart and wait for two candles to close. The numbers change at each close and the dashboard stays. Switch back to 5 minutes.
-4. Put the main script on a 1-hour chart. The number of trades in the **Strategy Report** below the chart matches the dashboard. (The scalp often shows no trade at all, because a free plan loads only 17 days of 5-minute candles.)
+4. On the main script's 1-hour chart, the number of trades in the **Strategy Report** below the chart matches the dashboard. (The scalp often shows no trade at all, because a free plan loads only 17 days of 5-minute candles.)
 5. **Compare the numbers.** [`python/now.py`](../python/now.py) prints what both dashboards should show at this moment: trends, prices that would make a trade, size of the fall. Open the coin on a 1-hour chart for the main script and on a 5-minute chart for the scalp. If they agree, the scripts work on your chart as they did in the tests. (`python now.py`, installed like [`alerts.py`](#alerts-without-a-paid-plan).)
 
 ## Create the alert
@@ -183,6 +186,8 @@ You don't have to sit at the chart. Look three to five times a day, for example 
 On **futures prices** the picture is the same: four looks made +0.44 R instead of +0.49 R (2020 to 2024) and +0.28 R instead of +0.34 R (2025). Funding costs another 0.03 R.
 
 *Looks in Indian time: 08, 11:30, 15, 19, 23 / 08, 13, 18, 23 / 08, 14, 21. With one look a day, trades up to 24 hours old were joined; for that, set "Show the size of a running trade for" to 24. Between the looks only the stop order at the exchange was working. Test: [`looks_main.py`](../research/experiments/looks_main.py).*
+
+If you join late, the stop can be further away than it was at the signal. You then lose more than the planned risk when it is hit. That is part of the numbers above.
 
 The stop has to rest at the exchange all the time. That is what makes this safe while you are away.
 

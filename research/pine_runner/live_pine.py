@@ -1,8 +1,9 @@
 """The two Pine scripts themselves on live candles, outside TradingView. After every closed candle they run in the local Pine runtime on fresh Binance
-futures candles; what they say on that candle is written to ../../live/ledger_pine.jsonl and compared with the Python engine.
+futures candles; what they say on that candle is written to ../../live/ledger_pine.jsonl.
 
     python live_pine.py            until stopped (Ctrl+C). Main: 1-hour charts of the eight default coins. Scalp: 5-minute chart with its watchlist
     python live_pine.py once       one round now, with the dashboards printed
+    python live_pine.py compare    are the scripts' new trades the same as those of python/alerts.py, which runs on the same coins and prices?
 
 Lines in the ledger: run (script, chart, candle, number of alerts, seconds), alert (the message), dash (dashboard rows once an hour)."""
 import json, os, re, subprocess, sys, tempfile, time
@@ -59,7 +60,22 @@ def round_(main, show=False):
         if show and chart == "BTCUSDT": print(f"\n{name}, {chart}.P {tf}, candle closed {candle} UTC\n  " + "\n  ".join(" | ".join(r) for r in rows))
 
 
+def compare(python_ledger=os.path.join(ROOT, "live", "alerts.jsonl")):
+    """New trades since both programs have been running, by script, coin, candle, side and stop."""
+    pine = [json.loads(x) for x in open(LEDGER)]; ours = [json.loads(x) for x in open(python_ledger)]; ms = lambda s: int(pd.Timestamp(s, tz="UTC").timestamp() * 1000)
+    lo = max(ms([e for e in x if e["ev"] == "start"][0]["at"]) for x in (pine, ours)); rounds = [e for e in pine if e["ev"] == "run"]; last = {s: max((ms(e["candle"]) for e in rounds if e["script"] == s), default=0) for s in ("main", "scalp")}; a, b = {}, {}
+    for e in pine:
+        m = e["ev"] == "alert" and re.match(r"(\w+?USDT)\.P (LONG|SHORT|fast-fall BUY) .*?stop ([\d.]+)", e["message"])
+        if m and (e["script"] == "scalp" or e["chart"] == m[1]): a[e["script"], m[1], ms(e["candle"]), "SHORT" if m[2] == "SHORT" else "LONG"] = float(m[3])      # main: each coin on its own chart
+    for e in ours:
+        if e["ev"] == "signal": b["main" if e["version"][0] == "v" else "scalp", e["coin"], e["t"], e["side"]] = e["stop"]
+    b = {k: x for k, x in b.items() if lo < k[2] <= last[k[0]]}; a = {k: x for k, x in a.items() if k[2] > lo}; same = [k for k in a if k in b and abs(a[k] / b[k] - 1) < 1e-4]
+    print(f"rounds: main {sum(e['script'] == 'main' for e in rounds)}, scalp {sum(e['script'] == 'scalp' for e in rounds)} | new trades: Pine {len(a)}, Python {len(b)}, the same with the same stop {len(same)}")
+    for k in sorted(set(a) ^ set(b)) + [k for k in a if k in b and k not in same]: print("   different:", k[0], k[1], str(pd.to_datetime(k[2], unit="ms"))[:16], k[3], "Pine", a.get(k), "Python", b.get(k))
+
+
 if __name__ == "__main__":
+    if "compare" in sys.argv: compare(); raise SystemExit
     if "once" in sys.argv: round_(True, show=True); raise SystemExit
     log(ev="start", coins=COINS); print("running", flush=True); hour = T.now() // V.HOUR
     while True:
