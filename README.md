@@ -14,7 +14,7 @@ Two crypto trading strategies for TradingView (Pine Script v6), and the Python e
 
 R is the amount you risk on one trade, so +0.10 R is $10 for every $100 risked, after costs. These are careful estimates, far below the backtest tables. The true result could be zero, or a small loss for the main edition.
 
-> **Before you use real money:** nobody has run these scripts on tradingview.com yet, so do the [five-minute check](docs/GUIDE.md#five-minute-check) first. The final test, on prices of 2026 that the rules have never seen, is not done yet.
+> **Before you use real money:** nobody has run these scripts on tradingview.com yet, so do the [five-minute check](docs/GUIDE.md#five-minute-check) first. The final test, on prices of 2026 that the rules have never seen, is not done yet. And where winning trades are taxed but losing trades cannot be subtracted, as in India for spot crypto, expect a loss.
 
 ![An ETH trade of the main edition: the hour closes above the 20-day high, the stop trails the price upwards, and the trade ends at the stop five days later](docs/images/example-main.png)
 
@@ -34,21 +34,21 @@ Share of the account per trade. Coins fall together, so the more of them you fol
 | 3 | 0.3% | 0.6% |
 | 5 | 0.2% | 0.4% |
 | 8 to 10 | 0.1% (default) | 0.2% (default) |
-| 8 to 10, but never more than 3 main trades open at once | 0.2% | (no limit) |
+| 8 to 10, but never more than 3 main trades open at once | 0.2% | 0.2%, take every signal |
 
 - **Both scripts on one account:** a fifth less on each, so 0.08% and 0.16% for 8 to 10 coins.
-- **Too much to handle?** Hold at most three main trades at a time: take the first three, leave out later signals until one closes. In the tests this earned about the same per year with a third fewer trades.
+- **Too much to handle?** Hold at most three main trades at a time: take the first three, leave out later signals until one closes. With the doubled risk in the table this earned a little more per year in the simulations, with a third fewer trades and somewhat deeper falls.
 - **Stop and review** when the account is 15% below its peak.
 
 What to expect at these sizes:
 
-| | Typical year | Years that lose |
+| | Typical year, before tax | Years that lose |
 | --- | --- | --- |
 | Main edition | +2 to +4% | About 1 in 3 |
 | Scalp, orders at once, stops filled at their price | +2% | About 1 in 4 |
 | Scalp, by hand or with badly filled stops | 0 to +1% | Almost 1 in 2 |
 
-The account then stays less than 20% below its peak in 19 of 20 three-year periods. **Why not risk more?** At 2% per trade on ten coins, the main edition's typical worst fall within one year is 73% of the account.
+In the simulations the account stayed less than 20% below its peak in 19 of 20 three-year periods. **Why not risk more?** At 2% per trade on ten coins, the main edition's typical worst fall within one year was 73% of the account.
 
 These numbers come from [`research/risk_simulation.py`](research/risk_simulation.py), which reshuffles the real weeks of 2020 to 2025 with the careful estimates above instead of the backtest results. It assumes badly filled scalp stops when it sets the sizes.
 
@@ -77,7 +77,7 @@ The whole story is in **[VERSIONS.md](VERSIONS.md)**: every version, what was wr
 
 | Path | What it is |
 | --- | --- |
-| [`pine/`](pine/) | The scripts to paste: `confluence_main.pine` and `confluence_scalp.pine`. `confluence_engine.pine` is version 1 |
+| [`pine/`](pine/) | The scripts to paste: `confluence_main.pine` and `confluence_scalp.pine`. `confluence_engine.pine` is the old version 1, which lost money |
 | [`VERSIONS.md`](VERSIONS.md) | Version log, test rules, reviews, rejected ideas, known limits |
 | [`docs/GUIDE.md`](docs/GUIDE.md) | Setup, alerts, reading the chart, acting on a signal |
 | [`docs/RULES.md`](docs/RULES.md) | The exact rules of both editions |

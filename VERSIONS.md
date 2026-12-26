@@ -262,7 +262,7 @@ A trade-off, not a better edge: more wins, less profit per trade. By rule 4 it w
 
 ### s1.5: made for a person
 
-**Changed:** simpler. No weekend rule, the same risk on every trade, and "hold 4 hours" is the default exit again because it forgives a late order. What stays: 1.25 in a daily uptrend, 1.6 in a mixed market.
+**Changed:** simpler. No weekend rule, the same risk on every trade, and "hold 4 hours" is the default exit again because it loses less when an order goes in late. What stays: 1.25 in a daily uptrend, 1.6 in a mixed market.
 
 | Data | Trades a year per coin | Won | Average per unit of risk | 90% range | Profit factor |
 | --- | --- | --- | --- | --- | --- |
@@ -319,7 +319,7 @@ Changes that leave every signal and exit as it was:
 | The main watchlist said "mixed" where the rows above said "mostly up" | Same words everywhere |
 | Without a paid TradingView plan there are no alerts at all | [`python/alerts.py`](python/alerts.py) sends the same alerts to a Mac or to Telegram |
 | Ten coins give more main signals than a person can handle | A limit of three open trades, first come first served, kept the profit per unit of fall in all four test groups with a third fewer trades: +0.57, +0.40, +0.31 and +0.58 R per trade instead of +0.49, +0.28, +0.25 and +0.49 R (2020 to 2024, 2025, 7 other coins, 2018 to 2019). It is advice in the guide and an option in `alerts.py`, not a new rule. For the scalp a limit hurts |
-| The dashboards said BUY NOW, but not how much, and not how old a running trade was. Position sizes in the alerts were rounded to whole percent | Stop and size stand next to every BUY and SELL. A main trade shows its size as long as it can still be joined: up to 6 hours after the signal, which cost nothing in the tests |
+| The dashboards said BUY NOW, but not how much, and not how old a running trade was. Position sizes in the alerts were rounded to whole percent | Stop and size stand next to every BUY and SELL. A main trade shows its size as long as it can still be joined: up to 6 hours after the signal, which cost about a tenth of the profit in the tests |
 | Exit alerts read like news ("trade closed") and could be overlooked | They now say what to do: "4 hours are over: sell now" |
 | Both editions on one account add up to too much risk | `alerts.py` takes a fifth less on each by itself; the risk table says so |
 | The scalp needs quick hands, but its alert came without warning | A GET READY alert when a fall is three quarters done. It announces 7 in 10 buys, typically 15 minutes ahead; 4 in 10 warnings are followed by a buy within 4 hours |
@@ -329,7 +329,7 @@ Changes that leave every signal and exit as it was:
 
 ## Tried and rejected
 
-About 3,200 variants were run on discovery data and 330 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
+About 3,200 variants were run on discovery data and 350 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
 
 | Idea | Result |
 | --- | --- |

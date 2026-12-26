@@ -2,7 +2,7 @@
 
 From pasting a script to placing the first trade. The exact rules are in [RULES.md](RULES.md), how they came about and how they tested in [VERSIONS.md](../VERSIONS.md). Version 1 has [its own old guide](GUIDE_V1.md).
 
-> **Before you use real money:** nobody has run these scripts on tradingview.com yet, so do the [five-minute check](#five-minute-check) first. Then follow a few signals on paper.
+> **Before you use real money:** nobody has run these scripts on tradingview.com yet, so do the [five-minute check](#five-minute-check) first. The final test, on prices of 2026 that the rules have never seen, is not done yet. Then follow a few signals on paper.
 
 **Contents:** [Which script](#which-script) · [Words](#words) · [Set it up](#set-it-up) · [Five-minute check](#five-minute-check) · [Create the alert](#create-the-alert) · [Alerts without a paid plan](#alerts-without-a-paid-plan) · [What each message means](#what-each-message-means) · [Main edition](#main-edition) · [Scalp edition](#scalp-edition) · [When something looks wrong](#when-something-looks-wrong)
 
@@ -29,7 +29,7 @@ If you want several scalps every day: nothing tested here made money at that pac
 ## Set it up
 
 1. Open **BINANCE:BTCUSDT** on a 5-minute chart with normal candles (not Heikin Ashi).
-2. Open the **Pine Editor**. Click the script's name at its top, then **Create new** and **Strategy**. Don't paste into a script that is already open, or you overwrite it.
+2. Open the **Pine Editor** (the *Pine* icon in the toolbar on the right). Click the script's name at its top, then **Create new** and **Strategy**. Don't paste into a script that is already open, or you overwrite it.
 3. Delete the example, paste the whole file, press **Save** and name it *CE Main* or *CE Scalp*. Then press **Add to chart**.
 4. Open the script's **Settings**:
    - **Inputs:** check *Risk per trade* against the [risk table](../README.md#how-much-to-risk) and choose the eight watchlist coins.
@@ -103,7 +103,7 @@ After the first lines the program is silent, except for one line each full hour.
 ETHUSDT LONG 20-day breakout | entry about 1672.99 | stop 1640.57 (1.9%) | then trail by 86.44 | position 5.2% of the account
 ```
 
-With an account of $2,000 this means: buy ETH for $104 at market, and at once place a stop order that sells all of it at 1640.57. If the stop is hit, you lose about $2. "Then trail" is the distance at which the stop follows later; the script does that sum for you.
+With an account of $2,000 this means: buy ETH for $104 at market, and at once place a stop order that sells all of it at 1640.57. If the stop is hit, you lose about $2. "Then trail" is the distance at which the stop follows later. You move the stop yourself, once a day: *Stop now* on the dashboard shows where.
 
 | Message | What to do |
 | --- | --- |
@@ -113,10 +113,17 @@ With an account of $2,000 this means: buy ETH for $104 at market, and at once pl
 | **SHORT: price has crashed, close the short now** | Close the short at market |
 | **4 hours are over: sell now** (scalp) | Sell all of it at market |
 | **TP1 reached** | Close half. For the scalp also move the stop to your entry price |
+| **TP2 reached** (scalp) | Sell the rest |
+| **trade over at …** (`alerts.py`) | Close yours if it is still open |
+| **no trade: the price opened beyond the stop** (`alerts.py`) | Don't enter. Already in? Close it |
+| **MISSED … do not chase it** (`alerts.py`) | Nothing |
+| **Daily note** (`alerts.py`) | Move each stop to the number after *stop now* |
 
 Whenever a trade is over, cancel its stop order too, or it may open a new position later.
 
-No alert? The dashboard shows the same: stop and size stand next to BUY NOW and SELL NOW. You can also hold the mouse over a BUY or SELL label on the chart.
+On TradingView you hear less about the watchlist coins than about the chart's own coin: no take-profits, and in the scalp no stops. Orders at your exchange take care of those. `alerts.py` reports everything for every coin.
+
+No alert? The dashboard shows the same: stop and size stand next to BUY NOW and SELL NOW. Size is the position as a share of your account. You can also hold the mouse over a BUY or SELL label on the chart.
 
 ## Main edition
 
@@ -140,7 +147,7 @@ No alert? The dashboard shows the same: stop and size stand next to BUY NOW and 
 1. Move your stop to *Stop now* once a day. In the tests that gave about the same result as every hour. Never move it away from the price.
 2. Between messages, do nothing. No early profit. If you want some, choose *Steady* in the settings; it sells half at 1 R.
 
-**Late?** You can join a trade for up to 6 hours after its signal, with the stop shown now. In the tests that cost nothing: +0.57 R at once, +0.57 R after 3 hours, +0.57 R after 6 hours (2020 to 2024; the other groups are alike). The dashboard shows a *size* only as long as a trade can still be joined. Looking at it every few hours is enough.
+**Late?** You can join a trade for up to 6 hours after its signal, with the stop shown now. In the tests that cost about a tenth of the profit: +0.57 R at once, +0.54 R after 3 hours, +0.52 R after 6 hours (2020 to 2024; the other groups are alike). The dashboard shows a *size* only as long as a trade can still be joined. Looking at it every few hours is enough.
 
 **Too many signals?** Never skip by feeling; the one you leave out may be the one that pays for all the others. A fixed limit is fine: hold at most three main trades at once, take the first ones that come, and leave out the rest until one closes. In all four test groups that gave a higher average per trade and smaller falls, with about a third fewer trades. It also allows twice the risk per trade, see the [risk table](../README.md#how-much-to-risk).
 
@@ -191,6 +198,7 @@ Two minutes late costs up to a third of the profit, five minutes almost half. If
 | The Strategy Report shows a few trades with other results than the tables | TradingView guesses the order of prices inside a candle; the tests assume the worst case. |
 | Very few trades in the report | A free plan loads 5,000 candles: 17 days on a 5-minute chart, 7 months on a 1-hour chart. |
 | `No module named pandas` | The environment is not active. Run `source .venv/bin/activate` in the project folder first. |
+| `NotOpenSSLWarning` | Harmless. The Mac's own old Python prints it. |
 | `can't open file … alerts.py` | You are in the wrong folder. Go to the project folder, then `cd python`. |
 
 This is a research project, not financial advice.
