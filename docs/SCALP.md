@@ -32,7 +32,7 @@ It waits for a coin to fall more than a normal day's range within 4 hours while 
 4. Sell after 4 hours.
 5. Stopped out, and another BUY comes for the same coin? That is part of the plan: the repeat buys earned the most in 2020 to 2025.
 
-**It needs quick hands.** Two minutes late cost up to a third of the profit, five minutes almost half. Acting on phone alerts five minutes late, only between 07:00 and 23:00 in India and with at most three trades at once, left +0.14 R instead of +0.50 R in 2020 to 2024 and +0.06 R instead of +0.42 R in 2025 ([test](../research/experiments/scalp_phone.py)). Orders placed in advance made nothing in 2025. Half of all signals come between 20:30 and 05:30 in India. So by hand it is hardly worth it, even if it recovers. It would be a job for a program that places the orders by itself.
+**It needs quick hands.** Two minutes late cost up to a third of the profit, five minutes almost half. Acting on phone alerts five minutes late, only between 07:00 and 23:00 in India and with at most three trades at once, left +0.14 R instead of +0.50 R in 2020 to 2024 and +0.06 R instead of +0.42 R in 2025 ([test](../research/experiments/scalp_phone.py)). Orders placed in advance made nothing in 2025. Half of all signals come between 20:30 and 05:30 in India. So by hand it is hardly worth it, even if it recovers. It would be a job for [a program that places the orders by itself](GUIDE.md#automating-it-later).
 
 **Which exit?** *Hold 4 hours* won about 6 in 10 until 2025 and earned more. *Two take-profits* won about 7 in 10, but it needs an order within seconds: two minutes of delay cost half of its profit.
 

@@ -1,7 +1,8 @@
 """Your to-do list for one look at the market, main edition: what is over, where the stops belong, what can still be joined.
 
     python today.py --account 500                       account size in USDT, the eight default markets: six coins, gold (XAU) and silver (XAG)
-    python today.py --inr 40000 BTC ETH SOL --risk 0.3  account size in rupees, own coins, 0.3% risk per trade
+    python today.py --inr 40000 SOL BNB XRP --risk 0.3  account size in rupees, own coins, 0.3% risk per trade
+    python today.py BTC ETH SOL XRP BNB DOGE            without gold and silver
     python today.py --hours 24                          for one look a day: also join trades up to 24 hours old
     python today.py --breakouts                         only 20-day breakouts, for those who switched off pullbacks in the script
 
