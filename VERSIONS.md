@@ -323,12 +323,13 @@ Changes that leave every signal and exit as it was:
 | Exit alerts read like news ("trade closed") and could be overlooked | They now say what to do: "4 hours are over: sell now" |
 | Both editions on one account add up to too much risk | `alerts.py` takes a fifth less on each by itself; the risk table says so |
 | The scalp needs quick hands, but its alert came without warning | A GET READY alert when a fall is three quarters done. It announces 7 in 10 buys, typically 15 minutes ahead; 4 in 10 warnings are followed by a buy within 4 hours |
+| Some want more scalps than 10 to 20 a year per coin | Setting the trigger to 1.0 instead of 1.25 gives about 70% more. Each earned +0.19, +0.35, +0.14 and +0.30 R instead of +0.13, +0.50, +0.36 and +0.44 R (2018 to 2019, 2020 to 2024, 2025, 7 other coins). At 0.8 nothing was left in 2025. The default stays 1.25 |
 | A person who followed the documentation from a fresh copy got stuck at the install line and was told to ignore messages that close a trade | Guide rewritten: messages and what to do, words, install steps, the worst day |
 | Nobody had seen the dashboards filled with eight real coins | Both scripts were run whole in the local Pine runtime; the pictures are in the [guide](docs/GUIDE.md) |
 
 ## Tried and rejected
 
-About 3,200 variants were run on discovery data and 320 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
+About 3,200 variants were run on discovery data and 330 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
 
 | Idea | Result |
 | --- | --- |
@@ -348,6 +349,8 @@ About 3,200 variants were run on discovery data and 320 on the two checks, plus 
 | Waiting for a volatility squeeze, ADX, weekday or session filters for trend trades | Do nothing, or help in one half of the data only |
 | Filtering crashes by what the rest of the market does | No better than asking for a deeper fall |
 | The gap between futures and spot price as a sign of forced selling | Carries real information, but again picks crashes no better than asking for a deeper fall |
+| Open interest, 2020 to 2025 (195 versions): crash buys after it drops, the same in a full downtrend, fading squeezes, trading against sharp drops, breakouts while it rises | Crash buys: no better than a deeper fall. Downtrend: +0.25 R up to 2024, then −0.3 to −0.6 R in 2025. The rest does not pay its costs |
+| Trading against the crowd: long when Binance's long/short account ratio is at a 30-day low, short at a 30-day high, for 24 hours | Two trades a week per coin and the only new idea that was positive everywhere, but small: +0.12 R on discovery, +0.05 and +0.04 R on the checks. Worth another look with new data |
 | Trend trades only when Bitcoin's own trend agrees | Better on discovery, nothing on the other coins |
 | Breakouts only from calm markets | Better on both checks, but a third less profit on discovery. Worth another look with new data |
 | A 30- or 40-day breakout range instead of 20 days | Same quality, fewer trades |
