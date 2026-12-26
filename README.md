@@ -20,9 +20,9 @@ R is the amount you risk on one trade, so +0.10 R is $10 for every $100 risked, 
 
 1. In TradingView open **BINANCE:BTCUSDT** on a 5-minute chart.
 2. Open the **Pine Editor**, delete what is there, paste the whole file, press **Save**, then **Add to chart**.
-3. In the script's settings, set **Risk per trade** from the table below.
+3. In the script's settings, check **Risk per trade** against the table below. The default fits 8 to 10 coins.
 
-The [guide](docs/GUIDE.md) goes on from there: a five-minute check that everything works, how to create the alert, and what to do when a signal comes. Alerts from a script need a paid TradingView plan.
+The [guide](docs/GUIDE.md) goes on from there: a five-minute check that everything works, how to create the alert, and what to do when a signal comes. Alerts from a script need a paid TradingView plan. Without one, [`python/alerts.py`](docs/GUIDE.md#alerts-without-a-paid-plan) sends the same alerts to your Mac or to Telegram.
 
 ## How much to risk
 
@@ -36,12 +36,15 @@ Share of the account per trade. Coins fall together, so the more of them you fol
 | 8 to 10 | 0.1% | 0.2% |
 
 - **Both scripts on one account:** take a fifth less on each.
-- **What to expect at these sizes:** about 2 to 4% a year from the main edition and 1 to 3% from the scalp. About 1 year in 3 ends with a loss.
+- **What to expect at these sizes:** the main edition about 2 to 4% a year, with a loss in 1 year out of 3. The scalp about 2% a year if its stops are filled at their price; if they are filled a quarter of the way down to the candle's low, 0.5 to 1%, and almost every second year is a loss.
 - **Falls:** the account stayed less than 20% below its peak in 19 of 20 simulated three-year periods.
 - **Stop and review** when the account is 15% below its peak.
 - **Why not more?** At 2% per trade on ten coins, the main edition's typical worst fall within one year was 73% of the account.
 
-All of this comes from simulations that reshuffle the real weeks of 2020 to 2025, with the careful estimates above instead of the backtest results. In a flash crash a stop can be filled far below its price, and one trade can then lose several times the planned amount.
+All of this comes from simulations that reshuffle the real weeks of 2020 to 2025, with the careful estimates above instead of the backtest results. Two warnings:
+
+- In a flash crash a stop can be filled far below its price. One trade can then lose several times the planned amount.
+- On a small account the exchange's smallest order may be larger than the position the alert asks for. Follow fewer coins then; don't round up.
 
 ## Does it work?
 
@@ -73,6 +76,7 @@ The whole story is in **[VERSIONS.md](VERSIONS.md)**: every version, what was wr
 | [`docs/RULES.md`](docs/RULES.md) | The exact rules of both editions |
 | [`docs/FORWARD_TEST.md`](docs/FORWARD_TEST.md) | Live paper runs |
 | [`python/engine_v2.py`](python/engine_v2.py) | The engine. Every version since 1.0 is in it and can be run |
+| [`python/alerts.py`](python/alerts.py) | The scripts' alerts without a paid TradingView plan, on a Mac or through Telegram |
 | [`python/paper_v2.py`](python/paper_v2.py) | Live paper tracker: follows 40 coins and writes each signal to `live/ledger_v2.jsonl` before its outcome exists |
 | [`research/`](research/) | The test bench: data download, experiments, a log of every variant tried, and a runner that compares Pine with Python |
 | `python/engine.py`, `backtest.py`, `live_tracker.py` and the rest | Version 1, unchanged. Its guide is [`docs/GUIDE_V1.md`](docs/GUIDE_V1.md) |
@@ -84,8 +88,9 @@ Needs Python 3.10 or newer.
 ```bash
 pip install -r requirements.txt
 cd python
-python paper_v2.py            # follow 40 coins live, stop with Ctrl+C
-python paper_v2.py report     # summary of the live ledger
+python alerts.py              # tell me when to trade
+python paper_v2.py            # paper-trade every version on 40 coins, stop with Ctrl+C
+python paper_v2.py report     # summary of that paper run
 ```
 
 The research tools also need `numba scipy scikit-learn matplotlib pyarrow`, about 3.5 GB of disk space, and Node.js for the Pine runner. Start with [`research/get_history.py`](research/get_history.py).

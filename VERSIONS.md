@@ -3,7 +3,7 @@
 Each version says what was wrong with the one before it, what changed, and what the change did to the results.
 Ideas that failed are listed too, so nobody has to test them twice.
 
-**Contents:** [Where things stand](#where-things-stand) · [Test rules](#test-rules) · Main edition: [v1.0](#v10-the-starting-point) · [v1.1](#v11-same-setups-better-exits) · [v2.0](#v20-one-simple-entry) · [v2.1](#v21-a-second-setup) · [v2.2](#v22-rules-for-shorts) · [v2.3](#v23-trade-with-the-month) · Scalp edition: [s1.0](#s10-the-one-short-term-edge) · [s1.1](#s11-only-the-deep-falls) · [s1.2](#s12-take-profits-and-weekends) · [s1.3](#s13-risk-by-depth) · [s1.4](#s14-stricter-in-mixed-markets) · [s1.5](#s15-made-for-a-person) · [What the reviews found](#what-the-reviews-found) · [Tried and rejected](#tried-and-rejected) · [Known limits](#known-limits)
+**Contents:** [Where things stand](#where-things-stand) · [Test rules](#test-rules) · Main edition: [v1.0](#v10-the-starting-point) · [v1.1](#v11-same-setups-better-exits) · [v2.0](#v20-one-simple-entry) · [v2.1](#v21-a-second-setup) · [v2.2](#v22-rules-for-shorts) · [v2.3](#v23-trade-with-the-month) · Scalp edition: [s1.0](#s10-the-one-short-term-edge) · [s1.1](#s11-only-the-deep-falls) · [s1.2](#s12-take-profits-and-weekends) · [s1.3](#s13-risk-by-depth) · [s1.4](#s14-stricter-in-mixed-markets) · [s1.5](#s15-made-for-a-person) · [What the reviews found](#what-the-reviews-found) · [After the rules were frozen](#after-the-rules-were-frozen) · [Tried and rejected](#tried-and-rejected) · [Known limits](#known-limits)
 
 ## Where things stand
 
@@ -179,6 +179,8 @@ The 30-day test removes a tenth of the trades and almost none of the profit. Par
 
 In strong years most of the profit is plain trend following; the entry rules matter more when markets are difficult.
 
+**How often does the stop have to be moved?** Once a day is enough: +0.55 R, +0.60 R, +0.30 R and +0.26 R on the four groups above, against +0.48 R, +0.57 R, +0.33 R and +0.27 R when it is moved every hour.
+
 **On perpetual futures** (ten coins, 2020 to 2025): +0.35 R per trade instead of +0.39 R on spot prices, and +0.32 R after the funding that was really paid.
 
 ---
@@ -302,9 +304,21 @@ Before the final versions were frozen, four independent reviews tried to break t
 
 The final Pine scripts were then compared with the Python engine again, trade by trade: about 2,000 trades on ten coins, all the same except a few from 2020, when DOGE and SOL cost so little that one price step mattered.
 
+## After the rules were frozen
+
+Changes to the scripts that leave every signal and exit as it was:
+
+| Gap | Change |
+| --- | --- |
+| The default risk of 0.25% did not fit the eight coins of the watchlist | Defaults are now 0.1% (main) and 0.2% (scalp), as in the [risk table](README.md#how-much-to-risk) |
+| Plus and minus signs relied on a number format TradingView does not document | The scripts write the sign themselves |
+| The main watchlist said "mixed" where the rows above said "mostly up" | Same words everywhere |
+| Without a paid TradingView plan there are no alerts at all | [`python/alerts.py`](python/alerts.py) sends the same alerts to a Mac or to Telegram |
+| Nobody had seen the dashboards filled with eight real coins | Both scripts were run whole in the local Pine runtime; the pictures are in the [guide](docs/GUIDE.md) |
+
 ## Tried and rejected
 
-About 2,900 variants were run on discovery data and 230 on the two checks, plus seven side studies that were not logged line by line. Results are after costs, average per trade.
+About 3,000 variants were run on discovery data and 230 on the two checks, plus about a dozen side studies that were not logged line by line. Results are after costs, average per trade.
 
 | Idea | Result |
 | --- | --- |
@@ -323,6 +337,7 @@ About 2,900 variants were run on discovery data and 230 on the two checks, plus 
 | Following Bitcoin's moves in other coins; hour of the day | At most 0.03% and 0.06% per trade against a cost of 0.14% |
 | Waiting for a volatility squeeze, ADX, weekday or session filters for trend trades | Do nothing, or help in one half of the data only |
 | Filtering crashes by what the rest of the market does | No better than asking for a deeper fall |
+| The gap between futures and spot price as a sign of forced selling | Carries real information, but again picks crashes no better than asking for a deeper fall |
 | Trend trades only when Bitcoin's own trend agrees | Better on discovery, nothing on the other coins |
 | Breakouts only from calm markets | Better on both checks, but a third less profit on discovery. Worth another look with new data |
 | A 30- or 40-day breakout range instead of 20 days | Same quality, fewer trades |
