@@ -30,7 +30,7 @@ From pasting the main script to the first trade. The exact rules are in [RULES.m
 3. **Open the Pine Editor** (the *Pine* icon in the toolbar on the right). Click the script's name at its top, then **Create new** and **Strategy**. Don't paste into a script that is already open, or you overwrite it.
 4. Delete the example, paste, press **Save** and name it *CE Main*. Then press **Add to chart**.
 5. **Open the script's settings:**
-   - **Inputs:** set *Risk per trade* to the number in the [risk table](../README.md#how-much-to-risk). The watchlist comes with six coins, gold and silver. If you follow fewer than eight, ignore the other rows.
+   - **Inputs:** set *Risk per trade* to the number in the [risk table](../README.md#how-much-to-risk). The watchlist comes with six coins, gold and silver. If you follow fewer than eight, ignore the other rows. **Other coins? Only from the ten with the largest turnover.** Small coins earned much less in every year and lost in 2026. [`python largest.py`](../python/largest.py) lists the ten; look again once a year, in the first days of January.
    - **Properties:** set *Initial capital* to your account. The script counts in dollars: for Rs 40,000 enter about 377. *Commission* is right for coin futures (0.07% per order: CoinDCX takes 0.059% including GST, the rest is for the small loss between the price you see and the price you get). Leave *On realtime bar tick* and *On order fill* unticked.
    - **Spot account?** Untick *Take shorts*. SELL means opening a short there, not selling coins you own. Take the `.P` off the coins, and put two more coins in the places of gold and silver.
 
@@ -114,7 +114,7 @@ Without names it takes the script's eight markets, without `--risk` 0.1%. `--acc
 
 ## Gold and silver
 
-New in 2.4. They move on their own, not with the coins, and CoinDCX takes only 0.0118% per order for them, a fifth of the fee for coins. That is [a special offer since June 2026](https://coindcx.com/blog/announcements/coindcx-lowers-commodity-trading-brokerage) without an end date, so look at the fee in the order form now and then. In the tests, putting them in the places of ADA and LINK kept the profit and made the deepest fall a third smaller.
+They move on their own, not with the coins, and CoinDCX takes only 0.0118% per order for them, a fifth of the fee for coins. That is [a special offer since June 2026](https://coindcx.com/blog/announcements/coindcx-lowers-commodity-trading-brokerage) without an end date, so look at the fee in the order form now and then. In the tests, putting them in the places of ADA and LINK kept the profit and made the deepest fall a third smaller.
 
 - **At the exchange** they are the futures **XAU** and **XAG**, in the same list as the coins.
 - **On TradingView** they are `OANDA:XAUUSD` and `OANDA:XAGUSD`, already set as watchlist markets 7 and 8. Don't use the futures chart (`BINANCE:XAUUSDT.P`): it also runs at weekends, when gold hardly moves. The average candle shrinks then, and the stops end up far too close.

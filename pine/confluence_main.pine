@@ -1,10 +1,14 @@
 //@version=6
-// Confluence Engine 2.4 - MAIN edition. Trend trades, long and short, held for days. Six coins, gold and silver.
+// Confluence Engine 2.5 - MAIN edition. Trend trades, long and short, held for days. Six large coins, gold and silver.
 //
 // Use it on a 1-hour chart with normal candles. 5 and 15 minutes work too: all decisions come from 1-hour, 4-hour and daily
 // candles, about 8 in 10 trades are the same and the average result was alike. But on a free plan a 5-minute chart holds only
 // 17 days, and the script forgets trades that run longer, which are the best ones. Trade ONE chart per coin.
 // Futures traders use the futures chart (BINANCE:BTCUSDT.P), so that the stops fit the prices of their exchange.
+//
+// WHICH COINS: only those among the ten with the largest turnover on Binance in the last December, looked up once a year. The six in
+// the watchlist are. In tests on the lists of every December since 2018 the ten largest earned in each year, smaller coins much less,
+// and in 2026 they lost.
 //
 // GOLD AND SILVER are watchlist markets 7 and 8. Their own charts are OANDA:XAUUSD and OANDA:XAGUSD. Do not use the futures charts
 // (BINANCE:XAUUSDT.P): those also trade at weekends, hardly move then, and the stops would end up far too close. The futures price is
@@ -23,10 +27,10 @@
 //   because such falls tend to bounce.
 //
 // WHAT TO EXPECT
-//   Final test on 2026, a year these rules had never seen: +0.07 R per trade on 27 coins (R = the amount risked). That is a
-//   profit, but far less than in the years the rules were made on, and too little to prove them. On gold, silver and oil, never
-//   looked at before, the same rules made +0.11 R per trade from 2009 to 2025. Plan with 2 to 3% a year at the default risk,
-//   before tax, and with a loss in 1 year out of 3.
+//   Final test on 2026, a year these rules had never seen: +0.07 R per trade on 27 coins (R = the amount risked), +0.24 R on the
+//   ten largest. That is a profit, but less than in the years the rules were made on, and too little to prove them. On gold,
+//   silver and oil, never looked at before, the same rules made +0.11 R per trade from 2009 to 2025. Plan with 2 to 3% a year at
+//   the default risk, before tax, and with a loss in 1 year out of 3.
 //   This is trend following: about 2 trades in 3 lose, and about 1 trade in 35 makes the whole profit. Picking signals by
 //   feeling or closing winners early is likely to turn it into a loss. If the signals are too many, switch off P in the settings.
 //   There is no hurry: looking at the chart four times a day, joining what is up to 12 hours old and moving the stops then,
@@ -38,7 +42,7 @@
 // Commission is 0.07% per order (0.14% per round trip). Change it in the Properties tab if your costs differ; on the gold and
 // silver charts 0.03 fits, because CoinDCX takes a fifth of the coins' fee there.
 //@strategy_alert_message {{strategy.order.alert_message}}
-strategy("Confluence Engine 2.4 Main", shorttitle = "CE Main", overlay = true, initial_capital = 10000, pyramiding = 0, default_qty_type = strategy.fixed, default_qty_value = 1, commission_type = strategy.commission.percent, commission_value = 0.07, slippage = 0, margin_long = 10, margin_short = 10, calc_on_every_tick = false, process_orders_on_close = false, max_labels_count = 400)
+strategy("Confluence Engine 2.5 Main", shorttitle = "CE Main", overlay = true, initial_capital = 10000, pyramiding = 0, default_qty_type = strategy.fixed, default_qty_value = 1, commission_type = strategy.commission.percent, commission_value = 0.07, slippage = 0, margin_long = 10, margin_short = 10, calc_on_every_tick = false, process_orders_on_close = false, max_labels_count = 400)
 
 // ───────────────────────────────────────────────────────────────────── inputs
 string G1 = "What to trade"
@@ -348,7 +352,7 @@ if showDash and (barstate.islastconfirmedhistory or barstate.isrealtime)      //
     int age = int((bar_index - born) * secs / 3600)       // hours in which the market was open
     string verdict = not chart.is_standard ? "Use normal candles" : not chartOk ? "Use a chart of 1 hour or less" : inPos ? (dir == 1 ? "IN LONG" : "IN SHORT") + " for " + str.tostring(age) + " h" : sig != 0 ? (sig == 1 ? "BUY NOW" : "SELL NOW") + " (signal " + str.format_time(time_close, "HH:mm", "UTC") + " UTC)" : "WAIT"
     color vc = inPos or sig != 0 ? (dir == 1 ? #26a69a : #ef5350) : color.new(color.gray, 30)
-    table.cell(dash, 0, 0, "Confluence Engine 2.4 Main", text_color = fg, text_size = ts, text_halign = text.align_left, bgcolor = bgc)
+    table.cell(dash, 0, 0, "Confluence Engine 2.5 Main", text_color = fg, text_size = ts, text_halign = text.align_left, bgcolor = bgc)
     table.cell(dash, 1, 0, verdict, text_color = color.white, text_size = ts, bgcolor = vc)
     f_row(1, "Daily trend", f_word(dTrend) + (shortRules and dTrend > 0.9 ? " (no shorts)" : ""), f_tone(dTrend))
     f_row(2, "4-hour trend", f_word(qTrend), f_tone(qTrend))

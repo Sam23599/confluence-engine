@@ -3,26 +3,27 @@
 Each version says what was wrong with the one before it, what changed, and what the change did to the results.
 Ideas that failed are listed too, so nobody has to test them twice.
 
-**Contents:** [Where things stand](#where-things-stand) · [Test rules](#test-rules) · Main edition: [v1.0](#v10-the-starting-point) · [v1.1](#v11-same-setups-better-exits) · [v2.0](#v20-one-simple-entry) · [v2.1](#v21-a-second-setup) · [v2.2](#v22-rules-for-shorts) · [v2.3](#v23-trade-with-the-month) · [v2.4](#v24-two-markets-that-are-not-coins) · [breakouts only](#little-time-breakouts-only) · Scalp edition: [s1.0](#s10-the-one-short-term-edge) · [s1.1](#s11-only-the-deep-falls) · [s1.2](#s12-take-profits-and-weekends) · [s1.3](#s13-risk-by-depth) · [s1.4](#s14-stricter-in-mixed-markets) · [s1.5](#s15-made-for-a-person) · [round 4](#round-4-looking-for-a-better-scalp) · [What the reviews found](#what-the-reviews-found) · [After the rules were frozen](#after-the-rules-were-frozen) · [Tried and rejected](#tried-and-rejected) · [Known limits](#known-limits)
+**Contents:** [Where things stand](#where-things-stand) · [Test rules](#test-rules) · Main edition: [v1.0](#v10-the-starting-point) · [v1.1](#v11-same-setups-better-exits) · [v2.0](#v20-one-simple-entry) · [v2.1](#v21-a-second-setup) · [v2.2](#v22-rules-for-shorts) · [v2.3](#v23-trade-with-the-month) · [v2.4](#v24-two-markets-that-are-not-coins) · [v2.5](#v25-only-the-ten-largest-coins) · [breakouts only](#little-time-breakouts-only) · Scalp edition: [s1.0](#s10-the-one-short-term-edge) · [s1.1](#s11-only-the-deep-falls) · [s1.2](#s12-take-profits-and-weekends) · [s1.3](#s13-risk-by-depth) · [s1.4](#s14-stricter-in-mixed-markets) · [s1.5](#s15-made-for-a-person) · [round 4](#round-4-looking-for-a-better-scalp) · [What the reviews found](#what-the-reviews-found) · [After the rules were frozen](#after-the-rules-were-frozen) · [Tried and rejected](#tried-and-rejected) · [Known limits](#known-limits)
 
 ## Where things stand
 
 There are two scripts. In the final test on new data the main edition earned a little without proving itself. The scalp edition failed:
 
-| | **Main edition 2.4** | **Scalp edition 1.5** |
+| | **Main edition 2.5** | **Scalp edition 1.5** |
 | --- | --- | --- |
 | Script to paste | [`pine/confluence_main.pine`](pine/confluence_main.pine) | [`pine/confluence_scalp.pine`](pine/confluence_scalp.pine) |
 | Idea | Follow a trend that is already days old and give it room | Buy a crash inside a healthy market, sell the rebound |
 | Chart | 1h; 5m and 15m work too, but not on a free TradingView plan | 5m (15m works, about a third less profit) |
-| Markets | Six coins, gold and silver | Eight coins |
+| Markets | Six of the ten largest coins, gold and silver | Eight coins |
 | Direction | Long and short | Buys only |
 | Time in a trade | About 2 days, big winners for weeks | Up to 4 hours |
 | Signals | About 40 a year per coin, 30 on gold and silver | 10 to 20 a year per coin, none in a full downtrend |
 | Wins | About 1 in 3 | About 6 in 10 until 2024, 5 in 10 in 2025, 4 in 10 in 2026 |
 | **Final test: coins in 2026** | **In line, not proven:** +0.07 R | **Failed:** −0.18 R |
+| 30 more coins in 2026 | A loss: −0.09 R. Only [the ten largest coins](#v25-only-the-ten-largest-coins) are worth following | |
 | Second test: coins from 2013 to 2017 | Passed: +0.91 R | Passed: +0.25 R |
 | Third test: gold, silver and oil, 2009 to 2025 | Passed, but only just: +0.11 R | Failed: −0.04 R |
-| **Plan with, per trade** | **about +0.13 R** (could be 0 to +0.28) | **Nothing. Paper only** |
+| **Plan with, per trade** | **about +0.13 R** on the ten largest coins, gold and silver (could be 0 to +0.28) | **Nothing. Paper only** |
 
 R = the amount risked on one trade. +0.10 R means: risking $100 per trade makes $10 per trade on average, after costs.
 
@@ -338,6 +339,28 @@ In strong years most of the profit is plain trend following; the entry rules mat
 
 *Two faults in the data, found after the first run. The source's clock was first read an hour wrong from March to November; repaired, the average went from +0.12 to +0.11 R. And the oil candles jump whenever the source changes to the next contract month; without those jumps it is +0.11 R again (+0.01 to +0.21), with +0.07 R on Brent and −0.04 R on US oil. The verdict is the same each time.*
 
+### v2.5: only the ten largest coins
+
+**Gap in 2.4:** nothing said which coins to follow. Every coin tested so far is a known name today, so the dead ones were missing and the choice could flatter the results.
+
+**The warning:** [30 more coins](research/experiments/more_coins_2026.py), picked by their turnover in December 2024 and never looked at before, lost in 2026: −0.09 R per unit of risk (−0.24 to +0.06, 1,174 trades). Together with the 27 coins of the final test that makes −0.01 R. Sorted by size, places 1 to 8 made +0.24 R, 9 to 16 +0.18 R, 17 to 30 −0.08 R and 31 to 57 −0.12 R.
+
+**The test:** for every year the 40 pairs that had [the largest turnover on Binance in the December before](research/experiments/by_turnover.py), also those that were taken off the exchange or collapsed since, 125 coins in all. Large coins count as better if places 1 to 10 beat places 21 to 40 in at least 6 of 8 years and over all years. That was written down before loading.
+
+| Main, average per unit of risk | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 | All years (90% range) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **Places 1 to 10** | +0.47 | +0.68 | +0.56 | +0.22 | +0.34 | +0.33 | +0.34 | +0.24 | **+0.40 R** (+0.26 to +0.56) |
+| Places 11 to 20 | +0.13 | +0.26 | +0.23 | +0.15 | +0.04 | −0.12 | +0.19 | +0.01 | +0.11 R (+0.02 to +0.21) |
+| Places 21 to 40 | too few pairs | +0.33 | +0.41 | −0.02 | +0.08 | +0.16 | +0.17 | −0.05 | +0.16 R (+0.06 to +0.27) |
+| Random entries with the trend, places 1 to 10 | +0.40 | +0.25 | +0.45 | 0.00 | +0.17 | +0.01 | +0.13 | +0.09 | +0.19 R |
+| Account at 0.1% risk per trade, places 1 to 10 | +10.4% | +20.5% | +17.2% | +4.7% | +10.8% | +9.4% | +9.3% | +6.3% | +11.1% a year |
+
+**Passed:** the ten largest coins were ahead in all seven years that can be compared, and made money in every one of the eight.
+
+**Changed:** a rule for choosing coins. Follow only coins that were among the ten with the largest turnover in the last December, and look again once a year. [`python largest.py`](python/largest.py) lists them. The six coins of the script are on the list, so nothing changes in the script itself.
+
+**Read it with care:** the choice of coins is free of hindsight here, the rules are not. They were made on 2020 to 2025 and partly on the same coins. Only 2026 is new to the rules, but it is the year that suggested the idea. So the number to plan with stays at +0.13 R, and it is meant for the ten largest coins only. On small coins plan with nothing.
+
 ### Little time? Breakouts only
 
 **Gap in 2.4:** two entries mean about five signals a week. Do both earn their keep? [Looked at](research/experiments/two_entries.py) once all exams were over:
@@ -549,7 +572,7 @@ About 3,600 variants were run on discovery data and 500 on the two checks, plus 
 | Leaving a trade when a trend score turns, instead of a trailing stop | Best of all on discovery, worse on both checks |
 | Tight trailing stops, break-even stops, fixed targets for trend trades | All earn less; the few big winners pay for everything |
 | Wider trailing stops (12, 16 or 20 ATR instead of 8) and longer ranges (30 to 60 days) for the main edition | [More per trade](research/experiments/wider_trail.py), for example +0.33 instead of +0.18 R for breakouts in 2026, but the falls grow faster: on the default account the yearly profit for each unit of deepest fall drops from 2.1 to 1.4 |
-| [Scalping only while Bitcoin is above its 200-day average](research/experiments/scalp_regime.py) | The trades it leaves out earned nothing on any set of data (208 trades, −0.11 R on average), so it would be a small gain. But it does not save the scalp: 2026 was lost above the average as well (−0.21 R) |
+| [Scalping only while Bitcoin is above its 200-day average](research/experiments/scalp_regime.py) | The trades it leaves out earned nothing on any set of data (208 trades, −0.11 R on average), so it would be a small gain. But it does not save the scalp: 2026 was lost above the average as well (−0.21 R), and on the ten largest coins too (−0.28 R) |
 | Following breakouts or strong candles on 5m and 15m | Loses at every level of volatility |
 | Short scalps: selling rebounds, failed rallies, spikes, range breaks (71 versions) | Average −0.07 R; six were slightly positive, none convincingly |
 | Scalps in a full daily downtrend | Good on some coins, nothing in 2025, carried by a few weeks. Off by default |
@@ -582,5 +605,5 @@ About 3,600 variants were run on discovery data and 500 on the two checks, plus 
 - **The main edition lives on a few trades.** About 1 trade in 35 makes the whole profit. Picking signals by feeling or closing winners early is likely to turn it into a loss. With eight coins the longest losing run was 15 to 26 trades in every year from 2020 to 2025.
 - **2025 and 2026 alone prove nothing for the main edition:** both ranges include zero.
 - **Taxes are not included.** A tax of 30% on every winning trade without subtracting the losing ones, as in India for spot crypto, turns the careful estimate for the main edition into about −0.09 R.
-- **Survivors only.** All coins tested still exist. A rule that buys crashes would have kept buying a coin that never came back.
+- **Survivors only,** except in the test for [2.5](#v25-only-the-ten-largest-coins): the other tests used coins that still exist. For the scalp that matters most: a rule that buys crashes would have kept buying a coin that never came back.
 - **It is made for coins, gold and silver.** On oil it earned next to nothing, on [currencies and stock indices](research/experiments/fresh_markets.py) nothing at all.

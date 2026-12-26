@@ -1,6 +1,6 @@
 # Exact rules
 
-This page describes **main edition 2.4** and **scalp edition 1.5**, in words. The main edition has the rules of 2.3; new in 2.4 are only two markets, gold and silver. The Python engine ([`python/engine_v2.py`](../python/engine_v2.py)) and the Pine scripts in [`pine/`](../pine/) follow it; where they disagree with it, that is a bug. An independent rebuild from this text (of the versions before these two) reproduced every single trade.
+This page describes **main edition 2.5** and **scalp edition 1.5**, in words. The main edition has the signals and exits of 2.3; 2.4 added gold and silver, 2.5 the choice of coins. The Python engine ([`python/engine_v2.py`](../python/engine_v2.py)) and the Pine scripts in [`pine/`](../pine/) follow it; where they disagree with it, that is a bug. An independent rebuild from this text (of the versions before these two) reproduced every single trade.
 
 ## Shared definitions
 
@@ -17,7 +17,9 @@ This page describes **main edition 2.4** and **scalp edition 1.5**, in words. Th
 - **Cost**: 0.14% of the entry value per round trip.
 - **Size**: each trade risks a set share of the account. A position is never larger than 5 times the account.
 
-## Main edition, version 2.4
+## Main edition, version 2.5
+
+**Markets:** coins that were among the ten with the largest turnover against USDT on Binance in the last December (stable coins do not count), looked up once a year; and gold and silver.
 
 Read on 1-hour candles. On 5m and 15m charts the breakout is checked only on the candle that completes an hour.
 
