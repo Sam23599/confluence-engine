@@ -18,7 +18,7 @@ There are two scripts. In the final test on new data the main edition earned a l
 | Direction | Long and short | Buys only |
 | Time in a trade | About 2 days, big winners for weeks | Up to 4 hours |
 | Signals | About 40 a year per coin, 30 on gold and silver | 10 to 20 a year per coin, none in a full downtrend |
-| Wins | About 1 in 3 | About 6 in 10 (5 in 10 in 2025) |
+| Wins | About 1 in 3 | About 6 in 10 until 2024, 5 in 10 in 2025, 4 in 10 in 2026 |
 | **Final test: coins in 2026** | **In line, not proven:** +0.07 R | **Failed:** −0.18 R |
 | Second test: coins from 2013 to 2017 | Passed: +0.91 R | Passed: +0.25 R |
 | Third test: gold, silver and oil, 2009 to 2025 | Passed, but only just: +0.11 R | Failed: −0.04 R |
@@ -316,6 +316,11 @@ In strong years most of the profit is plain trend following; the entry rules mat
 | **2.4: six coins, gold and silver** | **+10.6%** | **5.1%** | **+4.9%** |
 | Eight coins, gold and silver | +12.4% | 6.9% | +4.6% |
 | Gold and silver alone | +1.4% | 7.2% | +2.3% |
+
+| Year by year | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2.3: eight coins | +3.4% | +8.7% | +24.8% | +21.7% | +3.7% | +11.8% | +11.7% | +10.3% | +2.3% |
+| **2.4: six coins, gold and silver** | +1.6% | +11.1% | +22.7% | +17.2% | +3.3% | +6.3% | +12.8% | +14.7% | +4.9% |
 
 **What it brings:** about the same profit with a third less fall. The yearly numbers flatter: the rules were made on the coins' years up to 2025, and gold and silver were added after their 2026 had been seen. On a Bitcoin chart, which never closes, [167 of 170 gold and silver trades](research/pine_runner/check_metals.py) of 2022 to 2024 come out exactly as on their own charts.
 
