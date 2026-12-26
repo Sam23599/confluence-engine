@@ -2,9 +2,23 @@
 
 ## Main 2.3 and scalp 1.5
 
-[`python/paper_v2.py`](../python/paper_v2.py) has followed 40 Binance pairs since 26 December 2026 with the current editions and every version before them. Each signal is written to [`live/ledger_v2.jsonl`](../live/ledger_v2.jsonl) right after its candle closes, before the outcome exists. `python paper_v2.py report` prints the current state.
+[`python/paper_v2.py`](../python/paper_v2.py) follows 41 Binance pairs, gold and silver since 26 December 2026 with the current editions and every version before them. Each signal is written to [`live/ledger_v2.jsonl`](../live/ledger_v2.jsonl) right after its candle closes, before the outcome exists. `python paper_v2.py report` prints the current state.
 
 <!-- live results -->
+**The first day, 26 December 2026, 05:08 to 15:33 in India:**
+
+| What was checked | Result |
+| --- | --- |
+| Signals of the main edition | 13, all of them shorts after a pullback, in a falling market |
+| Closed | None yet. 12 are open and stand at +4.5 R together, each counted in its own risk, and one began at the last close |
+| Signals of the scalp | None. Nearly every coin is in a daily downtrend, and there it stands aside |
+| Written down after the close of the candle | After 16 seconds (median), 24 at most |
+| Compared with candles downloaded again later (`python check_live.py`) | All 13 signals unchanged: nothing repaints |
+| The TradingView script itself on the same candles, in a local Pine runtime | 8 signals at the same candle, with the same side and stop. On the other 5 coins the script was still in a trade from the day before, while the paper record had started without any |
+| The script running live all day on the script's own coins, next to `alerts.py` | 2 signals (ADA in the morning, DOGE at 15:30), the same in both with the same stop |
+| The price on CoinDCX about 16 seconds after the close (5 signals) | 0.02 R worse than the closing price on average |
+| A market order and back on CoinDCX, fees and spread | 0.12 to 0.14% on the script's six coins, 0.02% on gold and 0.05% on silver, measured on a holiday weekend |
+| Version 1, live since 4 December | 1,264 closed trades, 35% won, −191 R |
 
 This run checks the plumbing: signals appear at the candle close, match the engine, and trades are followed to their end. It says nothing about profit. Main trades last about two days, and of those that close within the first ten hours 9 in 10 lose, even in good years. A fair verdict on profit needs years: about 1,000 scalps or 6,000 main trades over ten coins.
 

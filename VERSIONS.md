@@ -120,7 +120,9 @@ The main edition next to rules that take a minute a day ([`simple_rules.py`](res
 - In 2026, the only fair year, main 2.3 and the simplest rule came out alike: about 0.3% earned for every 1% of fall.
 - So if you want no work at all, Bitcoin above its 200-day average is the honest alternative, with a much rougher ride.
 
+### Live so far
 
+On 26 December 2026 both editions ran on live prices for 10 hours. The main edition gave 13 signals (all of them shorts after a pullback, in a falling market), the scalp none. Each was written down within 24 seconds of the close, and none changed afterwards. None of the trades has closed yet; together they stand at +4.5 R. That tests the plumbing, not the profit. [All numbers](docs/FORWARD_TEST.md)
 
 ## Test rules
 
