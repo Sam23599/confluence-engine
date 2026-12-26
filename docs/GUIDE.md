@@ -46,6 +46,7 @@ The scripts only simulate trades on the chart. They never send an order. Your re
 2. Every watchlist row shows a trend. "no data" means a wrong coin name.
 3. Switch to a 1-minute chart and wait for two candles to close. The numbers change at each close and the dashboard stays. Switch back to 5 minutes.
 4. Put the main script on a 1-hour chart. The number of trades in the **Strategy Report** below the chart matches the dashboard. (The scalp often shows no trade at all, because a free plan loads only 17 days of 5-minute candles.)
+5. **Compare the numbers.** [`python/now.py`](../python/now.py) prints what both dashboards should show at this moment: trends, prices that would make a trade, size of the fall. Open the coin on a 1-hour chart for the main script and on a 5-minute chart for the scalp. If they agree, the scripts work on your chart as they did in the tests. (`python now.py`, installed like [`alerts.py`](#alerts-without-a-paid-plan).)
 
 ## Create the alert
 

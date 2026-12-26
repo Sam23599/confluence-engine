@@ -84,7 +84,8 @@ The whole story is in **[VERSIONS.md](VERSIONS.md)**: every version, what was wr
 | [`docs/FORWARD_TEST.md`](docs/FORWARD_TEST.md) | Live paper runs |
 | [`python/engine_v2.py`](python/engine_v2.py) | The engine: main versions 2.0 to 2.3 and every scalp version |
 | [`python/alerts.py`](python/alerts.py) | The scripts' alerts without a paid TradingView plan, on a Mac or through Telegram |
-| [`python/paper_v2.py`](python/paper_v2.py) | Paper-trades every version on 40 coins and writes each signal to `live/ledger_v2.jsonl` before its outcome exists. `python paper_v2.py report` sums it up |
+| [`python/now.py`](python/now.py) | Prints what both dashboards should show right now, to check the scripts on your own chart |
+| [`python/paper_v2.py`](python/paper_v2.py) | Paper-trades every version on 40 coins and writes each signal to `live/ledger_v2.jsonl` before its outcome exists. `python paper_v2.py report` sums it up, `python check_live.py` tests it against candles downloaded again |
 | [`research/`](research/) | The test bench: data download, experiments, a log of every variant tried, and a runner that compares Pine with Python |
 | `python/engine.py`, `backtest.py`, `live_tracker.py` and the rest | Version 1, unchanged. Its guide is [`docs/GUIDE_V1.md`](docs/GUIDE_V1.md) |
 
