@@ -7,7 +7,7 @@ From pasting the main script to the first trade. The exact rules are in [RULES.m
 > - Nobody has run these scripts on tradingview.com yet. Do the [five-minute check](#five-minute-check) first.
 > - Then [practise on paper](#start-on-paper) for a few weeks.
 
-**Contents:** [Words](#words) · [Set it up](#set-it-up) · [Five-minute check](#five-minute-check) · [Start on paper](#start-on-paper) · [Main in a few looks a day](#main-in-a-few-looks-a-day) · [What the script shows](#what-the-script-shows) · [Gold and silver](#gold-and-silver) · [Alerts](#alerts) · [When something looks wrong](#when-something-looks-wrong)
+**Contents:** [Words](#words) · [Set it up](#set-it-up) · [Five-minute check](#five-minute-check) · [Start on paper](#start-on-paper) · [Main in a few looks a day](#main-in-a-few-looks-a-day) · [What the script shows](#what-the-script-shows) · [Gold and silver](#gold-and-silver) · [Alerts](#alerts) · [Automating it later](#automating-it-later) · [When something looks wrong](#when-something-looks-wrong)
 
 ## Words
 
@@ -200,6 +200,15 @@ With an account of $2,000 this means: buy ETH for $104 at market, with a stop or
 | **PAPER: …** (`alerts.py`) | The scalp. See [its page](SCALP.md), no real money |
 
 Whenever a trade is over, cancel its stop order too.
+
+## Automating it later
+
+Not built, and not worth it for the main edition: a few looks a day already keep about 90% of its profit. The scalp would need it, because by hand it lost more than half of its profit in the tests. But the scalp first has to earn its way [off paper](SCALP.md). If that day comes:
+
+- **Start from `alerts.py`, not from TradingView.** TradingView's [terms](https://www.tradingview.com/policies/) do not allow its charts, alerts or webhooks to place orders by program. `alerts.py` reads the exchange's own prices.
+- **CoinDCX has an [official interface](https://docs.coindcx.com/) for futures:** market orders, stop orders, and a stop attached to an open position. Its documentation mentions no test mode. So the first version should only write down what it would send.
+- **Guard the key.** The documentation knows no keys with fewer rights. Tie yours to your internet address, never save it in this project, and keep only the trading money on the exchange.
+- **Then start small:** one market at the smallest order size, for some weeks, next to the paper record.
 
 ## When something looks wrong
 
