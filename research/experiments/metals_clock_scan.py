@@ -1,14 +1,15 @@
 """Are there more strong time windows than chance would give? Every window from any half hour to any later half hour of the day (closed hour left out), for all
 days and for each weekday, in the metals and in the oils. A window PASSES when the average move is 0.08% or more in the same direction in both halves and in
 both markets. The same count is made on 200 copies of the data in which every week keeps its moves but gets a random sign (all markets the same sign), which
-destroys any drift tied to the clock and keeps everything else.
+destroys any drift tied to the clock and keeps everything else. Oil without the days of contract change.
 
-    python experiments/metals_clock_scan.py          about two minutes"""
+    python experiments/metals_clock_scan.py          a few seconds"""
 from metals_clock import *
+from metals_clock_oil import change_days
 
 
 def cube(s, marks):
-    D = days(ny(M.load(s))); b = M.load(s); b = ny(b); D = days(b); a = b["at"][:, marks]; return D, np.where(a >= 0, np.log(b["o"])[a], np.nan)
+    b = ny(M.load(s)); D = days(b); a = b["at"][:, marks]; return D, np.where(a >= 0, np.log(b["o"])[a], np.nan)
 
 
 def count(X, w, y, wd, pairs, flips):
@@ -30,7 +31,7 @@ if __name__ == "__main__":
     marks = np.arange(12, 288, 6); lo, hi = np.triu_indices(len(marks), 1); rng = np.random.default_rng(1); clk = lambda k: f"{(17 + marks[k] // 12) % 24:02d}:{marks[k] % 12 * 5:02d}"
     print("windows per group:", len(lo), " groups: all days + 5 weekdays, metals and oils: ", 12 * len(lo), "cells")
     for nm, mk in (("metals", METALS), ("oil", OILS)):
-        T = [cube(s, marks) for s in mk]; common = T[0][0].index.intersection(T[1][0].index); X = [x[np.isin(D.index, common)] for D, x in T]; D = T[0][0].loc[common]; w = (common.to_numpy() + 3) // 7
+        T = [cube(s, marks) for s in mk]; common = T[0][0].index.intersection(T[1][0].index); common = common[~np.isin(common, change_days())] if mk is OILS else common; X = [x[np.isin(D.index, common)] for D, x in T]; D = T[0][0].loc[common]; w = (common.to_numpy() + 3) // 7
         F = rng.choice([1, -1], (201, 700)); F[0] = 1; n, real = count(X, w, D.year.to_numpy(), D.wd.to_numpy(), (lo, hi), F)
         print(f"\n{nm}: {n[0]} windows pass; with random signs per week {n[1:].mean():.0f} on average, {np.percentile(n[1:], 95):.0f} at the 95th percentile, chance of at least as many {np.mean(n[1:] >= n[0]):.2f}")
         for g in ("all", "Mon", "Tue", "Wed", "Thu", "Fri"):

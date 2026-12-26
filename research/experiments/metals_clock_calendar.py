@@ -1,4 +1,5 @@
 """The calendar effects that were written down beforehand and need more than one day, and Monday and Friday in oil.
+The oil lines here still contain the days on which the candles change to the next contract; metals_clock_oil.py has them without, and those count.
 
     python experiments/metals_clock_calendar.py"""
 from metals_clock import *

@@ -14,9 +14,10 @@ What may follow: more markets on the watchlist. The rules stay as they are.
 Added after the first run and before 2026 was read, for comparison with the coins only: the year 2026, same marks (`... commodities 2026`).
 Repaired after both runs: the source's clock follows summer time, so the first candles were an hour late from March to November and Friday's last
 hour was missing. First results, on the wrong clock: main +0.124 R [+0.029, +0.223], 2026 +0.83 R. The numbers in VERSIONS.md are the repaired ones.
+Also found afterwards: the oil candles jump when the source changes to the next contract month. `... commodities clean` takes those jumps out first.
 
     python get_commodities.py
-    python -m experiments.commodities
+    python -m experiments.commodities [2026] [clean]
 """
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -26,6 +27,14 @@ from evaluate import MS
 
 WHERE, MARKETS, LO, HI, COST = os.path.join(os.environ.get("METALS_OUT", ""), "commodities"), ["XAUUSD", "XAGUSD", "WTIUSD", "BCOUSD"], MS("2009-01-01"), MS("2026-01-01"), .06
 if "2026" in sys.argv: WHERE, MARKETS, LO, HI = WHERE + "-2026", ["XAUUSD", "XAGUSD", "BCOUSD"], MS("2026-01-01"), MS("2027-01-01")         # the source has no US oil after 2023
+
+
+def without_switches(where):
+    """Copies of the candles with the jumps between contract months taken out of the two oils; returns the folder."""
+    from experiments.metals_momentum import without_rolls
+    out = where + "-clean"; os.makedirs(os.path.join(lab.ROOT, out), exist_ok=True); b = {s: lab.bars(s, "5m", where) for s in ("XAUUSD", "XAGUSD", "WTIUSD", "BCOUSD")}; b["WTIUSD"], b["BCOUSD"], table = without_rolls(b["WTIUSD"], b["BCOUSD"])
+    for s, x in b.items(): np.savez_compressed(os.path.join(lab.ROOT, out, s + "_5m.npz"), **{k: x[k] for k in ("t", "o", "h", "l", "c", "v", "qv", "n", "tb")})
+    d = pd.DataFrame(table); print(len(d), "contract switches taken out:", d.iloc[:, 0].value_counts().to_dict()); return out
 
 
 def after_costs(t, cost=COST): return t.gross - cost / (100 * (t.ref - t.stop).abs() / t.ref)
@@ -43,13 +52,14 @@ def verdict(avg, lo, hi, weeks):
 
 
 def chance(j):
-    kind, s, seed = j; tf = "1h" if kind == "main" else "5m"; b = lab.bars(s, tf, WHERE); f = C.random_trend if kind == "main" else C.random_fall
+    kind, s, seed, where = j; tf = "1h" if kind == "main" else "5m"; b = lab.bars(s, tf, where); f = C.random_trend if kind == "main" else C.random_fall
     ev, x, a = f(b, None, per_day=.25, seed=seed); ev = ev[ev.i >= lab.WARMUP[tf]]
     t = lab.one_at_a_time(lab.simulate(b, ev, x, a)); t = t[t.filled]; w = np.where(t.dir == 1, 1, .5) if kind == "main" else np.ones(len(t))
     return seed, float((w * (t.net + (lab.COST - COST / 100) / t.riskpct)).sum()), float(w.sum())
 
 
 if __name__ == "__main__":
+    if "clean" in sys.argv: WHERE = without_switches(WHERE)
     for name in ("v2.3", "v2.3 steady", "s1.5", "s1.5 marks"):
         t = pd.concat([x for x in lab.pmap(S.v2_trades, [(name, c, WHERE, LO, HI) for c in MARKETS], 4) if len(x)], ignore_index=True); net = after_costs(t); r = stats(t, net); w = t["size"]
         lab.trial("commodities", f"{name} {os.path.basename(WHERE)}", t.assign(net=net), where=os.path.basename(WHERE), quiet=True)
@@ -58,5 +68,5 @@ if __name__ == "__main__":
         d = pd.DataFrame(dict(y=pd.to_datetime(t.t, unit="ms").dt.year, s=t.sym, side=np.where(t.dir == 1, "long", "short"), setup=t.setup, w=w, r=w * net)); line = lambda k: "  ".join(f"{a}: {x.r.sum() / x.w.sum():+.2f} ({len(x)})" for a, x in d.groupby(k))
         for k in ("s", "side", "setup", "y"): print("  ", line(k))
     for kind in ("main", "scalp"):
-        r = pd.DataFrame(lab.pmap(chance, [(kind, s, 100 + k) for s in MARKETS for k in range(20)], 6), columns=["seed", "sum", "w"]).groupby("seed").sum(); m = r["sum"] / r.w
+        r = pd.DataFrame(lab.pmap(chance, [(kind, s, 100 + k, WHERE) for s in MARKETS for k in range(20)], 6), columns=["seed", "sum", "w"]).groupby("seed").sum(); m = r["sum"] / r.w
         print(f"\nrandom entries, {kind}: {m.mean():+.3f} ({m.min():+.2f} to {m.max():+.2f})")

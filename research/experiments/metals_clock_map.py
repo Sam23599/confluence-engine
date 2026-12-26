@@ -1,13 +1,16 @@
 """First map of the clock effects: average moves by hour of the day, by weekday and by session, without trades or costs. Every number is a plain average of
-returns in % of the price. A cell counts as interesting only if it is there in 2009-13 and in 2014-18, in both metals or both oils, and next door too.
+returns in % of the price; for oil without the days on which the candles change to the next contract. A cell counts as interesting only if it is there in 2009-13 and in 2014-18, in both metals or both oils, and next door too.
 
     python experiments/metals_clock_map.py          about ten seconds"""
 from metals_clock import *
+from metals_clock_oil import change_days
 
 
 def prices(b):
     """Price at every 5-minute mark of every trading day (open of the candle there), as logs; NaN without a candle."""
-    D = days(b); a = b["at"]; return D, np.where(a >= 0, np.log(b["o"])[a], np.nan)
+    D = days(b).copy(); a = b["at"]; P = np.where(a >= 0, np.log(b["o"])[a], np.nan)
+    if b["sym"] in OILS: k = np.isin(D.index, change_days()); P[k] = np.nan; D.loc[k, "c"] = np.nan
+    return D, P
 
 
 def tw(x, d):

@@ -1,4 +1,45 @@
-"""Clock and calendar effects on gold, silver, US oil and Brent: buy or sell at a fixed time, leave at a fixed time. (Work in progress: results follow.)
+"""Clock and calendar effects on gold, silver, US oil and Brent: buy or sell at a fixed time, leave at a fixed time. Discovery candles only (2009 to 2018).
+
+ASKED   Do these markets move by more than the costs (0.04 to 0.07% for buying and selling) at some hour, weekday or day of the month, so that one entry and
+one exit at fixed times are enough?
+
+ANSWER  Almost never. One effect is large enough, and it is an old acquaintance: gold and silver fall from the London open into the 15:00 London gold fix and
+recover in the Asian night. It is only there while the price is below the mean of its last 20 daily closes; above it nothing happens.
+    A  gold            sell at 08:00 London if the last price is below the mean of the last 20 closes (17:00 New York); out at 15:00 London; stop 0.3 mean daily
+                       ranges (of 20 days) away, about 0.4%.   1183 trades, +0.109 R after costs, t 3.1, 8 of 10 years positive; random direction -0.07 R
+    B  gold + silver   the same, but only after a day that closed higher than the one before; stop 0.5 mean daily ranges, about 0.7 and 1.2%.
+                       1001 trades, +0.098 R after costs, t 3.4, 9 of 10 years positive; random direction -0.06 R
+In India: in at 12:30 (winter 13:30), out at 19:30 (winter 20:30).     python experiments/metals_clock.py   prints both,   metals_clock_checks.py   the checks.
+
+For it
+  - Window, clock and direction were written down before the first look (number 3 below), the trend was one of the conditions named beforehand. The average fall
+    is 0.110% (t 5.1; 0.15% in 2009-13, 0.08% in 2014-18). Among 494 combinations of window and condition, chance alone gives a cell that strong once in 1000.
+  - Every neighbour is positive: in between 07:00 and 09:00, out between 14:00 and 16:00, means of 5 to 50 days, stops of 0.2 to 1 daily range.
+  - It is the hour, not the trend: seven hours of selling in the same state earn 0.11% from 03:00 New York on, and lose 0.06 to 0.08% from 13:00 to 18:00.
+  - Oil shows nothing of it at the same hours. The orders do not change when all later prices are spoiled.
+Against it
+  - IT MAY BE FADING. 2009-11, 2012-15, 2016-18: rule A +0.13, +0.16, +0.02 R; rule B +0.09, +0.13, +0.05 R. The last three years alone prove nothing
+    (t 0.4 and 0.9). 2018: A -0.08 R, B -0.01 R.
+  - Both only just pass, and out of a handful of versions: rule A on gold and silver together makes +0.081 R with t 2.6 (silver costs more), rule B with the
+    tight stop of rule A +0.132 R with t 2.9; 20 days was the best of the three means tried first (5, 20, 50). That the up day helps is likely, not proven
+    (the fall is 0.07% larger than after a down day, 90% range -0.00 to +0.14%).
+  - The exit must be on time, the price turns at the fix. Five minutes late at both ends: A +0.088 R, B +0.065 R. Costs 0.04% higher: A +0.01 R, B +0.05 R.
+  - Without the best ten weeks of ten years half of the profit is left (+0.05 R in both).
+  - They are one bet, not two: B trades gold only on days on which A does too, and gold and silver signal together on half of the days (results 0.8 correlated).
+
+REAL, BUT SMALLER THAN THE COSTS (average move before costs, both halves)
+  - Metals rise at night. Below the 20-day mean from 13:30 New York to 03:00: +0.08% (t 3.8), after costs +0.00 R; gold alone +0.03 R. From the fix on: the same.
+  - Silver falls 0.055% in the hour before its own noon fix in London (t 8.7). Both oils fall 0.06% from 08:00 to 10:00 New York (t 3.9).
+NEAR MISS
+  - Oil falls on Mondays: 0.19% from 22:30 to 10:00 New York (t 3.2), 08:00 to 19:30 in India (winter 09:00 to 20:30), both halves and both oils. After costs
+    +0.04 R (t 2.2, wide stop) or +0.12 R (t 2.1, tight); no condition brings t above 2.4. On Fridays it rises 0.19% from 10:00 to 14:30 (t 3.4), after
+    costs +0.05 R (t 2.3), and the exit is after midnight in winter.
+  - Metals from Friday's fix to Monday 03:00: +0.17 R with the tight stop (t 2.6), mostly from 2009-13.
+NOTHING  Following the oil report or the 08:30 data, trading against or with the night, the pit session, the turn of the month, the index roll, Friday in metals.
+
+COUNTED  294 variants traded with costs (all in the registry), about 21,400 plain averages, 19,860 of them in two automatic scans. All half-hour windows on all
+weekdays: in metals no more strong ones than chance gives, in oil somewhat more (4% level), nearly all of them the Monday fall and the Friday rise. By trend
+state: oil nothing, metals 137 where chance gives none, all below the mean and nearly all after an up day, around the window above.
 
 WRITTEN DOWN BEFORE ANY AVERAGE WAS LOOKED AT, 26 December 2026. Effects that are known or have a reason, with window, clock and direction:
   1  metals rise at night           buy 18:00 New York, out at 03:00; for a person in India: in at 22:30, or the afternoon before at 13:30, out at 03:00
@@ -15,12 +56,12 @@ WRITTEN DOWN BEFORE ANY AVERAGE WAS LOOKED AT, 26 December 2026. Effects that ar
  12  US data 08:30                   metals: go with the first 5 minutes, out at the 15:00 London fix or 13:30 New York
  13  the day answers the night       go against the move of the night at 08:20 (metals) or 09:00 (oil), out at 13:30
  14  oil's morning goes on           go with the move from the night's start to 09:30, out at 13:30
-Everything else (hours, weekdays, pit opens without a direction) is a map of accidents: it must be there in 2009-13 and 2014-18, in both metals or both
-oils, and at the neighbouring times. Conditions (trend, previous session, yesterday's range) are only put on the windows above.
+Everything else is a map of accidents: it must be there in 2009-13 and 2014-18, in both metals or both oils, and at the neighbouring times. Conditions (trend,
+previous session, yesterday's range) are only put on the windows above.
 
-THE CLOCK. The bench calls minute 0 17:00 in New York. In US summer time the candles are in fact one hour later than that: the 10:30 oil report sits at
-minute 1110 instead of 1050, the 08:30 data at 990 instead of 930, Monday's first candle at 120 instead of 60, in every year. ny() below measures the shift
-in the file it is given (60 or 0 minutes) and puts the clock right, so it also works on repaired candles."""
+THE CLOCK. The first version of the candles was an hour late in US summer time; it was repaired before the first average here was computed. ny() still measures
+the shift from Monday's first candle and would put it right; on the repaired files it measures 0. Oil: days on which the candles change to the next contract
+month are left out in every number above (metals_clock_oil.py)."""
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import numpy as np, pandas as pd
@@ -107,4 +148,14 @@ def known(b, name, r, i):
     raise KeyError(name)
 
 
-FINALISTS = {}
+_FIX = dict(start=600, end=1020, side=-1, clock="lon")
+FINALISTS = {
+    "A gold, London open to the fix, below the 20-day mean": dict(fn=fixed, kw=dict(**_FIX, cond="down20", stop=.3), markets=["XAUUSD"], tf="5m"),
+    "B gold and silver, the same after an up day": dict(fn=fixed, kw=dict(**_FIX, cond=("down20", "yday_up"), stop=.5), markets=METALS, tf="5m"),
+}
+
+
+if __name__ == "__main__":
+    for name, f in FINALISTS.items():                                      # both are in the registry already, so not written again
+        t = M.run(f["fn"], markets=f["markets"], tf=f["tf"], name=name[:56], log=False, **f["kw"]); M.coin_flip(f["fn"], markets=f["markets"], tf=f["tf"], **f["kw"])
+        y = t.groupby(pd.to_datetime(t.t, unit="ms").dt.year).net.agg(["mean", "size"]); print("   by year: " + "  ".join(f"{k} {r['mean']:+.2f} ({r['size']:.0f})" for k, r in y.iterrows()))

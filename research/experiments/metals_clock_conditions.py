@@ -1,9 +1,10 @@
 """The windows written down beforehand, split by what is known at the entry: daily trend, 4-hour-like trend, sign of the session before, sign and range of
 yesterday, weekday. Plain average move of a BUY in % of the price, no stop, no costs. A cell is marked * when the average is 0.08% or more in the same
-direction in both halves and in both markets.
+direction in both halves and in both markets. Oil without the days of contract change.
 
     python experiments/metals_clock_conditions.py"""
 from metals_clock import *
+from metals_clock_oil import clean
 
 WIN = {"metals": (METALS, [("night 18:05-03:00", 65, 600, 0, "ny"), ("night 22:30-03:00", 330, 600, 0, "ny"), ("13:30-03:00 next", 1230, 600, 1, "ny"), ("Ldn 08:00-10:30", 600, 750, 0, "lon"), ("Ldn 08:00-15:00", 600, 1020, 0, "lon"),
                            ("Ldn 13:20-15:00", 920, 1020, 0, "lon"), ("fix-13:30", 1020, 1230, 0, "lon"), ("fix-03:00 next", 1020, 600, 1, "lon"), ("pit 08:20-13:30", 920, 1230, 0, "ny"), ("13:30-08:20 next", 1230, 920, 1, "ny"), ("awake 22:30-13:30", 330, 1230, 0, "ny")]),
@@ -18,7 +19,7 @@ def cell(t):
 
 
 def moves(b, lo, hi, hold, clock, **kw):
-    t = M.simulate(b, fixed(b, lo, hi, 1, 50.0, hold, clock, **kw)); t["pct"] = (t.exit / t.entry - 1) * 100; t["y"] = pd.to_datetime(t.t, unit="ms").dt.year; return t
+    t = M.simulate(b, (clean if b["sym"] in OILS else fixed)(b, start=lo, end=hi, side=1, stop=50.0, hold=hold, clock=clock, **kw)); t["pct"] = (t.exit / t.entry - 1) * 100; t["y"] = pd.to_datetime(t.t, unit="ms").dt.year; return t
 
 
 if __name__ == "__main__":

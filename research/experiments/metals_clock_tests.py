@@ -1,5 +1,6 @@
 """The effects that were written down beforehand (list in metals_clock.py), each traded once with a wide stop (1 mean daily range) and once with a tight one
 (0.3). First line per effect: the plain average move in the expected direction, in % of the price, both halves.
+The oil lines here still contain the days on which the candles change to the next contract; metals_clock_oil.py has them without, and those count.
 
     python experiments/metals_clock_tests.py"""
 from metals_clock import *
