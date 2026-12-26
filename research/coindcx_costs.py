@@ -2,10 +2,12 @@
 
     python coindcx_costs.py sample [minutes between samples, 5]     adds lines to data/research/coindcx_costs.csv until stopped
     python coindcx_costs.py report                                  table per coin
+    python coindcx_costs.py shadow                                  at each new signal of the live tracker (paper_v2.py): the price a 500 USDT market order would
+                                                                    get on CoinDCX at that moment, next to the signal's price, written to live/shadow_coindcx.jsonl
 
 Cost of an order = average price paid against the middle of the best bid and ask, in %. A round trip = buying and selling, plus twice the fee of 0.059%
 (taker, GST included, read from CoinDCX's contract data)."""
-import csv, os, sys, time
+import csv, json, os, sys, time
 import numpy as np, pandas as pd, requests
 
 HERE = os.path.dirname(os.path.abspath(__file__)); FILE = os.path.join(HERE, "..", "data", "research", "coindcx_costs.csv"); COINS = "BTC ETH SOL XRP BNB DOGE ADA LINK".split(); SIZES = (50, 500, 5000); FEE = .059
@@ -23,7 +25,24 @@ def cost(book, usd):
     return mid, 100 * (asks[0][0] - bids[0][0]) / mid, float(np.mean(out))
 
 
+def shadow(versions=("v2.3", "s1.5")):
+    led, out = (os.path.join(HERE, "..", "live", f) for f in ("ledger_v2.jsonl", "shadow_coindcx.jsonl")); f = open(led); f.seek(0, 2)
+    while True:
+        line = f.readline()
+        if not line: time.sleep(1); continue
+        e = json.loads(line)
+        if e["ev"] != "signal" or e["version"] not in versions: continue
+        d = 1 if e["side"] == "LONG" else -1; r = dict(at=pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%d %H:%M:%S"), id=e["id"], side=e["side"], signal=e["price"], stop=e["stop"], after_close_s=round(time.time() - e["t"] / 1000))
+        try:
+            b = requests.get(f"https://public.coindcx.com/market_data/v3/orderbook/B-{e['coin'].removesuffix('USDT')}_USDT-futures/50", timeout=15).json(); mid, spread, c = cost(b, 500)
+            r |= dict(mid=mid, price=mid * (1 + d * c / 100), worse_R=round((mid * (1 + d * c / 100) - e["price"]) * d / abs(e["price"] - e["stop"]), 3))
+        except Exception as x: r["error"] = type(x).__name__
+        with open(out, "a") as g: g.write(json.dumps(r) + "\n")
+        print(r, flush=True)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["shadow"]: shadow()
     if sys.argv[1:2] == ["sample"]:
         wait = 60 * float(sys.argv[2] if len(sys.argv) > 2 else 5)
         while True:
